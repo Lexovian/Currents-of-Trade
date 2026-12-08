@@ -11,6 +11,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -112,7 +113,7 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
 
     @Override
     public void remove(Entity.RemovalReason reason) {
-        if (!this.level().isClientSide && reason.shouldDestroy() && !this.isMerchantShip()) {
+        if (!this.level().isClientSide && reason.shouldDestroy() && !this.isMerchantShip() && !this.isCorsairShip()) {
             Containers.dropContents(this.level(), this, this);
         }
         super.remove(reason);
@@ -159,6 +160,10 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
             SynchedEntityData.defineId(SloopEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SYNCED_CARGO_STACKS =
             SynchedEntityData.defineId(SloopEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> IS_CORSAIR_SHIP =
+            SynchedEntityData.defineId(SloopEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<java.util.Optional<BlockPos>> MOORED_POS =
+            SynchedEntityData.defineId(SloopEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
 
     public boolean isMerchantShip() {
         return this.entityData.get(IS_MERCHANT_SHIP);
@@ -229,6 +234,23 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
         return this.entityData.get(SYNCED_CARGO_STACKS);
     }
 
+    public boolean isCorsairShip() {
+        return this.entityData.get(IS_CORSAIR_SHIP);
+    }
+
+    public void setCorsairShip(boolean corsair) {
+        this.entityData.set(IS_CORSAIR_SHIP, corsair);
+    }
+
+    @Nullable
+    public BlockPos getMooredPos() {
+        return this.entityData.get(MOORED_POS).orElse(null);
+    }
+
+    public void setMooredPos(@Nullable BlockPos pos) {
+        this.entityData.set(MOORED_POS, java.util.Optional.ofNullable(pos));
+    }
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
@@ -241,12 +263,24 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
         this.entityData.define(HAS_TRAWL_NET, false);
         this.entityData.define(FIGUREHEAD_TYPE, 0);
         this.entityData.define(SYNCED_CARGO_STACKS, 0);
+        this.entityData.define(IS_CORSAIR_SHIP, false);
+        this.entityData.define(MOORED_POS, java.util.Optional.empty());
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("IsMerchantShip", this.isMerchantShip());
+        tag.putBoolean("IsCorsairShip", this.isCorsairShip());
+        if (this.caulkedTicks > 0) {
+            tag.putInt("CaulkedTicks", this.caulkedTicks);
+        }
+        BlockPos mp = this.getMooredPos();
+        if (mp != null) {
+            tag.putInt("MooredX", mp.getX());
+            tag.putInt("MooredY", mp.getY());
+            tag.putInt("MooredZ", mp.getZ());
+        }
         tag.putInt("SailColor", this.getSailColor());
         if (!this.getBannerStack().isEmpty()) {
             tag.put("BannerItem", this.getBannerStack().save(new CompoundTag()));
@@ -264,6 +298,15 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
         super.readAdditionalSaveData(tag);
         if (tag.contains("IsMerchantShip")) {
             this.setMerchantShip(tag.getBoolean("IsMerchantShip"));
+        }
+        if (tag.contains("IsCorsairShip")) {
+            this.setCorsairShip(tag.getBoolean("IsCorsairShip"));
+        }
+        this.caulkedTicks = Math.max(0, tag.getInt("CaulkedTicks"));
+        if (tag.contains("MooredY")) {
+            this.setMooredPos(new BlockPos(tag.getInt("MooredX"), tag.getInt("MooredY"), tag.getInt("MooredZ")));
+        } else {
+            this.setMooredPos(null);
         }
         if (tag.contains("SailColor")) {
             this.setSailColor(tag.getInt("SailColor"));
@@ -363,6 +406,9 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
         }
         // If this is the Wandering Trader's ship, players cannot board it.
         // Instead, right-clicking opens the trader's trading screen if sailor is present!
+        if (this.isCorsairShip()) {
+            return InteractionResult.PASS;
+        }
         if (this.isMerchantShip()) {
             for (Entity p : this.getPassengers()) {
                 if (p instanceof WanderingSailorEntity sailor) {
@@ -405,19 +451,21 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
                 || stack.is(CurrentsofTrade.TRAWL_NET.get())
                 || stack.is(CurrentsofTrade.JADE_FIGURINE.get())
                 || stack.is(CurrentsofTrade.NARWHAL_IVORY.get())
-                || stack.is(CurrentsofTrade.AMMONITE_FOSSIL.get());
+                || stack.is(CurrentsofTrade.AMMONITE_FOSSIL.get())
+                || stack.is(CurrentsofTrade.SHIP_REPAIR_KIT.get());
     }
 
     /**
      * Applies sail dyeing, banner/pennant mounting, lantern upgrades, copper sheathing, or swivel harpoon.
      */
     public InteractionResult tryApplyCustomization(Player player, InteractionHand hand) {
-        if (this.isMerchantShip()) {
-            return InteractionResult.PASS;
-        }
+        if (this.isMerchantShip() || this.isCorsairShip()) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
-        if (held.isEmpty()) {
-            return InteractionResult.PASS;
+        if (held.isEmpty()) return InteractionResult.PASS;
+
+        // 0. Ship Repair Kit (patch hull right on the water)
+        if (com.lexovian.currentsoftrade.item.ShipRepairKitItem.tryRepairShip(player, this, held)) {
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
 
         // 1. Dye Sails (16 DyeColors, Royal Tyrian Purple, or Dragon's Blood Red)
@@ -638,10 +686,10 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
         AABB searchArea = player.getBoundingBox().inflate(9.0D, 18.0D, 9.0D);
 
         java.util.List<Entity> candidates = player.level().getEntities(player, searchArea,
-                e -> (e instanceof SloopEntity s && !s.isMerchantShip())
+                e -> (e instanceof SloopEntity s && !s.isMerchantShip() && !s.isCorsairShip())
                         || (e instanceof CargoBoatEntity c && c.isPlayerControlled())
                         || (e instanceof TradeBoatEntity tb && !tb.isWanderingTraderShip() && !tb.isVoyageShip()
-                                && (held.is(CurrentsofTrade.SWIVEL_HARPOON.get()) || (held.is(Items.SHEARS) && tb.hasSwivelHarpoon()))));
+                                && (held.is(CurrentsofTrade.SWIVEL_HARPOON.get()) || held.is(CurrentsofTrade.SHIP_REPAIR_KIT.get()) || (held.is(Items.SHEARS) && tb.hasSwivelHarpoon()))));
 
         Entity bestShip = null;
         double bestDistSq = Double.MAX_VALUE;
@@ -668,6 +716,9 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
             return cargo.tryApplyCustomization(player, hand).consumesAction();
         }
         if (bestShip instanceof TradeBoatEntity tradeBoat) {
+            if (held.is(CurrentsofTrade.SHIP_REPAIR_KIT.get())) {
+                return com.lexovian.currentsoftrade.item.ShipRepairKitItem.tryRepairTradeBoat(player, tradeBoat, held);
+            }
             return tradeBoat.tryApplyHarpoonCustomization(player, hand).consumesAction();
         }
         return false;
@@ -675,7 +726,7 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
 
     @Override
     public void openCustomInventoryScreen(Player player) {
-        if (!this.isMerchantShip()) {
+        if (!this.isMerchantShip() && !this.isCorsairShip()) {
             player.openMenu(this);
         }
     }
@@ -735,17 +786,29 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
         if (this.getFigureheadType() == 2 && !(source.getEntity() instanceof Player p && p.getAbilities().instabuild)) {
             amount *= 0.75F;
         }
+        if (this.caulkedTicks > 0 && !(source.getEntity() instanceof Player p && p.getAbilities().instabuild)) {
+            amount *= 0.6F;
+        }
         return super.hurt(source, amount);
     }
 
     @Override
     public Item getDropItem() {
         // Merchant ship drops nothing when broken or destroyed!
-        return this.isMerchantShip() ? Items.AIR : CurrentsofTrade.SLOOP_ITEM.get();
+        return (this.isMerchantShip() || this.isCorsairShip()) ? Items.AIR : CurrentsofTrade.SLOOP_ITEM.get();
     }
 
     @Override
     protected void destroy(DamageSource source) {
+        if (this.isCorsairShip()) {
+            if (this.level() instanceof ServerLevel sl) {
+                ServerPlayer victor = source.getEntity() instanceof ServerPlayer sp ? sp : null;
+                if (!this.corsairSpoilsDropped) { this.corsairSpoilsDropped = true; com.lexovian.currentsoftrade.world.spawner.CorsairRaiderSpawner.dropCorsairSpoils(sl, this, victor); }
+            }
+            this.ejectPassengers();
+            this.discard();
+            return;
+        }
         this.destroy(this.getDropItem());
     }
 
@@ -882,6 +945,9 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
         if (this.tailwindTicks > 0) {
             this.tailwindTicks--;
         }
+        if (this.caulkedTicks > 0) {
+            this.caulkedTicks--;
+        }
 
         boolean hasCopper = this.hasCopperHull();
         boolean hasSoulLanternBoost = (lanternType == 2 && isNightOrStorm);
@@ -932,7 +998,9 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
                 com.lexovian.currentsoftrade.item.TrawlNetItem.tickShipTrawlNet(this, this, figurehead);
             }
             this.tickSummonGlide();
+            this.tickCorsairAI();
         }
+        this.tickMooringTether();
 
         // Keep center bounding box and multi-part deck sections synchronized
         this.setBoundingBox(this.makeBoundingBox());
@@ -983,6 +1051,105 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
         Vec3 cur = this.getDeltaMovement();
         this.setDeltaMovement(nx * speed, cur.y, nz * speed);
         this.hasImpulse = true;
+    }
+
+
+    private int corsairAgeTicks = 0;
+    private boolean corsairSpoilsDropped = false;
+    private int caulkedTicks = 0;
+
+    public int getCaulkedTicks() {
+        return this.caulkedTicks;
+    }
+
+    public void applyHullCaulking(int ticks) {
+        this.caulkedTicks = Math.max(this.caulkedTicks, ticks);
+    }
+
+    private void tickMooringTether() {
+        BlockPos mp = this.getMooredPos();
+        if (mp == null) return;
+
+        // If bollard was removed or captain boards to sail away, cast off cleanly
+        if (!this.level().isClientSide) {
+            if (!this.level().isLoaded(mp)) return;
+            if (!(this.level().getBlockState(mp).getBlock() instanceof com.lexovian.currentsoftrade.block.MooringBollardBlock)) {
+                this.setMooredPos(null);
+                return;
+            }
+            if (this.getControllingPassenger() instanceof Player captain && this.getDeltaMovement().horizontalDistanceSqr() > 0.015D) {
+                this.setMooredPos(null);
+                this.level().playSound(null, mp, SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 0.9F, 1.0F);
+                if (captain instanceof ServerPlayer sp) {
+                    sp.displayClientMessage(Component.translatable("message.currents_of_trade.bollard_cast_off"), true);
+                }
+                return;
+            }
+            double bx = mp.getX() + 0.5D;
+            double bz = mp.getZ() + 0.5D;
+            double dx = bx - this.getX();
+            double dz = bz - this.getZ();
+            double dist = Math.hypot(dx, dz);
+            if (dist > 16.0D) {
+                this.setMooredPos(null);
+                return;
+            }
+            if (!this.isVehicle()) {
+                Vec3 cur = this.getDeltaMovement();
+                double vx = cur.x * 0.72D;
+                double vz = cur.z * 0.72D;
+                if (dist > 5.5D) {
+                    vx += (dx / dist) * 0.035D;
+                    vz += (dz / dist) * 0.035D;
+                }
+                this.setDeltaMovement(vx, cur.y, vz);
+            }
+        }
+    }
+
+    private void tickCorsairAI() {
+        if (!this.isCorsairShip() || !(this.level() instanceof ServerLevel sl)) return;
+        this.corsairAgeTicks++;
+        if (sl.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL || this.corsairAgeTicks > 12000) {
+            for (Entity p : new java.util.ArrayList<>(this.getPassengers())) {
+                if (!(p instanceof Player)) p.discard();
+            }
+            this.discard();
+            return;
+        }
+        // If all hostile crew are defeated, award spoils and sink the corsair ship!
+        boolean hasCrew = false;
+        for (Entity p : this.getPassengers()) {
+            if (p.isAlive() && !(p instanceof Player)) {
+                hasCrew = true;
+                break;
+            }
+        }
+        if (!hasCrew && this.corsairAgeTicks > 40) {
+            if (!this.corsairSpoilsDropped) { this.corsairSpoilsDropped = true; com.lexovian.currentsoftrade.world.spawner.CorsairRaiderSpawner.dropCorsairSpoils(sl, this, null); }
+            this.discard();
+            return;
+        }
+        // Gently sail toward nearest survival player within 56 blocks
+        Player target = sl.getNearestPlayer(this, 56.0D);
+        if (target != null && !target.isCreative() && !target.isSpectator()) {
+            double dx = target.getX() - this.getX();
+            double dz = target.getZ() - this.getZ();
+            double dist = Math.hypot(dx, dz);
+            if (dist > 14.0D) {
+                double nx = dx / dist;
+                double nz = dz / dist;
+                BlockPos ahead = BlockPos.containing(this.getX() + nx * 2.2D, this.getY(), this.getZ() + nz * 2.2D);
+                if (sl.getFluidState(ahead).is(FluidTags.WATER) || sl.getFluidState(ahead.below()).is(FluidTags.WATER)) {
+                    float desiredYaw = (float) (Mth.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+                    float diff = Mth.wrapDegrees(desiredYaw - this.getYRot());
+                    this.setYRot(this.getYRot() + Mth.clamp(diff, -4.5F, 4.5F));
+                    Vec3 cur = this.getDeltaMovement();
+                    this.setDeltaMovement(nx * 0.14D, cur.y, nz * 0.14D);
+                    this.hasImpulse = true;
+                }
+            }
+        }
     }
 
     public void applyTailwind(int ticks) {

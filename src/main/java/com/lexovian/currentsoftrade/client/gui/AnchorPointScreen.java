@@ -47,6 +47,7 @@ public class AnchorPointScreen extends AbstractContainerScreen<AnchorPointMenu> 
     private Button requestTradeButton;
     private Button upgradeButton;
     private Button specializationButton;
+    private Button autoConvoyButton;
     private String lastSavedName = "";
 
     // --- Initialization ---
@@ -114,6 +115,11 @@ public class AnchorPointScreen extends AbstractContainerScreen<AnchorPointMenu> 
         this.addRenderableWidget(this.requestTradeButton);
         this.addRenderableWidget(this.upgradeButton);
         this.addRenderableWidget(this.specializationButton);
+
+        this.autoConvoyButton = Button.builder(Component.translatable("gui.currents_of_trade.auto_convoy_off"), b ->
+                onAutoConvoyClicked()
+        ).bounds(btnX, this.topPos + 129, btnWidth, 14).build();
+        this.addRenderableWidget(this.autoConvoyButton);
         this.lastSavedName = this.nameEditBox.getValue();
 
         refreshActionButtons();
@@ -174,6 +180,26 @@ public class AnchorPointScreen extends AbstractContainerScreen<AnchorPointMenu> 
                         : spec.getShortBadge();
                 this.specializationButton.setMessage(fitLabel(rawLabel, specW - 8));
                 this.specializationButton.active = this.menu.canAffordSpecializationSwitch();
+            }
+        }
+
+        if (this.autoConvoyButton != null) {
+            boolean configAllowed = com.lexovian.currentsoftrade.Config.ENABLE_AUTO_CONVOYS == null
+                    || com.lexovian.currentsoftrade.Config.ENABLE_AUTO_CONVOYS.get();
+            boolean unlocked = level >= 4 && configAllowed;
+            this.autoConvoyButton.visible = unlocked;
+            this.autoConvoyButton.active = unlocked;
+            if (unlocked) {
+                boolean enabled = this.menu.isAutoDispatchEnabled();
+                Component label = Component.translatable(enabled
+                        ? "gui.currents_of_trade.auto_convoy_on"
+                        : "gui.currents_of_trade.auto_convoy_off");
+                this.autoConvoyButton.setMessage(fitLabel(label, 152));
+                boolean hasPreset = this.menu.hasSavedTradePreset();
+                this.autoConvoyButton.setTooltip(Tooltip.create(Component.translatable(
+                        hasPreset ? "tooltip.currents_of_trade.auto_convoy_ready" : "tooltip.currents_of_trade.auto_convoy_no_preset")));
+            } else {
+                this.autoConvoyButton.setTooltip(null);
             }
         }
     }
@@ -313,6 +339,10 @@ public class AnchorPointScreen extends AbstractContainerScreen<AnchorPointMenu> 
         ModPayloads.sendToServer(new ModPayloads.UpgradeHarborPayload(this.menu.getBlockPos()));
     }
 
+    private void onAutoConvoyClicked() {
+        ModPayloads.sendToServer(new ModPayloads.ToggleAutoConvoyPayload(this.menu.getBlockPos()));
+    }
+
     private void onSpecializationClicked() {
         ModPayloads.sendToServer(new ModPayloads.CycleSpecializationPayload(this.menu.getBlockPos()));
     }
@@ -356,14 +386,22 @@ public class AnchorPointScreen extends AbstractContainerScreen<AnchorPointMenu> 
                 }
                 tipLines.add(region.getExportDescription());
                 tipLines.add(region.getImportDescription());
+                var activeEvent = com.lexovian.currentsoftrade.world.market.MaritimeMarketEvent.getCurrent(this.minecraft.level);
+                if (activeEvent != com.lexovian.currentsoftrade.world.market.MaritimeMarketEvent.CALM_SEAS) {
+                    tipLines.add(Component.translatable("tooltip.currents_of_trade.market_event_line",
+                            activeEvent.getDisplayName(), activeEvent.getBonusPercent()));
+                }
 
                 HarborTradeOffer bounty = region.getUrgentBountyOffer(this.minecraft.level, this.menu.getBlockPos());
                 boolean anyReady = false;
                 if (bounty != null && !bounty.getCostA().isEmpty()) {
-                    int rewardCount = bounty.getResult().getCount();
-                    if (spec == HarborSpecialization.FREE_PORT && bounty.getResult().is(CurrentsofTrade.DOUBLOON.get())) {
-                        rewardCount = Math.max(rewardCount + 1, Math.round(rewardCount * 1.25F));
+                    ItemStack previewReward = bounty.getResult().copy();
+                    if (spec == HarborSpecialization.FREE_PORT && previewReward.is(CurrentsofTrade.DOUBLOON.get())) {
+                        previewReward.setCount(Math.max(previewReward.getCount() + 1, Math.round(previewReward.getCount() * 1.25F)));
                     }
+                    previewReward = com.lexovian.currentsoftrade.world.market.MaritimeMarketEvent.getCurrent(this.minecraft.level)
+                            .applyPayoutBonus(bounty.getCostA(), previewReward, region);
+                    int rewardCount = previewReward.getCount();
                     String summary = bounty.getCostA().getCount() + "x " + bounty.getCostA().getHoverName().getString()
                             + " -> " + rewardCount + "x " + bounty.getResult().getHoverName().getString();
                     tipLines.add(Component.translatable("tooltip.currents_of_trade.harbor_daily_bounty", summary));

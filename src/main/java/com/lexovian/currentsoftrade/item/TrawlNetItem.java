@@ -98,11 +98,13 @@ public class TrawlNetItem extends Item {
 
         state[2] += 1.0D;
         int interval = (figureheadType == 3) ? 160 : HAUL_INTERVAL_TICKS; // Ammonite Figurehead: ~35% faster
+        boolean stormActive = serverLevel.isThundering();
+        if (stormActive) interval = (int) (interval * 0.75D);
         if (state[2] < interval) return;
         state[2] = 0.0D;
 
         boolean boostedLuck = serverLevel.isRaining() || figureheadType == 1;
-        ItemStack catchStack = rollMaritimeCatch(serverLevel.getRandom(), boostedLuck);
+        ItemStack catchStack = rollMaritimeCatch(serverLevel.getRandom(), boostedLuck, stormActive);
         if (catchStack.isEmpty()) return;
 
         if (!insertIntoContainer(hold, catchStack.copy())) {
@@ -133,9 +135,11 @@ public class TrawlNetItem extends Item {
         }
     }
 
-    private static ItemStack rollMaritimeCatch(RandomSource rng, boolean boostedLuck) {
+    private static ItemStack rollMaritimeCatch(RandomSource rng, boolean boostedLuck, boolean stormActive) {
         int roll = rng.nextInt(100);
-        if (boostedLuck && roll >= 78 && roll < 92) {
+        if (stormActive && roll >= 65) {
+            roll = Math.min(99, roll + 18); // 2x Storm Risk-Reward Bonus!
+        } else if (boostedLuck && roll >= 78 && roll < 92) {
             roll = Math.min(99, roll + 10);
         }
         if (roll < 26) return new ItemStack(Items.COD, 1 + rng.nextInt(2));

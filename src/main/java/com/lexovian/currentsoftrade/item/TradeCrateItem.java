@@ -1,25 +1,31 @@
 package com.lexovian.currentsoftrade.item;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 /**
- * Bulk maritime trade crate packing 9 units of a trade commodity into a single compact ship-cargo slot.
- * Can be unpacked back into 9 units in any crafting grid, or sold wholesale at high-demand harbors.
+ * Placeable bulk maritime trade crate packing 9 units of a trade commodity into a single compact ship-cargo slot.
+ * Can be placed on docks/warehouses, unpacked back into 9 units, or sold wholesale at high-demand harbors.
  */
-public class TradeCrateItem extends Item {
+public class TradeCrateItem extends BlockItem {
 
     private final String id;
 
-    public TradeCrateItem(String id, Properties properties) {
-        super(properties.stacksTo(16));
+    public TradeCrateItem(String id, Block block, Properties properties) {
+        super(block, properties.stacksTo(16));
         this.id = id;
+    }
+
+    @Override
+    public String getDescriptionId() {
+        return "item.currents_of_trade." + this.id;
     }
 
     @Override

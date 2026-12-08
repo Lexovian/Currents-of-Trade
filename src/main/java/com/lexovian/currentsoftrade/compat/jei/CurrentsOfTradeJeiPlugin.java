@@ -60,6 +60,7 @@ public class CurrentsOfTradeJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.ANCHOR_POINT_ITEM.get()), HARBOR_TRADE_TYPE, HARBOR_UPGRADE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.NAUTICAL_CHART.get()), HARBOR_TRADE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.ROUTE_JOURNAL.get()), HARBOR_TRADE_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.CHART_TABLE_ITEM.get()), HARBOR_TRADE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.SLOOP_ITEM.get()), HARBOR_UPGRADE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.CARGO_BOAT_ITEM.get()), HARBOR_UPGRADE_TYPE);
     }
@@ -124,6 +125,22 @@ public class CurrentsOfTradeJeiPlugin implements IModPlugin {
                 Component.translatable("jei.currents_of_trade.info.harbor_bell"));
         registration.addIngredientInfo(new ItemStack(CurrentsofTrade.ANIMAL_CAGE.get()), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.currents_of_trade.info.animal_cage"));
+        registration.addIngredientInfo(new ItemStack(CurrentsofTrade.MOORING_BOLLARD_ITEM.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.currents_of_trade.info.mooring_bollard"));
+        registration.addIngredientInfo(new ItemStack(CurrentsofTrade.CHART_TABLE_ITEM.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.currents_of_trade.info.chart_table"));
+        registration.addIngredientInfo(new ItemStack(CurrentsofTrade.SHIP_REPAIR_KIT.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.currents_of_trade.info.ship_repair_kit"));
+        registration.addIngredientInfo(new ItemStack(CurrentsofTrade.COIN_BUNDLE.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.currents_of_trade.info.coin_bundle"));
+        registration.addIngredientInfo(List.of(
+                new ItemStack(CurrentsofTrade.FISH_CRATE.get()),
+                new ItemStack(CurrentsofTrade.SALT_CRATE.get()),
+                new ItemStack(CurrentsofTrade.SPICE_CRATE.get()),
+                new ItemStack(CurrentsofTrade.COCOA_CRATE.get()),
+                new ItemStack(CurrentsofTrade.SUGAR_CRATE.get()),
+                new ItemStack(CurrentsofTrade.WOOL_BALE.get())
+        ), VanillaTypes.ITEM_STACK, Component.translatable("jei.currents_of_trade.info.trade_crates"));
     }
 
     private List<HarborTradeJeiRecipe> buildHarborTradeRecipes() {
@@ -154,7 +171,7 @@ public class CurrentsOfTradeJeiPlugin implements IModPlugin {
             }
 
             // Daily Urgent 2x Bounties for each region
-            for (int v = 0; v < 7; v++) {
+            for (int v = 0; v < 8; v++) {
                 HarborTradeOffer bounty = region.getUrgentBountyOffer(null, null, v);
                 list.add(new HarborTradeJeiRecipe(
                         bounty.getCostA(),
@@ -184,6 +201,10 @@ public class CurrentsOfTradeJeiPlugin implements IModPlugin {
                 { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), 0xEF5350 },
                 { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1), 0xEF5350 },
                 { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1), 0xEF5350 },
+                { 0, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), 0xFF9800 },
+                { 1, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), 0x4FC3F7 },
+                { 2, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), 0x66BB6A },
+                { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), 0xEF5350 },
                 { 4, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1), 0xE53935 },
                 { 4, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get(), 1), 0xE53935 },
                 { 5, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.BRASS_ASTROLABE.get(), 1), 0x42A5F5 },

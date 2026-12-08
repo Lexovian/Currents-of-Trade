@@ -1,0 +1,23 @@
+{
+  "parent": "currents_of_trade:monster_hunter_of_the_deep",
+  "display": {
+    "icon": {
+      "item": "currents_of_trade:swivel_harpoon"
+    },
+    "title": {
+      "translate": "advancement.currents_of_trade.scourge_of_the_corsairs.title"
+    },
+    "description": {
+      "translate": "advancement.currents_of_trade.scourge_of_the_corsairs.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "triggered": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

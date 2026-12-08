@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "currents_of_trade:block/chart_table_top",
+    "side": "currents_of_trade:block/chart_table_side",
+    "bottom": "currents_of_trade:block/chart_table_bottom"
+  }
+}

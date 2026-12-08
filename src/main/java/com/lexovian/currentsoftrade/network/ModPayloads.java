@@ -504,6 +504,25 @@ public class ModPayloads {
         playToServer(CycleSpecializationPayload.class,
                 (m, b) -> b.writeBlockPos(m.pos()),
                 b -> new CycleSpecializationPayload(b.readBlockPos()), CycleSpecializationPayload::handle);
+        playToServer(ToggleAutoConvoyPayload.class,
+                (m, b) -> b.writeBlockPos(m.pos()),
+                b -> new ToggleAutoConvoyPayload(b.readBlockPos()), ToggleAutoConvoyPayload::handle);
+    }
+
+    // --- Toggle Lv.4+ Scheduled Auto-Dispatch Convoy ---
+
+    public record ToggleAutoConvoyPayload(BlockPos pos) {
+        public void handle(PayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    BlockPos targetPos = resolveMenuHarbor(player, pos);
+                    if (targetPos == null) return;
+                    if (player.level().getBlockEntity(targetPos) instanceof AnchorPointBlockEntity anchor) {
+                        anchor.toggleAutoDispatch(player);
+                    }
+                }
+            });
+        }
     }
 
     // --- Deliver Daily Urgent Bounty directly at Anchor Point ---
@@ -536,6 +555,15 @@ public class ModPayloads {
                         stack = player.getMainHandItem();
                         if (!(stack.getItem() instanceof com.lexovian.currentsoftrade.item.RouteJournalItem)) {
                             stack = player.getOffhandItem();
+                        }
+                        if (!(stack.getItem() instanceof com.lexovian.currentsoftrade.item.RouteJournalItem)) {
+                            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                                net.minecraft.world.item.ItemStack invS = player.getInventory().getItem(i);
+                                if (invS.getItem() instanceof com.lexovian.currentsoftrade.item.RouteJournalItem) {
+                                    stack = invS;
+                                    break;
+                                }
+                            }
                         }
                     }
                     if (stack.getItem() instanceof com.lexovian.currentsoftrade.item.RouteJournalItem) {
