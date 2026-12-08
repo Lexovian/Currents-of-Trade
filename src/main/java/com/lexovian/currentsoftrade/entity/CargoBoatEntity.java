@@ -2,6 +2,7 @@ package com.lexovian.currentsoftrade.entity;
 
 import com.lexovian.currentsoftrade.Config;
 import com.lexovian.currentsoftrade.CurrentsofTrade;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -42,6 +43,8 @@ public class CargoBoatEntity extends TradeBoatEntity {
             SynchedEntityData.defineId(CargoBoatEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Boolean> HAS_TRAWL_NET =
             SynchedEntityData.defineId(CargoBoatEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<java.util.Optional<BlockPos>> MOORED_POS =
+            SynchedEntityData.defineId(CargoBoatEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
 
     // --- Constructors ---
 
@@ -73,6 +76,7 @@ public class CargoBoatEntity extends TradeBoatEntity {
         builder.define(SAIL_COLOR, -1);
         builder.define(BANNER_STACK, ItemStack.EMPTY);
         builder.define(HAS_TRAWL_NET, false);
+        builder.define(MOORED_POS, java.util.Optional.empty());
     }
 
     public boolean hasTrawlNet() {
@@ -81,6 +85,15 @@ public class CargoBoatEntity extends TradeBoatEntity {
 
     public void setTrawlNet(boolean trawlNet) {
         this.entityData.set(HAS_TRAWL_NET, trawlNet);
+    }
+
+    @Nullable
+    public BlockPos getMooredPos() {
+        return this.entityData.get(MOORED_POS).orElse(null);
+    }
+
+    public void setMooredPos(@Nullable BlockPos pos) {
+        this.entityData.set(MOORED_POS, java.util.Optional.ofNullable(pos));
     }
 
     public boolean isPlayerControlled() {
@@ -123,11 +136,55 @@ public class CargoBoatEntity extends TradeBoatEntity {
 
     @Nullable private Vec3 summonTarget = null;
     private int summonTicks = 0;
+    private int caulkedTicks = 0;
+
+    public int getCaulkedTicks() {
+        return this.caulkedTicks;
+    }
+
+    public void applyHullCaulking(int ticks) {
+        this.caulkedTicks = Math.max(this.caulkedTicks, ticks);
+    }
 
     public void summonToward(Vec3 target) {
         if (!this.isPlayerControlled()) return;
         this.summonTarget = target;
         this.summonTicks = 120;
+    }
+
+    private void tickMooringTether() {
+        BlockPos mp = this.getMooredPos();
+        if (mp == null) return;
+        if (!this.level().isLoaded(mp)) return;
+        if (!(this.level().getBlockState(mp).getBlock() instanceof com.lexovian.currentsoftrade.block.MooringBollardBlock)) {
+            this.setMooredPos(null);
+            return;
+        }
+        if (this.getControllingPassenger() instanceof Player captain && this.getDeltaMovement().horizontalDistanceSqr() > 0.015D) {
+            this.setMooredPos(null);
+            this.level().playSound(null, mp, SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 0.9F, 1.0F);
+            if (captain instanceof net.minecraft.server.level.ServerPlayer sp) {
+                sp.displayClientMessage(Component.translatable("message.currents_of_trade.bollard_cast_off"), true);
+            }
+            return;
+        }
+        double dx = (mp.getX() + 0.5D) - this.getX();
+        double dz = (mp.getZ() + 0.5D) - this.getZ();
+        double dist = Math.hypot(dx, dz);
+        if (dist > 16.0D) {
+            this.setMooredPos(null);
+            return;
+        }
+        if (!this.isVehicle()) {
+            Vec3 cur = this.getDeltaMovement();
+            double vx = cur.x * 0.72D;
+            double vz = cur.z * 0.72D;
+            if (dist > 5.5D) {
+                vx += (dx / dist) * 0.035D;
+                vz += (dz / dist) * 0.035D;
+            }
+            this.setDeltaMovement(vx, cur.y, vz);
+        }
     }
 
     private void tickSummonGlide() {
@@ -189,6 +246,8 @@ public class CargoBoatEntity extends TradeBoatEntity {
 
             if (!this.level().isClientSide) {
                 this.tickSummonGlide();
+            if (this.caulkedTicks > 0) this.caulkedTicks--;
+        this.tickMooringTether();
                 if (this.hasTrawlNet()) {
                     com.lexovian.currentsoftrade.item.TrawlNetItem.tickShipTrawlNet(this, this);
                 }
@@ -263,6 +322,10 @@ public class CargoBoatEntity extends TradeBoatEntity {
         if (!this.isPlayerControlled()) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
         if (held.isEmpty()) return InteractionResult.PASS;
+
+        if (com.lexovian.currentsoftrade.item.ShipRepairKitItem.tryRepairShip(player, this, held)) {
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
 
         // 1. Dye Sails (16 DyeColors, Royal Tyrian Purple, or Dragon's Blood Red)
         if (held.getItem() instanceof DyeItem || held.is(CurrentsofTrade.TYRIAN_PURPLE.get()) || held.is(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get())) {
@@ -400,6 +463,7 @@ public class CargoBoatEntity extends TradeBoatEntity {
             this.setHurtTime(10);
             this.markHurt();
             float effectiveAmount = this.drydockReinforced ? amount * 0.5F : amount;
+            if (this.caulkedTicks > 0) effectiveAmount *= 0.6F;
             this.setDamage(this.getDamage() + effectiveAmount * 10.0F);
             boolean instantBreak = source.getEntity() instanceof Player player && player.getAbilities().instabuild;
             if (instantBreak || this.getDamage() > 40.0F) {
@@ -436,6 +500,15 @@ public class CargoBoatEntity extends TradeBoatEntity {
             tag.put("BannerItem", this.getBannerStack().saveOptional(this.registryAccess()));
         }
         tag.putBoolean("TrawlNet", this.hasTrawlNet());
+        if (this.caulkedTicks > 0) {
+            tag.putInt("CaulkedTicks", this.caulkedTicks);
+        }
+        BlockPos mp = this.getMooredPos();
+        if (mp != null) {
+            tag.putInt("MooredX", mp.getX());
+            tag.putInt("MooredY", mp.getY());
+            tag.putInt("MooredZ", mp.getZ());
+        }
     }
 
     @Override
@@ -454,6 +527,12 @@ public class CargoBoatEntity extends TradeBoatEntity {
         }
         if (tag.contains("TrawlNet")) {
             this.setTrawlNet(tag.getBoolean("TrawlNet"));
+        }
+        this.caulkedTicks = Math.max(0, tag.getInt("CaulkedTicks"));
+        if (tag.contains("MooredY")) {
+            this.setMooredPos(new BlockPos(tag.getInt("MooredX"), tag.getInt("MooredY"), tag.getInt("MooredZ")));
+        } else {
+            this.setMooredPos(null);
         }
     }
 }

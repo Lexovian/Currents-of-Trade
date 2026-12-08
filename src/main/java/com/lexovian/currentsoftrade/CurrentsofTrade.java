@@ -379,20 +379,55 @@ public class CurrentsofTrade {
             ITEMS.register("cinnamon_quills", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("cinnamon_quills", new Item.Properties()));
     public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> VELVET_BOLT =
             ITEMS.register("velvet_bolt", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("velvet_bolt", new Item.Properties()));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> MYRRH_RESIN =
+            ITEMS.register("myrrh_resin", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("myrrh_resin", new Item.Properties()));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> SCRIMSHAW_CARVING =
+            ITEMS.register("scrimshaw_carving", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("scrimshaw_carving", new Item.Properties()));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> CLOVE_JAR =
+            ITEMS.register("clove_jar", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("clove_jar", new Item.Properties()));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> VENETIAN_GLASS =
+            ITEMS.register("venetian_glass", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("venetian_glass", new Item.Properties()));
     public static final DeferredItem<com.lexovian.currentsoftrade.item.AnimalCageItem> ANIMAL_CAGE =
             ITEMS.register("animal_cage", () -> new com.lexovian.currentsoftrade.item.AnimalCageItem(new Item.Properties()));
+    // --- Placeable Bulk Trade Crates & Dock Utilities (v1.0.9) ---
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.TradeCrateBlock> FISH_CRATE_BLOCK = BLOCKS.register(
+            "fish_crate", () -> new com.lexovian.currentsoftrade.block.TradeCrateBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.8f, 3.0f).sound(SoundType.WOOD)));
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.TradeCrateBlock> SALT_CRATE_BLOCK = BLOCKS.register(
+            "salt_crate", () -> new com.lexovian.currentsoftrade.block.TradeCrateBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.8f, 3.0f).sound(SoundType.WOOD)));
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.TradeCrateBlock> SPICE_CRATE_BLOCK = BLOCKS.register(
+            "spice_crate", () -> new com.lexovian.currentsoftrade.block.TradeCrateBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.8f, 3.0f).sound(SoundType.WOOD)));
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.TradeCrateBlock> COCOA_CRATE_BLOCK = BLOCKS.register(
+            "cocoa_crate", () -> new com.lexovian.currentsoftrade.block.TradeCrateBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.8f, 3.0f).sound(SoundType.WOOD)));
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.TradeCrateBlock> SUGAR_CRATE_BLOCK = BLOCKS.register(
+            "sugar_crate", () -> new com.lexovian.currentsoftrade.block.TradeCrateBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.8f, 3.0f).sound(SoundType.WOOD)));
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.TradeCrateBlock> WOOL_BALE_BLOCK = BLOCKS.register(
+            "wool_bale", () -> new com.lexovian.currentsoftrade.block.TradeCrateBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0f, 1.5f).sound(SoundType.WOOL)));
+
     public static final DeferredItem<com.lexovian.currentsoftrade.item.TradeCrateItem> FISH_CRATE =
-            ITEMS.register("fish_crate", () -> new com.lexovian.currentsoftrade.item.TradeCrateItem("fish_crate", new Item.Properties()));
+            ITEMS.register("fish_crate", () -> new com.lexovian.currentsoftrade.item.TradeCrateItem("fish_crate", FISH_CRATE_BLOCK.get(), new Item.Properties()));
     public static final DeferredItem<com.lexovian.currentsoftrade.item.TradeCrateItem> SALT_CRATE =
-            ITEMS.register("salt_crate", () -> new com.lexovian.currentsoftrade.item.TradeCrateItem("salt_crate", new Item.Properties()));
+            ITEMS.register("salt_crate", () -> new com.lexovian.currentsoftrade.item.TradeCrateItem("salt_crate", SALT_CRATE_BLOCK.get(), new Item.Properties()));
     public static final DeferredItem<com.lexovian.currentsoftrade.item.TradeCrateItem> SPICE_CRATE =
-            ITEMS.register("spice_crate", () -> new com.lexovian.currentsoftrade.item.TradeCrateItem("spice_crate", new Item.Properties()));
+            ITEMS.register("spice_crate", () -> new com.lexovian.currentsoftrade.item.TradeCrateItem("spice_crate", SPICE_CRATE_BLOCK.get(), new Item.Properties()));
     public static final DeferredItem<com.lexovian.currentsoftrade.item.TradeCrateItem> COCOA_CRATE =
-            ITEMS.register("cocoa_crate", () -> new com.lexovian.currentsoftrade.item.TradeCrateItem("cocoa_crate", new Item.Properties()));
+            ITEMS.register("cocoa_crate", () -> new com.lexovian.currentsoftrade.item.TradeCrateItem("cocoa_crate", COCOA_CRATE_BLOCK.get(), new Item.Properties()));
     public static final DeferredItem<com.lexovian.currentsoftrade.item.TradeCrateItem> SUGAR_CRATE =
-            ITEMS.register("sugar_crate", () -> new com.lexovian.currentsoftrade.item.TradeCrateItem("sugar_crate", new Item.Properties()));
+            ITEMS.register("sugar_crate", () -> new com.lexovian.currentsoftrade.item.TradeCrateItem("sugar_crate", SUGAR_CRATE_BLOCK.get(), new Item.Properties()));
     public static final DeferredItem<com.lexovian.currentsoftrade.item.TradeCrateItem> WOOL_BALE =
-            ITEMS.register("wool_bale", () -> new com.lexovian.currentsoftrade.item.TradeCrateItem("wool_bale", new Item.Properties()));
+            ITEMS.register("wool_bale", () -> new com.lexovian.currentsoftrade.item.TradeCrateItem("wool_bale", WOOL_BALE_BLOCK.get(), new Item.Properties()));
+
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.MooringBollardBlock> MOORING_BOLLARD = BLOCKS.register(
+            "mooring_bollard", () -> new com.lexovian.currentsoftrade.block.MooringBollardBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f, 5.0f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredItem<BlockItem> MOORING_BOLLARD_ITEM = ITEMS.registerSimpleBlockItem("mooring_bollard", MOORING_BOLLARD);
+
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.ChartTableBlock> CHART_TABLE = BLOCKS.register(
+            "chart_table", () -> new com.lexovian.currentsoftrade.block.ChartTableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.2f, 3.0f).sound(SoundType.WOOD)));
+    public static final DeferredItem<BlockItem> CHART_TABLE_ITEM = ITEMS.registerSimpleBlockItem("chart_table", CHART_TABLE);
+
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.CoinBundleItem> COIN_BUNDLE =
+            ITEMS.register("coin_bundle", () -> new com.lexovian.currentsoftrade.item.CoinBundleItem(new Item.Properties()));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ShipRepairKitItem> SHIP_REPAIR_KIT =
+            ITEMS.register("ship_repair_kit", () -> new com.lexovian.currentsoftrade.item.ShipRepairKitItem(new Item.Properties()));
 
     // --- Menu Types ---
     public static final DeferredHolder<MenuType<?>, MenuType<AnchorPointMenu>> ANCHOR_POINT_MENU =
@@ -481,7 +516,11 @@ public class CurrentsofTrade {
                                 output.accept(LIGHTHOUSE_ITEM.get());
                                 output.accept(NAVIGATION_BUOY_ITEM.get());
                                 output.accept(HARBOR_BELL_ITEM.get());
+                                output.accept(MOORING_BOLLARD_ITEM.get());
+                                output.accept(CHART_TABLE_ITEM.get());
                                 output.accept(TRAWL_NET.get());
+                                output.accept(SHIP_REPAIR_KIT.get());
+                                output.accept(COIN_BUNDLE.get());
                                 output.accept(CAPTAINS_TRICORNE.get());
                                 output.accept(SALVAGE_DREDGE.get());
                                 output.accept(NAUTICAL_CHART.get());
@@ -506,6 +545,10 @@ public class CurrentsofTrade {
                                 output.accept(ERMINE_PELT.get());
                                 output.accept(CINNAMON_QUILLS.get());
                                 output.accept(VELVET_BOLT.get());
+                                output.accept(MYRRH_RESIN.get());
+                                output.accept(SCRIMSHAW_CARVING.get());
+                                output.accept(CLOVE_JAR.get());
+                                output.accept(VENETIAN_GLASS.get());
                                 output.accept(ANIMAL_CAGE.get());
                                 output.accept(FISH_CRATE.get());
                                 output.accept(SALT_CRATE.get());

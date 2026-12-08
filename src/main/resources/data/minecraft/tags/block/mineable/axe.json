@@ -1,6 +1,14 @@
 {
   "replace": false,
   "values": [
-    "currents_of_trade:anchor_point"
+    "currents_of_trade:anchor_point",
+    "currents_of_trade:navigation_buoy",
+    "currents_of_trade:chart_table",
+    "currents_of_trade:fish_crate",
+    "currents_of_trade:salt_crate",
+    "currents_of_trade:spice_crate",
+    "currents_of_trade:cocoa_crate",
+    "currents_of_trade:sugar_crate",
+    "currents_of_trade:wool_bale"
   ]
 }

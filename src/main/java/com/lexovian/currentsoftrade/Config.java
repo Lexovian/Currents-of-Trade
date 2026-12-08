@@ -25,6 +25,9 @@ public class Config {
     public static final ModConfigSpec.IntValue WANDERING_SAILOR_CHECK_INTERVAL;
     public static final ModConfigSpec.DoubleValue WANDERING_SAILOR_SPAWN_CHANCE;
     public static final ModConfigSpec.IntValue VILLAGE_DOCK_SPAWN_WEIGHT;
+    public static final ModConfigSpec.BooleanValue ENABLE_CORSAIR_RAIDS;
+    public static final ModConfigSpec.IntValue CORSAIR_SPAWN_INTERVAL;
+    public static final ModConfigSpec.BooleanValue ENABLE_AUTO_CONVOYS;
 
     // --- Provisions & Consumables ---
     public static final ModConfigSpec.IntValue SPICE_SACK_DURATION_TICKS;
@@ -82,6 +85,18 @@ public class Config {
         VILLAGE_DOCK_SPAWN_WEIGHT = BUILDER
                 .comment("Structure pool weight for coastal village harbor dock generation (default: 5, yielding ~70-80% spawn chance in coastal villages)")
                 .defineInRange("villageDockSpawnWeight", 5, 0, 1000);
+
+        ENABLE_CORSAIR_RAIDS = BUILDER
+                .comment("Enable hostile Corsair Raider Sloops spawning in open oceans (disabled automatically on Peaceful difficulty, default: true)")
+                .define("enableCorsairRaids", true);
+
+        CORSAIR_SPAWN_INTERVAL = BUILDER
+                .comment("Interval in game ticks between open-ocean Corsair Raider checks (default: 14400 ticks / 12 minutes)")
+                .defineInRange("corsairSpawnInterval", 14400, 1200, 72000);
+
+        ENABLE_AUTO_CONVOYS = BUILDER
+                .comment("Enable scheduled automatic trade ship dispatches on Lv.4+ Anchor Points (default: true)")
+                .define("enableAutoConvoys", true);
 
         BUILDER.pop();
 

@@ -131,7 +131,7 @@ public class SalvageDredgeItem extends Item {
 
         // 30% Trade Commodities
         if (roll < 0.70F) {
-            int sub = rng.nextInt(13);
+            int sub = rng.nextInt(17);
             return switch (sub) {
                 case 0 -> new ItemStack(CurrentsofTrade.SALT_POUCH.get(), 1 + rng.nextInt(2));
                 case 1 -> new ItemStack(CurrentsofTrade.SPICE_SACK.get(), 1);
@@ -145,6 +145,10 @@ public class SalvageDredgeItem extends Item {
                 case 9 -> new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1);
                 case 10 -> new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 1);
                 case 11 -> new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1);
+                case 12 -> new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 1);
+                case 13 -> new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1);
+                case 14 -> new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 1);
+                case 15 -> new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1);
                 default -> new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 1);
             };
         }

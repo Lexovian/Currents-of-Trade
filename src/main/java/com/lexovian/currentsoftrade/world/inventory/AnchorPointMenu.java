@@ -33,13 +33,15 @@ public class AnchorPointMenu extends AbstractContainerMenu {
     }
 
     private static ContainerData createClientContainerData(BlockPos pos, int level) {
-        SimpleContainerData clientData = new SimpleContainerData(6);
+        SimpleContainerData clientData = new SimpleContainerData(8);
         clientData.set(0, level);
         clientData.set(1, pos.getX());
         clientData.set(2, pos.getY());
         clientData.set(3, pos.getZ());
         clientData.set(4, 0);
         clientData.set(5, 0);
+        clientData.set(6, 0);
+        clientData.set(7, 0);
         return clientData;
     }
 
@@ -77,6 +79,18 @@ public class AnchorPointMenu extends AbstractContainerMenu {
                         }
                         return 0;
                     }).orElse(0);
+                    case 6 -> access.evaluate((level, p) -> {
+                        if (level.getBlockEntity(p) instanceof AnchorPointBlockEntity a && a.isAutoDispatchEnabled()) {
+                            return 1;
+                        }
+                        return 0;
+                    }).orElse(0);
+                    case 7 -> access.evaluate((level, p) -> {
+                        if (level.getBlockEntity(p) instanceof AnchorPointBlockEntity a && a.hasSavedTradePreset()) {
+                            return 1;
+                        }
+                        return 0;
+                    }).orElse(0);
                     default -> 0;
                 };
             }
@@ -87,7 +101,7 @@ public class AnchorPointMenu extends AbstractContainerMenu {
 
             @Override
             public int getCount() {
-                return 6;
+                return 8;
             }
         };
     }
@@ -186,6 +200,22 @@ public class AnchorPointMenu extends AbstractContainerMenu {
         }
         var anchor = findAnchorBE();
         return anchor != null && anchor.isSpecializationChosen();
+    }
+
+    public boolean isAutoDispatchEnabled() {
+        if (this.data != null && this.data.getCount() >= 7) {
+            return this.data.get(6) != 0;
+        }
+        var anchor = findAnchorBE();
+        return anchor != null && anchor.isAutoDispatchEnabled();
+    }
+
+    public boolean hasSavedTradePreset() {
+        if (this.data != null && this.data.getCount() >= 8) {
+            return this.data.get(7) != 0;
+        }
+        var anchor = findAnchorBE();
+        return anchor != null && anchor.hasSavedTradePreset();
     }
 
     public boolean canAffordSpecializationSwitch() {

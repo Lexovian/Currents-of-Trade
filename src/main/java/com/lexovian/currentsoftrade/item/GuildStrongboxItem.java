@@ -98,7 +98,11 @@ public class GuildStrongboxItem extends Item {
                 CurrentsofTrade.INDIGO_DYE_CAKE.get(),
                 CurrentsofTrade.ERMINE_PELT.get(),
                 CurrentsofTrade.CINNAMON_QUILLS.get(),
-                CurrentsofTrade.VELVET_BOLT.get()
+                CurrentsofTrade.VELVET_BOLT.get(),
+                CurrentsofTrade.MYRRH_RESIN.get(),
+                CurrentsofTrade.SCRIMSHAW_CARVING.get(),
+                CurrentsofTrade.CLOVE_JAR.get(),
+                CurrentsofTrade.VENETIAN_GLASS.get()
         };
         Item luxury = luxuryPool[rng.nextInt(luxuryPool.length)];
         int luxuryCount = 1 + rng.nextInt(2);

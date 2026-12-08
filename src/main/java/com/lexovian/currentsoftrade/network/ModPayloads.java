@@ -570,6 +570,21 @@ public class ModPayloads {
                 if (context.player() instanceof ServerPlayer player) {
                     InteractionHand hand = offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
                     ItemStack stack = player.getItemInHand(hand);
+                    if (!(stack.getItem() instanceof RouteJournalItem)) {
+                        stack = player.getMainHandItem();
+                        if (!(stack.getItem() instanceof RouteJournalItem)) {
+                            stack = player.getOffhandItem();
+                        }
+                        if (!(stack.getItem() instanceof RouteJournalItem)) {
+                            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                                ItemStack invS = player.getInventory().getItem(i);
+                                if (invS.getItem() instanceof RouteJournalItem) {
+                                    stack = invS;
+                                    break;
+                                }
+                            }
+                        }
+                    }
                     if (!(stack.getItem() instanceof RouteJournalItem)) return;
                     List<RouteJournalItem.RouteEntry> routes = RouteJournalItem.getRoutes(stack);
                     if (routeIndex < 0) {
@@ -622,6 +637,29 @@ public class ModPayloads {
         }
     }
 
+    // --- Toggle Lv.4+ Scheduled Auto-Dispatch Convoy ---
+
+    public record ToggleAutoConvoyPayload(BlockPos pos) implements CustomPacketPayload {
+        public static final Type<ToggleAutoConvoyPayload> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "toggle_auto_convoy"));
+        public static final StreamCodec<ByteBuf, ToggleAutoConvoyPayload> STREAM_CODEC =
+                StreamCodec.composite(BlockPos.STREAM_CODEC, ToggleAutoConvoyPayload::pos, ToggleAutoConvoyPayload::new);
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        public void handle(IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    BlockPos targetPos = resolveMenuHarbor(player, pos);
+                    if (targetPos == null) return;
+                    if (player.level().getBlockEntity(targetPos) instanceof AnchorPointBlockEntity anchor) {
+                        anchor.toggleAutoDispatch(player);
+                    }
+                }
+            });
+        }
+    }
+
     // --- Payload registration ---
 
     @EventBusSubscriber(modid = CurrentsofTrade.MODID)
@@ -646,6 +684,7 @@ public class ModPayloads {
             registrar.playToServer(SelectJournalRoutePayload.TYPE,  SelectJournalRoutePayload.STREAM_CODEC,  SelectJournalRoutePayload::handle);
             registrar.playToServer(DeliverBountyPayload.TYPE,       DeliverBountyPayload.STREAM_CODEC,       DeliverBountyPayload::handle);
             registrar.playToServer(CycleSpecializationPayload.TYPE, CycleSpecializationPayload.STREAM_CODEC, CycleSpecializationPayload::handle);
+            registrar.playToServer(ToggleAutoConvoyPayload.TYPE,    ToggleAutoConvoyPayload.STREAM_CODEC,    ToggleAutoConvoyPayload::handle);
         }
     }
 }

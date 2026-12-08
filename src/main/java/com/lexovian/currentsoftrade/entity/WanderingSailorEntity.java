@@ -110,22 +110,26 @@ public class WanderingSailorEntity extends WanderingTrader {
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1),      6, 12, 0.05F));
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), 6, 8, 0.05F));
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2), 6, 8, 0.05F));
+                offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), 6, 8, 0.05F));
             }
             case 1 -> { // Boreal Amber Hanse
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1),    6, 10, 0.05F));
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1), 5, 14, 0.05F));
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1),   5, 12, 0.05F));
+                offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), 5, 12, 0.05F));
             }
             case 2 -> { // Emerald Archipelago Guild
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 1),   6, 8, 0.05F));
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.CACAO_ELIXIR.get(), 1), 6, 8, 0.05F));
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), 6, 10, 0.05F));
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), 6, 8, 0.05F));
+                offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), 6, 8, 0.05F));
             }
             case 3 -> { // Imperial Jade Flotilla
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), 6, 10, 0.05F));
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1),  5, 14, 0.05F));
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1),    5, 12, 0.05F));
+                offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), 5, 12, 0.05F));
             }
             case 4 -> { // Crimson Privateer Syndicate
                 offers.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1),      5, 14, 0.05F));
@@ -166,6 +170,17 @@ public class WanderingSailorEntity extends WanderingTrader {
         pool1.add(new MerchantOffer(new ItemCost(Items.NAUTILUS_SHELL, 1),            new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3),        4, 10, 0.05F));
         pool1.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 1),  new ItemStack(Items.INK_SAC, 8),                         8, 2, 0.05F));
 
+        // Optional Farmer's Delight soft-compat maritime provisions (zero hard dependency)
+        for (String fdId : new String[]{"fish_stew", "grilled_salmon", "squid_ink_pasta"}) {
+            net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("farmersdelight", fdId);
+            if (net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(rl)) {
+                net.minecraft.world.item.Item fdItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(rl);
+                if (fdItem != Items.AIR) {
+                    pool1.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(fdItem, 2), 6, 4, 0.05F));
+                }
+            }
+        }
+
         // ── Pool 2: Regional Exotic Commodities, Bulk Crates & Navigation (picks 4) ─
         List<MerchantOffer> pool2 = new ArrayList<>();
         pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), 5, 8,  0.05F));
@@ -179,10 +194,15 @@ public class WanderingSailorEntity extends WanderingTrader {
         pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), 3, 15, 0.05F));
         pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1),        3, 15, 0.05F));
         pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1),        3, 15, 0.05F));
+        pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2),        5, 8,  0.05F));
+        pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2),          5, 8,  0.05F));
+        pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1),  3, 15, 0.05F));
+        pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1),     3, 15, 0.05F));
         pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 7),  new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1),          3, 15, 0.05F));
         pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get(), 1), 5, 8,  0.05F));
         pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(CurrentsofTrade.NAUTICAL_CHART.get(), 1),     4, 5,  0.05F));
         pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.BOSUNS_WHISTLE.get(), 1),     3, 8,  0.05F));
+        pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.COIN_BUNDLE.get(), 1),        4, 8,  0.05F));
         pool2.add(new MerchantOffer(new ItemCost(CurrentsofTrade.DOUBLOON.get(), 4),  new ItemStack(CurrentsofTrade.TRADE_CHARTER.get(), 1),      4, 12, 0.05F));
 
         // ── Pool 3: Rare Relics, Shipwright Gear & Extra Exotic Livestock (picks 3) ─

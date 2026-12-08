@@ -129,6 +129,7 @@ public class HarbormasterTrades {
         }));
         trades.get(2).add(new BasicItemListing(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(Items.COMPASS, 1), new ItemStack(CurrentsofTrade.NAUTICAL_CHART.get(), 1), 12, 10, 0.05F));
         trades.get(2).add(new BasicItemListing(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.BOSUNS_WHISTLE.get(), 1), 6, 10, 0.05F));
+        trades.get(2).add(new BasicItemListing(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.COIN_BUNDLE.get(), 1), 6, 10, 0.05F));
 
         // ══════════════════════════════════════════════════════════════════════════════
         // Level 3 — Journeyman: Trade commodities & harbor tools
@@ -181,6 +182,21 @@ public class HarbormasterTrades {
             case COLD -> new BasicItemListing(new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), 10, 15, 0.05F).getOffer(null, rng);
             case TROPICAL -> new BasicItemListing(new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 8, 20, 0.05F).getOffer(null, rng);
             case TEMPERATE -> new BasicItemListing(new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 10, 15, 0.05F).getOffer(null, rng);
+        }));
+
+        // Regional Golden Myrrh Resin, Carved Scrimshaw, Moluccan Clove Jar & Venetian Glassware:
+        trades.get(3).add(new RegionalTradeListing((region, rng) -> switch (region) {
+            case ARID -> new BasicItemListing(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), 10, 15, 0.05F).getOffer(null, rng);
+            case COLD -> new BasicItemListing(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), 8, 20, 0.05F).getOffer(null, rng);
+            case TROPICAL -> new BasicItemListing(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), 10, 15, 0.05F).getOffer(null, rng);
+            case TEMPERATE -> new BasicItemListing(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), 8, 20, 0.05F).getOffer(null, rng);
+        }));
+
+        trades.get(3).add(new RegionalTradeListing((region, rng) -> switch (region) {
+            case ARID -> new BasicItemListing(new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11), 8, 20, 0.05F).getOffer(null, rng);
+            case COLD -> new BasicItemListing(new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), 10, 15, 0.05F).getOffer(null, rng);
+            case TROPICAL -> new BasicItemListing(new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11), 8, 20, 0.05F).getOffer(null, rng);
+            case TEMPERATE -> new BasicItemListing(new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 10, 15, 0.05F).getOffer(null, rng);
         }));
 
         trades.get(3).add(new BasicItemListing(new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), 10, 15, 0.05F));

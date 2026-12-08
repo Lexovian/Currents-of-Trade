@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "currents_of_trade:item/wool_bale"
-  }
+  "parent": "currents_of_trade:block/wool_bale"
 }
