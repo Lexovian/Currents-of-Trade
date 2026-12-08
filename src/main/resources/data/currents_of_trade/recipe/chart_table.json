@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCM",
+    "PPP",
+    "L L"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "minecraft:compass",
+    "M": "minecraft:paper",
+    "L": "#minecraft:logs"
+  },
+  "result": {
+    "id": "currents_of_trade:chart_table",
+    "count": 1
+  }
+}

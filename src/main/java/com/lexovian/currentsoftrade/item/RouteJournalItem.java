@@ -145,55 +145,34 @@ public class RouteJournalItem extends Item {
             }
         }
         List<RouteEntry> routes = getRoutes(stack);
-
-        // Shift + Right-Click quickly cycles the active harbor in the action bar
-        if (player.isShiftKeyDown()) {
-            if (routes.isEmpty()) {
-                if (!level.isClientSide()) {
-                    player.sendOverlayMessage(Component.translatable("message.currents_of_trade.journal_empty"));
-                }
-                return InteractionResult.PASS;
+        if (routes.isEmpty()) {
+            if (!level.isClientSide()) {
+                player.sendOverlayMessage(Component.translatable("message.currents_of_trade.journal_empty"));
             }
-
-            int currentIdx = getSelectedIndex(stack);
-            int nextIdx = (currentIdx + 1) % routes.size();
-            setSelectedIndex(stack, nextIdx);
-
-            if (level.isClientSide()) {
-                level.playSound(player, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8F, 1.1F);
-            } else {
-                RouteEntry selected = routes.get(nextIdx);
-                if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-                    syncActiveHarborTrades(stack, selected.pos(), serverLevel);
-                }
-                player.sendOverlayMessage(Component.translatable(
-                        "message.currents_of_trade.journal_switched",
-                        selected.name(),
-                        selected.pos().getX(),
-                        selected.pos().getZ(),
-                        nextIdx + 1,
-                        routes.size()
-                ));
-            }
-            return InteractionResult.SUCCESS;
+            return InteractionResult.PASS;
         }
 
-        // Normal Right-Click opens the Interactive Nautical Atlas & Maritime Compendium GUI!
+        int currentIdx = getSelectedIndex(stack);
+        int nextIdx = (currentIdx + 1) % routes.size();
+        setSelectedIndex(stack, nextIdx);
+
         if (level.isClientSide()) {
-            level.playSound(player, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.85F, 1.05F);
-            ClientScreenOpener.open(hand);
-        } else if (!routes.isEmpty() && level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-            int idx = Math.max(0, Math.min(routes.size() - 1, getSelectedIndex(stack)));
-            syncActiveHarborTrades(stack, routes.get(idx).pos(), serverLevel);
+            level.playSound(player, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8F, 1.1F);
+        } else {
+            RouteEntry selected = routes.get(nextIdx);
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                syncActiveHarborTrades(stack, selected.pos(), serverLevel);
+            }
+            player.sendOverlayMessage(Component.translatable(
+                    "message.currents_of_trade.journal_switched",
+                    selected.name(),
+                    selected.pos().getX(),
+                    selected.pos().getZ(),
+                    nextIdx + 1,
+                    routes.size()
+            ));
         }
-
         return InteractionResult.SUCCESS;
-    }
-
-    private static final class ClientScreenOpener {
-        static void open(InteractionHand hand) {
-            com.lexovian.currentsoftrade.client.gui.NauticalAtlasScreen.open(hand);
-        }
     }
 
     public static void syncActiveHarborTrades(ItemStack stack, BlockPos targetPos, net.minecraft.server.level.ServerLevel serverLevel) {

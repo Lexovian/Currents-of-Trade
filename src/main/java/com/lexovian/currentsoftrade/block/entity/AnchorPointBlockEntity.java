@@ -92,6 +92,7 @@ public class AnchorPointBlockEntity extends BlockEntity {
     private long lastTravelTime = 0;
     private HarborSpecialization specialization = HarborSpecialization.NONE;
     private boolean specializationChosen = false;
+    private boolean autoDispatchEnabled = false;
     @Nullable
     private java.util.UUID ownerUUID = null;
     private long bountyClaimDay = -1L;
@@ -389,6 +390,8 @@ public class AnchorPointBlockEntity extends BlockEntity {
         if (this.specialization == HarborSpecialization.FREE_PORT && baseReward.is(CurrentsofTrade.DOUBLOON.get())) {
             baseReward.setCount(Math.max(baseReward.getCount() + 1, Math.round(baseReward.getCount() * 1.25F)));
         }
+        baseReward = com.lexovian.currentsoftrade.world.market.MaritimeMarketEvent.getCurrent(this.level)
+                .applyPayoutBonus(required, baseReward, region);
 
         if (available < needed) {
             if (!this.level.isClientSide()) {
@@ -547,11 +550,6 @@ public class AnchorPointBlockEntity extends BlockEntity {
             if (destHarbor == null || destHarbor.isEmpty()) destHarbor = "Remote Port";
         }
 
-        BlockPos waterStart = TradeBoatEntity.findBestHarborWaterSpawn(serverLevel, this.worldPosition);
-        if (waterStart == null || !TradeBoatEntity.verifyPortWaterConnection(serverLevel, waterStart, waypoints, target)) {
-            return false;
-        }
-
         double dx = this.worldPosition.getX() - target.getX();
         double dz = this.worldPosition.getZ() - target.getZ();
         double dist = Math.sqrt(dx * dx + dz * dz);
@@ -559,10 +557,15 @@ public class AnchorPointBlockEntity extends BlockEntity {
         int rawBaseFee = Math.max(1, (int) Math.ceil(dist / 200.0));
         int baseFee = applyShippingFeeSpecialization(rawBaseFee);
 
-        // Check Doubloon availability in depot containers
+        // Check Doubloon availability in depot containers BEFORE running water BFS
         ItemStack doubloonReq = new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1);
         int availableDoubloons = countDepotMatchingItems(serverLevel, this.worldPosition, doubloonReq);
         if (availableDoubloons < baseFee) return false;
+
+        BlockPos waterStart = TradeBoatEntity.findBestHarborWaterSpawn(serverLevel, this.worldPosition);
+        if (waterStart == null || !TradeBoatEntity.verifyPortWaterConnection(serverLevel, waterStart, waypoints, target)) {
+            return false;
+        }
 
         int maxSlots = getCargoSlotCount();
         List<ItemStack> stagedPayments = new ArrayList<>();
@@ -594,6 +597,8 @@ public class AnchorPointBlockEntity extends BlockEntity {
             if (bonusFreePort && result.is(CurrentsofTrade.DOUBLOON.get()) && !costA.is(CurrentsofTrade.DOUBLOON.get())) {
                 result.setCount(Math.max(result.getCount() + 1, Math.round(result.getCount() * 1.25F)));
             }
+            result = com.lexovian.currentsoftrade.world.market.MaritimeMarketEvent.getCurrent(serverLevel)
+                    .applyPayoutBonus(costA, result, destRegion);
 
             int tradeDoubloonCost = 0;
             if (costA.is(CurrentsofTrade.DOUBLOON.get())) tradeDoubloonCost += costA.getCount();
@@ -940,8 +945,52 @@ public class AnchorPointBlockEntity extends BlockEntity {
         return true;
     }
 
+    public boolean isAutoDispatchEnabled() {
+        return this.autoDispatchEnabled;
+    }
+
+    public boolean toggleAutoDispatch(net.minecraft.world.entity.player.Player player) {
+        if (player == null || this.level == null) return false;
+        if (this.tradeLevel < 4) {
+            if (!this.level.isClientSide()) {
+                player.sendOverlayMessage(Component.translatable("message.currents_of_trade.auto_convoy_locked"));
+            }
+            return false;
+        }
+        if (Config.ENABLE_AUTO_CONVOYS != null && !Config.ENABLE_AUTO_CONVOYS.get()) {
+            if (!this.level.isClientSide()) {
+                player.sendOverlayMessage(Component.translatable("message.currents_of_trade.auto_convoy_disabled_config"));
+            }
+            return false;
+        }
+        if (!this.level.isClientSide()) {
+            this.autoDispatchEnabled = !this.autoDispatchEnabled;
+            setChanged();
+            this.level.sendBlockUpdated(this.worldPosition, getBlockState(), getBlockState(), 3);
+            this.level.playSound(null, this.worldPosition,
+                    this.autoDispatchEnabled ? SoundEvents.BELL_BLOCK : SoundEvents.LEVER_CLICK,
+                    SoundSource.BLOCKS, 0.85F, this.autoDispatchEnabled ? 1.25F : 0.85F);
+            player.sendOverlayMessage(Component.translatable(this.autoDispatchEnabled ? "message.currents_of_trade.auto_convoy_on" : "message.currents_of_trade.auto_convoy_off", getHarborName()));
+        }
+        return true;
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, AnchorPointBlockEntity anchor) {
-        if (level.isClientSide() || anchor.getSpecialization() != HarborSpecialization.ROYAL_DRYDOCK) return;
+        if (level.isClientSide()) return;
+
+        // 1. Lv.4+ Scheduled Auto-Dispatch Convoy (every 10s checks saved preset, pier congestion & depot chests)
+        if (anchor.autoDispatchEnabled && anchor.tradeLevel >= 4
+                && (Config.ENABLE_AUTO_CONVOYS == null || Config.ENABLE_AUTO_CONVOYS.get())
+                && (level.getGameTime() + pos.asLong()) % 200L == 0L
+                && anchor.hasSavedTradePreset()
+                && anchor.getRemainingCooldownSeconds() <= 0
+                && anchor.getComparatorSignal() < 15
+                && level instanceof ServerLevel serverLevel) {
+            anchor.tryRedstoneAutoDispatch(serverLevel);
+        }
+
+        // 2. Royal Drydock passive hull repair aura
+        if (anchor.getSpecialization() != HarborSpecialization.ROYAL_DRYDOCK) return;
         if ((level.getGameTime() + pos.asLong()) % 40L != 0L) return;
 
         AABB dockRepairBox = new AABB(pos).inflate(14.0, 5.0, 14.0);
@@ -1113,6 +1162,7 @@ public class AnchorPointBlockEntity extends BlockEntity {
     public boolean hasPersistentUpgradeState() {
         return this.tradeLevel > 1
                 || this.specializationChosen
+                || this.autoDispatchEnabled
                 || this.customNamed
                 || this.hasCustomTrades
                 || this.hasSavedTradePreset()
@@ -1130,6 +1180,7 @@ public class AnchorPointBlockEntity extends BlockEntity {
         tag.putLong("LastTravelTime", this.lastTravelTime);
         tag.putString("Specialization", getSpecialization().getId());
         tag.putBoolean("SpecializationChosen", this.specializationChosen);
+        tag.putBoolean("AutoDispatchEnabled", this.autoDispatchEnabled);
         tag.putLong("BountyClaimDay", this.bountyClaimDay);
         tag.putInt("PrimaryBountyClaims", this.primaryBountyClaims);
         tag.putInt("SecondaryBountyClaims", this.secondaryBountyClaims);
@@ -1167,6 +1218,7 @@ public class AnchorPointBlockEntity extends BlockEntity {
             this.specialization = HarborSpecialization.byId(tag.getStringOr("Specialization", "none"));
         }
         this.specializationChosen = tag.getBooleanOr("SpecializationChosen", false);
+        this.autoDispatchEnabled = tag.getBooleanOr("AutoDispatchEnabled", false);
         this.bountyClaimDay = tag.getLongOr("BountyClaimDay", -1L);
         this.primaryBountyClaims = tag.getIntOr("PrimaryBountyClaims", 0);
         this.secondaryBountyClaims = tag.getIntOr("SecondaryBountyClaims", 0);
@@ -1287,6 +1339,7 @@ public class AnchorPointBlockEntity extends BlockEntity {
         output.putLong("LastTravelTime", this.lastTravelTime);
         output.putString("Specialization", getSpecialization().getId());
         output.putBoolean("SpecializationChosen", this.specializationChosen);
+        output.putBoolean("AutoDispatchEnabled", this.autoDispatchEnabled);
         if (this.ownerUUID != null) {
             output.store("OwnerUUID", net.minecraft.core.UUIDUtil.CODEC, this.ownerUUID);
         }
@@ -1328,6 +1381,7 @@ public class AnchorPointBlockEntity extends BlockEntity {
         this.lastTravelTime = input.getLongOr("LastTravelTime", 0L);
         this.specialization = HarborSpecialization.byId(input.getStringOr("Specialization", "none"));
         this.specializationChosen = input.getBooleanOr("SpecializationChosen", false);
+        this.autoDispatchEnabled = input.getBooleanOr("AutoDispatchEnabled", false);
         this.ownerUUID = input.read("OwnerUUID", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
         this.bountyClaimDay = input.getLongOr("BountyClaimDay", -1L);
         this.primaryBountyClaims = input.getIntOr("PrimaryBountyClaims", 0);

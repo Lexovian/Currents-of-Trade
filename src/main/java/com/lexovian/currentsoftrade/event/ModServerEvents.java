@@ -65,6 +65,7 @@ public class ModServerEvents {
         if (event.getLevel() instanceof ServerLevel serverLevel) {
             WanderingSailorSpawner.serverTick(serverLevel);
             com.lexovian.currentsoftrade.entity.DriftingFlotsamEntity.tickOceanFlotsamSpawner(serverLevel);
+            com.lexovian.currentsoftrade.world.spawner.CorsairRaiderSpawner.serverTick(serverLevel);
         }
     }
 
@@ -107,6 +108,17 @@ public class ModServerEvents {
                                 String windName = com.lexovian.currentsoftrade.world.market.TradeWinds.getWindCardinal(sl);
                                 ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable(
                                         "message.currents_of_trade.cot_wind_info", windName), false);
+                            }
+                            return 1;
+                        }))
+                        .then(net.minecraft.commands.Commands.literal("market").executes(ctx -> {
+                            net.minecraft.server.level.ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            if (player.level() instanceof ServerLevel sl) {
+                                var evt = com.lexovian.currentsoftrade.world.market.MaritimeMarketEvent.getCurrent(sl);
+                                int daysLeft = com.lexovian.currentsoftrade.world.market.MaritimeMarketEvent.getDaysRemaining(sl);
+                                ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable(
+                                        "message.currents_of_trade.cot_market_info",
+                                        evt.getDisplayName(), evt.getDescription(), daysLeft), false);
                             }
                             return 1;
                         }))

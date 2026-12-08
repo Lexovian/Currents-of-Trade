@@ -325,11 +325,38 @@ public class RequestTradeMenu extends AbstractContainerMenu {
         return false;
     }
 
+    @org.jetbrains.annotations.Nullable
+    public MaritimeTradeRegion resolveTargetRegion() {
+        ItemStack chart = getChartStack();
+        if (!chart.isEmpty()) {
+            if (chart.getItem() instanceof RouteJournalItem) {
+                List<RouteJournalItem.RouteEntry> routes = RouteJournalItem.getRoutes(chart);
+                int idx = RouteJournalItem.getSelectedIndex(chart);
+                if (idx >= 0 && idx < routes.size()) {
+                    return MaritimeTradeRegion.byId(routes.get(idx).regionId());
+                }
+            } else {
+                var tag = chart.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+                String rId = tag.getStringOr("Region", "");
+                if (!rId.isEmpty()) {
+                    return MaritimeTradeRegion.byId(rId);
+                }
+            }
+        }
+        BlockPos target = getTargetPos();
+        if (target != null && this.level != null) {
+            return MaritimeTradeRegion.fromLevelAndPos(this.level, target);
+        }
+        return null;
+    }
+
     public ItemStack applyFreePortRewardBonus(ItemStack costA, ItemStack rawResult) {
         ItemStack res = rawResult.copy();
         if (isFreePortTradeBonusActive() && res.is(CurrentsofTrade.DOUBLOON.get()) && !costA.is(CurrentsofTrade.DOUBLOON.get())) {
             res.setCount(Math.max(res.getCount() + 1, Math.round(res.getCount() * 1.25F)));
         }
+        res = com.lexovian.currentsoftrade.world.market.MaritimeMarketEvent.getCurrent(this.level)
+                .applyPayoutBonus(costA, res, resolveTargetRegion());
         return res;
     }
 

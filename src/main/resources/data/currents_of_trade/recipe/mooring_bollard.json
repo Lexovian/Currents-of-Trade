@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " I ",
+    "ILI",
+    "PPP"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "#minecraft:logs",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "currents_of_trade:mooring_bollard",
+    "count": 2
+  }
+}

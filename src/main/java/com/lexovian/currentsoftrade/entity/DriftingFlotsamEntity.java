@@ -149,7 +149,8 @@ public class DriftingFlotsamEntity extends Entity {
 
     private void salvageByPlayer(ServerLevel level, Player player) {
         RandomSource rng = level.getRandom();
-        ItemStack doubloons = new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2 + rng.nextInt(4));
+        int baseDbl = 2 + rng.nextInt(4);
+        ItemStack doubloons = new ItemStack(CurrentsofTrade.DOUBLOON.get(), level.isThundering() ? baseDbl * 2 : baseDbl);
         ItemStack cargo = rollFlotsamCargo(rng);
 
         if (!player.getInventory().add(doubloons)) {
@@ -172,7 +173,8 @@ public class DriftingFlotsamEntity extends Entity {
     public boolean collectIntoShip(ServerLevel level, AbstractBoat ship, Container hold) {
         if (this.isRemoved()) return false;
         RandomSource rng = level.getRandom();
-        ItemStack doubloons = new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2 + rng.nextInt(4));
+        int baseDbl = 2 + rng.nextInt(4);
+        ItemStack doubloons = new ItemStack(CurrentsofTrade.DOUBLOON.get(), level.isThundering() ? baseDbl * 2 : baseDbl);
         ItemStack cargo = rollFlotsamCargo(rng);
         int doubloonCount = doubloons.getCount();
         Component cargoName = cargo.getHoverName();
@@ -209,12 +211,14 @@ public class DriftingFlotsamEntity extends Entity {
         if (roll < 34) return new ItemStack(CurrentsofTrade.JADE_FIGURINE.get());
         if (roll < 42) return new ItemStack(CurrentsofTrade.ERMINE_PELT.get());
         if (roll < 50) return new ItemStack(CurrentsofTrade.VELVET_BOLT.get());
-        if (roll < 58) return new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 1 + rng.nextInt(2));
-        if (roll < 66) return new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 1 + rng.nextInt(2));
-        if (roll < 74) return new ItemStack(CurrentsofTrade.SALT_POUCH.get(), 1 + rng.nextInt(3));
-        if (roll < 82) return new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 1 + rng.nextInt(2));
-        if (roll < 88) return new ItemStack(CurrentsofTrade.VANILLA_BUNDLE.get(), 1 + rng.nextInt(2));
-        if (roll < 94) return new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1 + rng.nextInt(2));
+        if (roll < 56) return new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 1 + rng.nextInt(2));
+        if (roll < 62) return new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 1 + rng.nextInt(2));
+        if (roll < 68) return new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 1 + rng.nextInt(2));
+        if (roll < 74) return new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 1 + rng.nextInt(2));
+        if (roll < 80) return new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get());
+        if (roll < 86) return new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get());
+        if (roll < 92) return new ItemStack(CurrentsofTrade.SALT_POUCH.get(), 1 + rng.nextInt(3));
+        if (roll < 96) return new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1 + rng.nextInt(2));
         return new ItemStack(Items.NAUTILUS_SHELL);
     }
 
@@ -224,7 +228,8 @@ public class DriftingFlotsamEntity extends Entity {
      */
     public static void tickOceanFlotsamSpawner(ServerLevel level) {
         if (level.dimension() != Level.OVERWORLD) return;
-        if (level.getGameTime() % 900L != 450L) return;
+        long period = level.isThundering() ? 450L : 900L;
+        if (level.getGameTime() % period != 225L) return;
         var players = level.players();
         if (players.isEmpty()) return;
 

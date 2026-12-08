@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "PHP",
+    "NIN"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "P": "#minecraft:planks",
+    "H": "minecraft:honeycomb",
+    "N": "minecraft:iron_nugget",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "currents_of_trade:ship_repair_kit",
+    "count": 2
+  }
+}

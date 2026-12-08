@@ -28,7 +28,11 @@ import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
+import org.joml.Matrix4f;
 
 public class SloopRenderer<T extends AbstractBoat> extends EntityRenderer<T, SloopRenderState> {
     private static final Identifier SLOOP_TEXTURE = Identifier.fromNamespaceAndPath(CurrentsofTrade.MODID, "textures/entity/ship/sloop.png");
@@ -172,14 +176,70 @@ public class SloopRenderer<T extends AbstractBoat> extends EntityRenderer<T, Slo
         state.bowLantern = bowLanternType;
         state.pennantColorId = pennantColorId;
         state.bannerStack = banner;
+
+        BlockPos mooredPos = getMooredPos(entity);
+        if (mooredPos != null) {
+            double ex = Mth.lerp(partialTicks, entity.xo, entity.getX());
+            double ey = Mth.lerp(partialTicks, entity.yo, entity.getY());
+            double ez = Mth.lerp(partialTicks, entity.zo, entity.getZ());
+
+            float yawRad = state.yRot * Mth.DEG_TO_RAD;
+            double sin = Mth.sin(yawRad);
+            double cos = Mth.cos(yawRad);
+
+            double bowX = -sin * 4.15D;
+            double bowY = 1.18D;
+            double bowZ =  cos * 4.15D;
+            double sternX =  sin * 3.45D;
+            double sternY = 1.30D;
+            double sternZ = -cos * 3.45D;
+
+            double endX = (mooredPos.getX() + 0.5D) - ex;
+            double endY = (mooredPos.getY() + 0.54D) - ey;
+            double endZ = (mooredPos.getZ() + 0.5D) - ez;
+
+            double bowDistSq = (endX - bowX) * (endX - bowX) + (endZ - bowZ) * (endZ - bowZ);
+            double sternDistSq = (endX - sternX) * (endX - sternX) + (endZ - sternZ) * (endZ - sternZ);
+
+            double startX = (sternDistSq + 1.5D < bowDistSq) ? sternX : bowX;
+            double startY = (sternDistSq + 1.5D < bowDistSq) ? sternY : bowY;
+            double startZ = (sternDistSq + 1.5D < bowDistSq) ? sternZ : bowZ;
+
+            BlockPos startLightPos = BlockPos.containing(ex + startX, ey + startY, ez + startZ);
+            state.hasMooringLead = true;
+            state.mooringStartX = startX;
+            state.mooringStartY = startY;
+            state.mooringStartZ = startZ;
+            state.mooringDx = (float) (endX - startX);
+            state.mooringDy = (float) (endY - startY);
+            state.mooringDz = (float) (endZ - startZ);
+            state.mooringShipBL = entity.level().getBrightness(LightLayer.BLOCK, startLightPos);
+            state.mooringBollardBL = entity.level().getBrightness(LightLayer.BLOCK, mooredPos);
+            state.mooringShipSL = entity.level().getBrightness(LightLayer.SKY, startLightPos);
+            state.mooringBollardSL = entity.level().getBrightness(LightLayer.SKY, mooredPos);
+        } else {
+            state.hasMooringLead = false;
+        }
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static BlockPos getMooredPos(AbstractBoat entity) {
+        if (entity instanceof SloopEntity s) return s.getMooredPos();
+        if (entity instanceof CargoBoatEntity c) return c.getMooredPos();
+        return null;
     }
 
     @Override
     protected AABB getBoundingBoxForCulling(AbstractBoat entity) {
-        return new AABB(
+        AABB box = new AABB(
                 entity.getX() - 10.0, entity.getY() - 3.0, entity.getZ() - 10.0,
                 entity.getX() + 10.0, entity.getY() + 20.0, entity.getZ() + 10.0
         );
+        BlockPos mooredPos = getMooredPos(entity);
+        if (mooredPos != null) {
+            box = box.minmax(new AABB(mooredPos).inflate(1.5));
+        }
+        return box;
     }
 
     @Override
@@ -257,7 +317,56 @@ public class SloopRenderer<T extends AbstractBoat> extends EntityRenderer<T, Slo
         }
 
         poseStack.popPose();
+
+        if (state.hasMooringLead) {
+            poseStack.pushPose();
+            poseStack.translate(state.mooringStartX, state.mooringStartY, state.mooringStartZ);
+            final float dx = state.mooringDx;
+            final float dy = state.mooringDy;
+            final float dz = state.mooringDz;
+            final float horizSq = dx * dx + dz * dz;
+            final float inv = (horizSq > 1.0E-4F) ? (Mth.invSqrt(horizSq) * 0.025F / 2.0F) : 0.0125F;
+            final float xOff = dz * inv;
+            final float zOff = dx * inv;
+            final int shipBL = state.mooringShipBL;
+            final int bollardBL = state.mooringBollardBL;
+            final int shipSL = state.mooringShipSL;
+            final int bollardSL = state.mooringBollardSL;
+            submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.leash(), (pose, buf) -> {
+                Matrix4f mat = pose.pose();
+                for (int s = 0; s <= 24; s++) {
+                    addLeashVertexPair(buf, mat, dx, dy, dz, shipBL, bollardBL, shipSL, bollardSL, 0.025F, 0.025F, xOff, zOff, s, false);
+                }
+                for (int s = 24; s >= 0; s--) {
+                    addLeashVertexPair(buf, mat, dx, dy, dz, shipBL, bollardBL, shipSL, bollardSL, 0.025F, 0.0F, xOff, zOff, s, true);
+                }
+            });
+            poseStack.popPose();
+        }
+
         super.submit(state, poseStack, submitNodeCollector, camera);
+    }
+
+    private static void addLeashVertexPair(VertexConsumer buf, Matrix4f mat,
+                                           float dx, float dy, float dz,
+                                           int shipBL, int bollardBL, int shipSL, int bollardSL,
+                                           float yOff1, float yOff2, float xOff, float zOff,
+                                           int seg, boolean reverse) {
+        float t = (float) seg / 24.0F;
+        int bl = (int) Mth.lerp(t, (float) shipBL, (float) bollardBL);
+        int sl = (int) Mth.lerp(t, (float) shipSL, (float) bollardSL);
+        int light = (bl << 4) | (sl << 20);
+        float shade = seg % 2 == (reverse ? 1 : 0) ? 0.7F : 1.0F;
+        float r = 0.5F * shade;
+        float g = 0.4F * shade;
+        float b = 0.3F * shade;
+        float x = dx * t;
+        float horizDist = Mth.sqrt(dx * dx + dz * dz);
+        float sag = Mth.sin(t * Mth.PI) * Math.min(0.45F, horizDist * 0.06F);
+        float y = (dy > 0.0F ? dy * t * t : dy - dy * (1.0F - t) * (1.0F - t)) - sag;
+        float z = dz * t;
+        buf.addVertex(mat, x - xOff, y + yOff2, z + zOff).setColor(r, g, b, 1.0F).setLight(light);
+        buf.addVertex(mat, x + xOff, y + yOff1 - yOff2, z - zOff).setColor(r, g, b, 1.0F).setLight(light);
     }
 
     @Override

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "LGL",
+    " L "
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "L": "minecraft:leather",
+    "G": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "currents_of_trade:coin_bundle",
+    "count": 1
+  }
+}

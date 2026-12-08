@@ -1,7 +1,8 @@
 {
   "replace": false,
   "values": [
-    "currents_of_trade:lighthouse"
+    "currents_of_trade:lighthouse",
+    "currents_of_trade:harbor_bell",
+    "currents_of_trade:mooring_bollard"
   ]
 }
-

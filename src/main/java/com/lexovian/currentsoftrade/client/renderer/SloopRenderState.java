@@ -34,4 +34,9 @@ public class SloopRenderState extends EntityRenderState {
     public int bowLantern = 0;
     public int pennantColorId = -1;
     public ItemStack bannerStack = ItemStack.EMPTY;
+
+    public boolean hasMooringLead = false;
+    public double mooringStartX, mooringStartY, mooringStartZ;
+    public float mooringDx, mooringDy, mooringDz;
+    public int mooringShipBL, mooringBollardBL, mooringShipSL, mooringBollardSL;
 }
