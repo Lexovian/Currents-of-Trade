@@ -62,13 +62,15 @@
 
   function itemName(fullId, langOverride = null) {
     if (!fullId) return "";
+    const lc = langOverride || CURRENT_LANG;
+    const vmap = (DATA.vanilla_names && DATA.vanilla_names[lc]) || (DATA.vanilla_names && DATA.vanilla_names.en_us) || {};
     if (fullId.startsWith("#")) {
-      return DATA.vanilla_names[fullId] || fullId;
+      return vmap[fullId] || fullId;
     }
     const parts = fullId.includes(":") ? fullId.split(":") : ["currents_of_trade", fullId];
     const [ns, id] = parts;
     if (ns === "currents_of_trade") {
-      const langObj = DATA.mod_langs[langOverride || CURRENT_LANG] || DATA.mod_langs.en_us;
+      const langObj = DATA.mod_langs[lc] || DATA.mod_langs.en_us;
       const enObj = DATA.mod_langs.en_us;
       const keys = [
         `item.currents_of_trade.${id}`,
@@ -86,7 +88,23 @@
       }
       return id.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
     }
-    return DATA.vanilla_names[fullId] || id.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+    return vmap[fullId] || id.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  function localizePrice(str) {
+    if (!str || str === "-") return "—";
+    const dbl = guide("doubloon_short") || "Dbl";
+    return String(str)
+      .replace(/\bDbl\b/g, dbl)
+      .replace(/\bDoubloons\b/g, dbl)
+      .replace(/\bEm\b/g, itemName("minecraft:emerald"))
+      .replace(/\bCrate:/g, itemName("currents_of_trade:salt_crate") + ":")
+      .replace(/\(Sailor\)/g, `(${mlang("entity.currents_of_trade.wandering_sailor", "Sailor")})`);
+  }
+
+  function commodityEffect(c) {
+    const effects = guide("commodity_effects") || {};
+    return effects[c.id] || "";
   }
 
   function pageHrefForModId(id) {
@@ -494,15 +512,19 @@
   }
 
   function renderCorsairsPage() {
-    const rows = DATA.corsairs.map(c => `
+    const crowMap = guide("corsairs_rows") || {};
+    const rows = DATA.corsairs.map(c => {
+      const loc = crowMap[c.id] || c;
+      return `
       <tr>
         <td>${renderItemLink("currents_of_trade:" + c.ship)}</td>
         <td><strong>${c.hp}</strong> (${c.eff_hp})</td>
-        <td>${esc(c.crew)}</td>
-        <td>${esc(c.cannons)}</td>
-        <td>${esc(c.tactic)}</td>
-        <td>${esc(c.loot)}</td>
-      </tr>`).join("");
+        <td>${esc(loc.crew)}</td>
+        <td>${esc(loc.cannons)}</td>
+        <td>${esc(loc.tactic)}</td>
+        <td>${esc(loc.loot)}</td>
+      </tr>`;
+    }).join("");
 
     const mechs = (guide("corsairs_mechanics") || []).map(m => `<li>${esc(m)}</li>`).join("");
 
@@ -605,7 +627,7 @@
     ];
     if (b.export) rows.push([ui("ib_export"), regionPill(b.export)]);
     if (b.demand && b.demand.length) rows.push([ui("ib_demand"), b.demand.map(regionPill).join(" ")]);
-    if (b.sell) rows.push([ui("ib_sell"), `${b.sell} Doubloons`]);
+    if (b.sell) rows.push([ui("ib_sell"), localizePrice(`${b.sell} Doubloons`)]);
 
     return `
       <div class="clearfix">
@@ -629,16 +651,19 @@
         return `<button class="filter-btn" data-region="${r}">${esc(lbl)} (${cnt})</button>`;
       })).join("");
 
-    const rows = DATA.commodities.map(c => `
-      <tr data-region="${esc(c.export)}" data-search="${esc((itemName("currents_of_trade:" + c.id) + " " + c.id + " " + (c.effect || "")).toLowerCase())}">
+    const rows = DATA.commodities.map(c => {
+      const eff = commodityEffect(c);
+      return `
+      <tr data-region="${esc(c.export)}" data-search="${esc((itemName("currents_of_trade:" + c.id) + " " + c.id + " " + eff).toLowerCase())}">
         <td>${renderItemLink("currents_of_trade:" + c.id)}</td>
         <td>${regionPill(c.export)}</td>
         <td>${(c.demand || []).map(regionPill).join(" ")}</td>
-        <td>${esc(c.buy)}</td>
-        <td>${esc(c.sell)}</td>
-        <td>${esc(c.bounty)}</td>
-        <td>${esc(c.effect || "—")}</td>
-      </tr>`).join("");
+        <td>${esc(localizePrice(c.buy))}</td>
+        <td>${esc(localizePrice(c.sell))}</td>
+        <td>${esc(localizePrice(c.bounty))}</td>
+        <td>${esc(eff || "—")}</td>
+      </tr>`;
+    }).join("");
 
     return `
       <h1><img src="assets/icons/cot_saffron_bundle.png" alt="" class="pixel-icon">${esc(ui("page_commodities"))} (${DATA.commodities.length})</h1>
@@ -703,19 +728,20 @@
     ];
 
     if (comm) {
+      const eff = commodityEffect(comm);
       rows.push([ui("ib_export"), regionPill(comm.export)]);
       rows.push([ui("ib_demand"), (comm.demand || []).map(regionPill).join(" ")]);
-      rows.push([ui("ib_buy"), esc(comm.buy)]);
-      rows.push([ui("ib_sell"), esc(comm.sell)]);
-      rows.push([ui("ib_bounty"), esc(comm.bounty)]);
+      rows.push([ui("ib_buy"), esc(localizePrice(comm.buy))]);
+      rows.push([ui("ib_sell"), esc(localizePrice(comm.sell))]);
+      rows.push([ui("ib_bounty"), esc(localizePrice(comm.bounty))]);
       if (comm.league !== null && comm.league !== undefined) {
         rows.push([ui("ib_league"), esc(mlang(`league.currents_of_trade.${comm.league}`))]);
       }
       if (comm.event) {
         rows.push([ui("ib_event"), esc(mlang(`market.currents_of_trade.${comm.event}.name`))]);
       }
-      if (comm.effect) {
-        rows.push([ui("ib_effect"), esc(comm.effect)]);
+      if (eff) {
+        rows.push([ui("ib_effect"), esc(eff)]);
       }
     }
 
@@ -727,7 +753,7 @@
       <div class="clearfix">
         ${renderInfobox(name, fullId, rows)}
         <h1><img src="${esc(iconPath(fullId))}" alt="" class="pixel-icon">${esc(name)}</h1>
-        ${notes.length ? notes.map(n => `<p>${esc(n)}</p>`).join("") : `<p>${esc(comm ? (comm.effect || ui("page_commodities")) : ui("cat_" + tool.kind))}</p>`}
+        ${notes.length ? notes.map(n => `<p>${esc(n)}</p>`).join("") : `<p>${esc(comm ? (commodityEffect(comm) || ui("page_commodities")) : ui("cat_" + tool.kind))}</p>`}
         ${extraNote}
         ${renderRecipesForItem(fullId)}
         <h2>${esc(ui("sec_see_also"))}</h2>
