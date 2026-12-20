@@ -1,0 +1,826 @@
+/* Light Minecraft Wiki / MediaWiki Vector Theme for Currents of Trade */
+:root {
+  --bg-page: #f6f6f6;
+  --bg-content: #ffffff;
+  --bg-subtle: #f8f9fa;
+  --bg-box: #f1f4f8;
+  --border-main: #a7d7f9;
+  --border-muted: #c8ccd1;
+  --border-dark: #a2a9b1;
+  --text-main: #202122;
+  --text-muted: #54595d;
+  --link: #0645ad;
+  --link-hover: #3366cc;
+  --accent-navy: #1d466d;
+  --accent-navy-light: #e8f1fa;
+  --accent-gold: #9a6b16;
+  --region-arid: #c96a1c;
+  --region-arid-bg: #fdf1e6;
+  --region-cold: #2468a2;
+  --region-cold-bg: #e8f3fc;
+  --region-tropical: #1f7a4c;
+  --region-tropical-bg: #e7f6ee;
+  --region-temperate: #5a6270;
+  --region-temperate-bg: #eff1f4;
+  --sidebar-w: 224px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.62;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+}
+
+.pixel-icon {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  vertical-align: middle;
+}
+
+/* Header */
+.mw-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f6fa 100%);
+  border-bottom: 1px solid var(--border-main);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.mw-header-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+}
+
+.mw-menu-btn {
+  display: none;
+  background: #fff;
+  border: 1px solid var(--border-muted);
+  border-radius: 3px;
+  padding: 5px 10px;
+  font-size: 18px;
+  cursor: pointer;
+  color: var(--text-main);
+}
+
+.mw-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-main);
+  flex-shrink: 0;
+}
+.mw-brand:hover { text-decoration: none; }
+.brand-icon { width: 34px; height: 34px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-title {
+  font-family: "Linux Libertine", Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent-navy);
+}
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.mw-search-wrap {
+  position: relative;
+  flex: 1;
+  max-width: 440px;
+  margin-left: auto;
+}
+
+#wiki-search {
+  width: 100%;
+  padding: 6px 11px;
+  border: 1px solid var(--border-dark);
+  border-radius: 2px;
+  background: #ffffff;
+  font-size: 13.5px;
+  color: var(--text-main);
+}
+#wiki-search:focus {
+  outline: none;
+  border-color: var(--link);
+  box-shadow: inset 0 0 0 1px var(--link);
+}
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid var(--border-dark);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  max-height: 360px;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.search-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-bottom: 1px solid #eaecf0;
+  color: var(--text-main);
+}
+.search-item:hover {
+  background: var(--accent-navy-light);
+  text-decoration: none;
+}
+.search-item img { width: 24px; height: 24px; flex-shrink: 0; }
+.search-item-meta { display: flex; flex-direction: column; min-width: 0; }
+.search-item-name { font-weight: 600; font-size: 13.5px; color: var(--link); }
+.search-item-sub { font-size: 11.5px; color: var(--text-muted); }
+.search-empty { padding: 10px 12px; color: var(--text-muted); font-size: 13px; }
+
+.mw-lang-wrap select {
+  padding: 6px 9px;
+  border: 1px solid var(--border-dark);
+  border-radius: 2px;
+  background: #ffffff;
+  font-size: 13px;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+/* Main Shell */
+.mw-shell {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+  min-height: calc(100vh - 54px);
+}
+
+/* Sidebar */
+.mw-sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  padding: 16px 12px 24px 16px;
+  font-size: 13px;
+}
+
+.nav-group { margin-bottom: 16px; }
+.nav-group-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-muted);
+  padding-bottom: 3px;
+  margin-bottom: 6px;
+}
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nav-list li { margin: 2px 0; }
+.nav-list a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 6px;
+  border-radius: 2px;
+  color: var(--link);
+}
+.nav-list a:hover {
+  background: #eaf2fa;
+  text-decoration: none;
+}
+.nav-list a.active {
+  background: var(--accent-navy-light);
+  color: var(--accent-navy);
+  font-weight: 700;
+}
+.nav-list img { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* Main Content Area */
+.mw-main {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 18px 28px 8px;
+}
+
+.mw-page-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: -1px;
+  padding-left: 2px;
+}
+
+.mw-tab {
+  display: inline-block;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--bg-content);
+  border: 1px solid var(--border-main);
+  border-bottom: 1px solid var(--bg-content);
+  border-radius: 2px 2px 0 0;
+  color: var(--text-main);
+  position: relative;
+  z-index: 2;
+}
+
+.mw-version-pill {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 2px 8px;
+}
+
+.mw-body {
+  background: var(--bg-content);
+  border: 1px solid var(--border-main);
+  padding: 22px 28px 30px;
+  min-height: 70vh;
+}
+
+/* Typography */
+.mw-body h1 {
+  font-family: "Linux Libertine", Georgia, "Times New Roman", serif;
+  font-size: 27px;
+  font-weight: 400;
+  margin: 0 0 12px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border-dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mw-body h1 img { width: 32px; height: 32px; }
+
+.mw-body h2 {
+  font-family: "Linux Libertine", Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 400;
+  margin: 22px 0 10px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border-muted);
+  clear: none;
+}
+
+.mw-body h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  margin: 16px 0 6px;
+}
+
+.mw-body p { margin: 0 0 11px; }
+.mw-body ul, .mw-body ol { margin: 0 0 12px; padding-left: 22px; }
+.mw-body li { margin-bottom: 4px; }
+.mw-body code {
+  background: #f3f4f6;
+  border: 1px solid #e1e4e8;
+  border-radius: 2px;
+  padding: 1px 5px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.8px;
+}
+
+.clearfix::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* Infobox */
+.infobox {
+  float: right;
+  clear: right;
+  width: 288px;
+  margin: 2px 0 16px 22px;
+  border: 1px solid var(--border-dark);
+  background: var(--bg-subtle);
+  font-size: 13px;
+  border-collapse: collapse;
+}
+
+.infobox-title {
+  background: var(--accent-navy);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14.5px;
+  text-align: center;
+  padding: 7px 10px;
+}
+
+.infobox-image {
+  text-align: center;
+  padding: 14px 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border-bottom: 1px solid var(--border-muted);
+}
+.infobox-image img {
+  width: 64px;
+  height: 64px;
+}
+
+.infobox-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.infobox-table th, .infobox-table td {
+  padding: 5px 8px;
+  border-top: 1px solid #dde1e6;
+  text-align: left;
+  vertical-align: top;
+}
+.infobox-table th {
+  width: 42%;
+  background: #eef2f6;
+  font-weight: 600;
+  color: #36393d;
+}
+.infobox-table td {
+  background: #ffffff;
+  word-break: break-word;
+}
+.infobox-table code {
+  font-size: 11px;
+  padding: 1px 4px;
+  word-break: break-all;
+}
+
+/* TOC */
+.mw-toc {
+  display: inline-block;
+  min-width: 210px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-dark);
+  padding: 9px 14px;
+  margin: 8px 0 16px;
+  font-size: 13px;
+}
+.mw-toc-title {
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+}
+.mw-toc ol {
+  margin: 0;
+  padding-left: 18px;
+}
+.mw-toc li { margin: 2px 0; }
+
+/* Home Banner & Stat Strip */
+.home-banner {
+  background: linear-gradient(135deg, #f3f8fd 0%, #ffffff 65%, #f9f5eb 100%);
+  border: 1px solid var(--border-main);
+  border-left: 4px solid var(--accent-navy);
+  padding: 16px 20px;
+  margin-bottom: 18px;
+}
+.home-banner h1 {
+  border-bottom: none;
+  margin-bottom: 6px;
+  padding-bottom: 0;
+}
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin: 14px 0 20px;
+}
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-muted);
+  padding: 10px 6px;
+  text-align: center;
+  color: var(--text-main);
+  transition: border-color 0.15s, background 0.15s;
+}
+.stat-card:hover {
+  border-color: var(--link);
+  background: var(--accent-navy-light);
+  text-decoration: none;
+}
+.stat-num {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent-navy);
+  line-height: 1.2;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Portal Grid (Minecraft Wiki / NTM style) */
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+  margin: 12px 0 20px;
+}
+.portal-box {
+  border: 1px solid var(--border-muted);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+.portal-head {
+  background: #eef4fa;
+  border-bottom: 1px solid var(--border-main);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--accent-navy);
+}
+.portal-head img { width: 24px; height: 24px; }
+.portal-head a { color: var(--accent-navy); }
+.portal-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.portal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  background: var(--bg-subtle);
+  border: 1px solid #dcdfe4;
+  border-radius: 2px;
+  font-size: 12.5px;
+  color: var(--link);
+}
+.portal-chip:hover {
+  background: var(--accent-navy-light);
+  border-color: var(--border-main);
+  text-decoration: none;
+}
+.portal-chip img { width: 18px; height: 18px; }
+
+/* Classic Wiki Tables */
+.wikitable-wrap {
+  overflow-x: auto;
+  margin: 10px 0 18px;
+}
+.wikitable {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border: 1px solid var(--border-dark);
+  font-size: 13.5px;
+}
+.wikitable th {
+  background: #eaecf0;
+  border: 1px solid var(--border-dark);
+  padding: 6px 9px;
+  text-align: left;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.wikitable td {
+  border: 1px solid var(--border-muted);
+  padding: 6px 9px;
+  vertical-align: middle;
+}
+.wikitable tbody tr:nth-child(even) {
+  background: #fafbfc;
+}
+.wikitable tbody tr:hover {
+  background: #f1f6fc;
+}
+
+.item-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+}
+.item-link img { width: 22px; height: 22px; flex-shrink: 0; }
+
+/* Region Badges & Notices */
+.region-pill {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid currentColor;
+  margin: 1px 2px 1px 0;
+  white-space: nowrap;
+}
+.region-arid { color: var(--region-arid); background: var(--region-arid-bg); }
+.region-cold { color: var(--region-cold); background: var(--region-cold-bg); }
+.region-tropical { color: var(--region-tropical); background: var(--region-tropical-bg); }
+.region-temperate { color: var(--region-temperate); background: var(--region-temperate-bg); }
+
+.notice-box {
+  background: #f3f7fc;
+  border: 1px solid var(--border-main);
+  border-left: 4px solid var(--link);
+  padding: 10px 14px;
+  margin: 12px 0 16px;
+  font-size: 13.5px;
+}
+
+/* Filter Bar */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-muted);
+  margin: 10px 0 14px;
+}
+.filter-btn {
+  padding: 4px 10px;
+  background: #ffffff;
+  border: 1px solid var(--border-dark);
+  border-radius: 2px;
+  font-size: 12.5px;
+  cursor: pointer;
+  color: var(--text-main);
+}
+.filter-btn:hover { background: #eef4fa; }
+.filter-btn.active {
+  background: var(--accent-navy);
+  color: #ffffff;
+  border-color: var(--accent-navy);
+}
+.filter-input {
+  margin-left: auto;
+  padding: 4px 9px;
+  border: 1px solid var(--border-dark);
+  border-radius: 2px;
+  font-size: 13px;
+  min-width: 190px;
+}
+
+/* Authentic Minecraft 3x3 Crafting Grid */
+.recipes-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 10px 0 18px;
+}
+
+.mc-recipe-card {
+  display: inline-flex;
+  flex-direction: column;
+  background: #c6c6c6;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #555555;
+  border-bottom: 2px solid #555555;
+  padding: 10px 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+.mc-recipe-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12px;
+  color: #373737;
+  font-weight: 700;
+}
+
+.mc-recipe-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 5px;
+  background: #a8a8a8;
+  color: #222;
+  border-radius: 2px;
+}
+
+.mc-crafting-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mc-grid-3x3 {
+  display: grid;
+  grid-template-columns: repeat(3, 36px);
+  grid-template-rows: repeat(3, 36px);
+  gap: 2px;
+}
+
+.mc-slot {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  background: #8b8b8b;
+  border-top: 2px solid #373737;
+  border-left: 2px solid #373737;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mc-slot-output {
+  width: 44px;
+  height: 44px;
+}
+.mc-slot:hover {
+  background: #a4a4a4;
+}
+.mc-slot img {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.mc-slot-output img {
+  width: 32px;
+  height: 32px;
+}
+.mc-slot a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.mc-stack-count {
+  position: absolute;
+  right: 2px;
+  bottom: 0px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 1.5px 1.5px 0 #3f3f3f;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.mc-arrow {
+  font-size: 24px;
+  color: #555555;
+  font-weight: 700;
+  user-select: none;
+}
+
+/* Minecraft Hover Tooltip */
+.mc-tooltip {
+  position: fixed;
+  z-index: 999;
+  pointer-events: none;
+  background: rgba(16, 0, 16, 0.94);
+  border: 2px solid #5000ff;
+  box-shadow: inset 0 0 0 1px #28007f, 0 2px 8px rgba(0, 0, 0, 0.4);
+  color: #ffffff;
+  padding: 5px 9px;
+  font-size: 13px;
+  line-height: 1.35;
+  max-width: 260px;
+  border-radius: 2px;
+}
+.mc-tooltip-sub {
+  display: block;
+  font-size: 11px;
+  color: #a8a8a8;
+  margin-top: 2px;
+}
+
+/* Advancement Frame Badges */
+.adv-icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #7c858e;
+  background: #eef1f5;
+  border-radius: 4px;
+}
+.adv-frame-goal {
+  border-color: #2f7d4c;
+  background: #e9f6ee;
+  border-radius: 10px;
+}
+.adv-frame-challenge {
+  border-color: #7c3aed;
+  background: #f3ecff;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px #c4b5fd;
+}
+.adv-icon-box img { width: 22px; height: 22px; }
+
+/* Card Grids for Catalog */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 10px 0 18px;
+}
+.catalog-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-muted);
+  background: #ffffff;
+  color: var(--text-main);
+}
+.catalog-card:hover {
+  border-color: var(--link);
+  background: #f2f7fd;
+  text-decoration: none;
+}
+.catalog-card img { width: 32px; height: 32px; flex-shrink: 0; }
+.catalog-card-title { font-weight: 600; color: var(--link); font-size: 13.5px; line-height: 1.25; }
+.catalog-card-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+/* Footer */
+.mw-footer {
+  margin-top: 14px;
+  padding: 10px 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.loading-box {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .mw-menu-btn { display: inline-block; }
+  .mw-sidebar {
+    position: fixed;
+    top: 52px;
+    left: 0;
+    bottom: 0;
+    background: #f8f9fa;
+    border-right: 1px solid var(--border-dark);
+    z-index: 45;
+    overflow-y: auto;
+    transform: translateX(-105%);
+    transition: transform 0.18s ease;
+    box-shadow: 2px 0 12px rgba(0,0,0,0.12);
+  }
+  .mw-sidebar.open { transform: translateX(0); }
+  .mw-main { padding: 10px; }
+  .mw-body { padding: 16px; }
+  .infobox {
+    float: none;
+    width: 100%;
+    margin: 0 0 16px 0;
+  }
+  .stat-strip { grid-template-columns: repeat(3, 1fr); }
+  .brand-sub { display: none; }
+}

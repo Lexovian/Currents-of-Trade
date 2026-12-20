@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currents of Trade Wiki</title>
+  <link rel="icon" type="image/png" href="assets/icons/cot_anchor_point.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="mw-header">
+    <div class="mw-header-inner">
+      <button id="menu-toggle" class="mw-menu-btn" aria-label="Toggle Menu">&#9776;</button>
+      <a href="#Main_Page" class="mw-brand">
+        <img src="assets/icons/cot_anchor_point.png" alt="Anchor Point" class="pixel-icon brand-icon">
+        <div class="brand-text">
+          <span id="site-title" class="brand-title">Currents of Trade Wiki</span>
+          <span id="site-tagline" class="brand-sub">Official Mod Reference</span>
+        </div>
+      </a>
+      <div class="mw-search-wrap">
+        <input type="search" id="wiki-search" autocomplete="off" placeholder="Search ships, items, blocks, recipes...">
+        <div id="search-dropdown" class="search-dropdown" hidden></div>
+      </div>
+      <div class="mw-lang-wrap">
+        <label for="lang-select" class="sr-only">Language</label>
+        <select id="lang-select" aria-label="Select Language"></select>
+      </div>
+    </div>
+  </header>
+
+  <div class="mw-shell">
+    <aside id="mw-sidebar" class="mw-sidebar">
+      <nav id="sidebar-nav" aria-label="Wiki navigation"></nav>
+    </aside>
+
+    <main class="mw-main">
+      <div class="mw-page-tabs">
+        <span class="mw-tab active" id="breadcrumb-tab">Article</span>
+        <span class="mw-version-pill">v1.1.0 &middot; MC 1.20.1 / 1.21.1 / 26.1.2</span>
+      </div>
+      <article id="wiki-article" class="mw-body">
+        <div class="loading-box">Loading wiki data...</div>
+      </article>
+      <footer class="mw-footer">
+        <div id="footer-text">Currents of Trade v1.1.0</div>
+        <div class="footer-links">
+          <a href="https://github.com/Lexovian/Currents-of-Trade" target="_blank" rel="noopener">GitHub</a> &middot;
+          <a href="https://github.com/Lexovian/Currents-of-Trade/releases" target="_blank" rel="noopener">Releases</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div id="mc-tooltip" class="mc-tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
