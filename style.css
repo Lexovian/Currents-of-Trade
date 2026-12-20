@@ -399,52 +399,31 @@ a:hover {
 }
 .mw-toc li { margin: 2px 0; }
 
-/* Home Banner & Stat Strip */
+/* Home Intro Box (flat MediaWiki style) */
 .home-banner {
-  background: linear-gradient(135deg, #f3f8fd 0%, #ffffff 65%, #f9f5eb 100%);
-  border: 1px solid var(--border-main);
-  border-left: 4px solid var(--accent-navy);
-  padding: 16px 20px;
-  margin-bottom: 18px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-muted);
+  padding: 14px 18px;
+  margin-bottom: 16px;
 }
 .home-banner h1 {
   border-bottom: none;
   margin-bottom: 6px;
   padding-bottom: 0;
+  font-size: 24px;
 }
-
-.stat-strip {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
-  margin: 14px 0 20px;
-}
-.stat-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-muted);
-  padding: 10px 6px;
-  text-align: center;
-  color: var(--text-main);
-  transition: border-color 0.15s, background 0.15s;
-}
-.stat-card:hover {
-  border-color: var(--link);
-  background: var(--accent-navy-light);
-  text-decoration: none;
-}
-.stat-num {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--accent-navy);
-  line-height: 1.2;
-}
-.stat-lbl {
-  font-size: 12px;
+.home-meta-bar {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e1e4e8;
+  font-size: 13px;
   color: var(--text-muted);
-  margin-top: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.home-meta-bar a {
+  font-weight: 600;
 }
 
 /* Portal Grid (Minecraft Wiki / NTM style) */
@@ -757,7 +736,7 @@ a:hover {
 /* Card Grids for Catalog */
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 10px;
   margin: 10px 0 18px;
 }
@@ -769,6 +748,13 @@ a:hover {
   border: 1px solid var(--border-muted);
   background: #ffffff;
   color: var(--text-main);
+  min-width: 0;
+  overflow: hidden;
+}
+.catalog-card > div {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
 }
 .catalog-card:hover {
   border-color: var(--link);
@@ -776,8 +762,23 @@ a:hover {
   text-decoration: none;
 }
 .catalog-card img { width: 32px; height: 32px; flex-shrink: 0; }
-.catalog-card-title { font-weight: 600; color: var(--link); font-size: 13.5px; line-height: 1.25; }
-.catalog-card-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+.catalog-card-title {
+  font-weight: 600;
+  color: var(--link);
+  font-size: 13.5px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.catalog-card-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* Footer */
 .mw-footer {

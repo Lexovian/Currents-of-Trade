@@ -279,16 +279,15 @@
           <img src="assets/icons/cot_anchor_point.png" alt="" class="pixel-icon">
           ${esc(ui("home_welcome"))}
         </h1>
-        <p>${esc(ui("home_intro"))}</p>
-      </div>
-
-      <div class="stat-strip">
-        <a href="#Ships" class="stat-card"><span class="stat-num">${DATA.ships.length}</span><span class="stat-lbl">${esc(ui("stat_ships"))}</span></a>
-        <a href="#Blocks" class="stat-card"><span class="stat-num">${DATA.blocks.length}</span><span class="stat-lbl">${esc(ui("stat_blocks"))}</span></a>
-        <a href="#Commodities" class="stat-card"><span class="stat-num">${DATA.commodities.length}</span><span class="stat-lbl">${esc(ui("stat_goods"))}</span></a>
-        <a href="#Tools" class="stat-card"><span class="stat-num">${DATA.tools.length}</span><span class="stat-lbl">${esc(ui("stat_tools"))}</span></a>
-        <a href="#Recipes" class="stat-card"><span class="stat-num">${DATA.recipes.length}</span><span class="stat-lbl">${esc(ui("stat_recipes"))}</span></a>
-        <a href="#Advancements" class="stat-card"><span class="stat-num">${DATA.advancements.length}</span><span class="stat-lbl">${esc(ui("stat_advancements"))}</span></a>
+        <p style="margin-bottom:0;">${esc(ui("home_intro"))}</p>
+        <div class="home-meta-bar">
+          <a href="#Ships">${DATA.ships.length} ${esc(ui("stat_ships"))}</a>
+          <a href="#Blocks">${DATA.blocks.length} ${esc(ui("stat_blocks"))}</a>
+          <a href="#Commodities">${DATA.commodities.length} ${esc(ui("stat_goods"))}</a>
+          <a href="#Tools">${DATA.tools.length} ${esc(ui("stat_tools"))}</a>
+          <a href="#Recipes">${DATA.recipes.length} ${esc(ui("stat_recipes"))}</a>
+          <a href="#Advancements">${DATA.advancements.length} ${esc(ui("stat_advancements"))}</a>
+        </div>
       </div>
 
       <h2>${esc(ui("sec_portals"))}</h2>
@@ -311,9 +310,9 @@
         <td>${s.seats}</td>
         <td>${s.cargo} ${esc(ui("slots"))}</td>
         <td>${s.cannons ? `${s.cannons} ${esc(ui("per_side"))}` : esc(ui("none"))}</td>
-        <td>${s.masts} / ${s.sails}</td>
-        <td>${esc(s.harpoon)}</td>
-        <td>${esc(s.mode)}</td>
+        <td>${esc(ui("speed_" + s.speed_key))}</td>
+        <td>${esc(ui("harpoon_" + s.harpoon_key))}</td>
+        <td>${esc(s.auto_route ? ui("yes") : ui("no"))}</td>
       </tr>`).join("");
 
     const controls = (guide("ships_controls") || []).map(c => `<li>${esc(c)}</li>`).join("");
@@ -332,9 +331,9 @@
               <th>${esc(ui("col_seats"))}</th>
               <th>${esc(ui("col_cargo"))}</th>
               <th>${esc(ui("col_cannons"))}</th>
-              <th>${esc(ui("ib_masts"))}</th>
+              <th>${esc(ui("ib_speed"))}</th>
               <th>${esc(ui("ib_harpoon"))}</th>
-              <th>${esc(ui("ib_mode"))}</th>
+              <th>${esc(ui("ib_auto_route"))}</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -359,10 +358,9 @@
       [ui("ib_seats"), s.seats],
       [ui("ib_cargo"), `${s.cargo} ${esc(ui("slots"))}`],
       [ui("ib_cannons"), s.cannons ? `${s.cannons} ${esc(ui("per_side"))}` : esc(ui("none"))],
-      [ui("ib_masts"), `${s.masts} / ${s.sails}`],
-      [ui("ib_harpoon"), esc(s.harpoon)],
-      [ui("ib_speed"), esc(s.speed)],
-      [ui("ib_mode"), esc(s.mode)]
+      [ui("ib_speed"), esc(ui("speed_" + s.speed_key))],
+      [ui("ib_harpoon"), esc(ui("harpoon_" + s.harpoon_key))],
+      [ui("ib_auto_route"), esc(s.auto_route ? ui("yes") : ui("no"))]
     ]);
 
     return `
@@ -401,7 +399,6 @@
         <img src="${esc(iconPath("currents_of_trade:" + b.id))}" alt="" class="pixel-icon">
         <div>
           <div class="catalog-card-title">${esc(itemName("currents_of_trade:" + b.id))}</div>
-          <div class="catalog-card-sub"><code>currents_of_trade:${esc(b.id)}</code></div>
         </div>
       </a>`).join("");
 
@@ -412,7 +409,7 @@
       <h2>${esc(ui("cat_harbor"))}</h2>
       <div class="catalog-grid">${blocksHtml}</div>
 
-      <h2>Harbor Tiers (Lv.1 – Lv.5)</h2>
+      <h2>${esc(ui("sec_harbor_tiers"))}</h2>
       <div class="wikitable-wrap">
         <table class="wikitable">
           <thead><tr><th>${esc(ui("col_level"))}</th><th>${esc(ui("col_cost"))}</th><th>${esc(ui("col_unlocks"))}</th></tr></thead>
@@ -429,7 +426,7 @@
         </table>
       </div>
 
-      <h2>Auto-Convoys</h2>
+      <h2>${esc(ui("sec_auto_convoys"))}</h2>
       <p>${esc(guide("harbors_convoys"))}</p>`;
   }
 
@@ -467,15 +464,15 @@
       <h1><img src="assets/icons/cot_doubloon.png" alt="" class="pixel-icon">${esc(ui("page_economy"))}</h1>
       <p>${esc(guide("economy_intro"))}</p>
 
-      <h2>4 Climate Trade Regions</h2>
+      <h2>${esc(ui("sec_regions"))}</h2>
       <div class="wikitable-wrap">
         <table class="wikitable">
-          <thead><tr><th>Region</th><th>Biomes</th><th>Exports</th><th>Imports</th></tr></thead>
+          <thead><tr><th>${esc(ui("col_region"))}</th><th>${esc(ui("col_biomes"))}</th><th>${esc(ui("col_exports"))}</th><th>${esc(ui("col_imports"))}</th></tr></thead>
           <tbody>${regRows}</tbody>
         </table>
       </div>
 
-      <h2>6 Global Market Events</h2>
+      <h2>${esc(ui("sec_events"))}</h2>
       <div class="wikitable-wrap">
         <table class="wikitable">
           <thead><tr><th>${esc(ui("ib_event"))}</th><th>${esc(ui("col_desc"))}</th></tr></thead>
@@ -483,7 +480,7 @@
         </table>
       </div>
 
-      <h2>6 Trade Leagues</h2>
+      <h2>${esc(ui("sec_leagues"))}</h2>
       <div class="wikitable-wrap">
         <table class="wikitable">
           <thead><tr><th>#</th><th>${esc(ui("ib_league"))}</th><th>${esc(ui("page_commodities"))}</th></tr></thead>
@@ -491,7 +488,7 @@
         </table>
       </div>
 
-      <h2>Guild Ranks</h2>
+      <h2>${esc(ui("sec_ranks"))}</h2>
       <p>${rankChips}</p>
       <p><a href="#Commodities"><strong>&rarr; ${esc(ui("page_commodities"))} (${DATA.commodities.length})</strong></a></p>`;
   }
@@ -499,7 +496,7 @@
   function renderCorsairsPage() {
     const rows = DATA.corsairs.map(c => `
       <tr>
-        <td>${renderItemLink("currents_of_trade:" + c.ship)}<br><code>${esc(c.id)}</code></td>
+        <td>${renderItemLink("currents_of_trade:" + c.ship)}</td>
         <td><strong>${c.hp}</strong> (${c.eff_hp})</td>
         <td>${esc(c.crew)}</td>
         <td>${esc(c.cannons)}</td>
@@ -513,7 +510,7 @@
       <h1><img src="assets/icons/cot_cannonball.png" alt="" class="pixel-icon">${esc(ui("page_corsairs"))}</h1>
       <p>${esc(guide("corsairs_intro"))}</p>
 
-      <h2>Corsair Raider Classes</h2>
+      <h2>${esc(ui("sec_corsair_classes"))}</h2>
       <div class="wikitable-wrap">
         <table class="wikitable">
           <thead>
@@ -554,7 +551,7 @@
       <p>${esc(guide("shipwright_intro"))}</p>
       <div class="wikitable-wrap">
         <table class="wikitable">
-          <thead><tr><th>${esc(ui("col_item"))}</th><th>Upgrade</th><th>${esc(ui("col_effect"))}</th></tr></thead>
+          <thead><tr><th>${esc(ui("col_item"))}</th><th>${esc(ui("col_upgrade"))}</th><th>${esc(ui("col_effect"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>`;
@@ -580,7 +577,7 @@
         <img src="${esc(iconPath("currents_of_trade:" + b.id))}" alt="" class="pixel-icon">
         <div>
           <div class="catalog-card-title">${esc(itemName("currents_of_trade:" + b.id))}</div>
-          <div class="catalog-card-sub">${b.export ? regionPill(b.export) : `<code>${esc(b.id)}</code>`}</div>
+          ${b.export ? `<div class="catalog-card-sub">${regionPill(b.export)}</div>` : ""}
         </div>
       </a>`).join("")}</div>`;
 
@@ -678,7 +675,6 @@
           <img src="${esc(iconPath("currents_of_trade:" + t.id))}" alt="" class="pixel-icon">
           <div>
             <div class="catalog-card-title">${esc(itemName("currents_of_trade:" + t.id))}</div>
-            <div class="catalog-card-sub"><code>${esc(t.id)}</code></div>
           </div>
         </a>`).join("");
       return `<h2>${esc(ui("cat_" + g))} (${list.length})</h2><div class="catalog-grid">${cards}</div>`;
@@ -816,7 +812,7 @@
       <h1><img src="assets/icons/cot_route_journal.png" alt="" class="pixel-icon">${esc(ui("page_commands"))}</h1>
       <p>${esc(guide("commands_intro"))}</p>
 
-      <h2>Commands</h2>
+      <h2>${esc(ui("sec_commands"))}</h2>
       <div class="wikitable-wrap">
         <table class="wikitable">
           <thead><tr><th>${esc(ui("col_command"))}</th><th>${esc(ui("col_perm"))}</th><th>${esc(ui("col_desc"))}</th></tr></thead>
@@ -824,7 +820,7 @@
         </table>
       </div>
 
-      <h2>Server Configuration (<code>config/currents_of_trade-server.toml</code>)</h2>
+      <h2>${esc(ui("sec_config"))} (<code>config/currents_of_trade-server.toml</code>)</h2>
       <div class="wikitable-wrap">
         <table class="wikitable">
           <thead><tr><th>${esc(ui("col_section"))}</th><th>${esc(ui("col_key"))}</th><th>${esc(ui("col_default"))}</th><th>${esc(ui("col_range"))}</th></tr></thead>
@@ -896,7 +892,6 @@
 
   function updateChrome() {
     document.getElementById("site-title").textContent = ui("site_title");
-    document.getElementById("site-tagline").textContent = ui("site_tagline");
     document.getElementById("wiki-search").placeholder = ui("search_placeholder");
     document.getElementById("footer-text").textContent = ui("footer_text");
   }
