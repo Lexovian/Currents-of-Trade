@@ -57,7 +57,7 @@
     const ns = parts[0];
     const nm = parts[1];
     const prefix = ns === "currents_of_trade" ? "cot_" : "mc_";
-    return `assets/icons/${prefix}${nm}.png`;
+    return `assets/icons/${prefix}${nm}.png?v=2`;
   }
 
   function itemName(fullId, langOverride = null) {
@@ -801,7 +801,7 @@
     }).join("");
 
     return `
-      <h1><img src="assets/icons/cot_captains_tricorne.png" alt="" class="pixel-icon">${esc(ui("page_advancements"))} (${DATA.advancements.length})</h1>
+      <h1><img src="assets/icons/cot_captains_tricorne.png?v=2" alt="" class="pixel-icon">${esc(ui("page_advancements"))} (${DATA.advancements.length})</h1>
       <div class="wikitable-wrap">
         <table class="wikitable">
           <thead>
@@ -1117,8 +1117,8 @@
   /* Init */
   async function init() {
     const [dRes, iRes] = await Promise.all([
-      fetch("data/wiki_data.json"),
-      fetch("data/wiki_i18n.json")
+      fetch("data/wiki_data.json?v=2"),
+      fetch("data/wiki_i18n.json?v=2")
     ]);
     DATA = await dRes.json();
     I18N = await iRes.json();
