@@ -57,7 +57,7 @@
     const ns = parts[0];
     const nm = parts[1];
     const prefix = ns === "currents_of_trade" ? "cot_" : "mc_";
-    return `assets/icons/${prefix}${nm}.png?v=2`;
+    return `assets/icons/${prefix}${nm}.png?v=3`;
   }
 
   function itemName(fullId, langOverride = null) {
@@ -244,7 +244,7 @@
       },
       {
         title: ui("page_harbors"), href: "#Harbors", icon: "currents_of_trade:anchor_point",
-        items: DATA.blocks.filter(b => b.kind === "harbor").map(b => ({ id: "currents_of_trade:" + b.id, href: "#Block:" + b.id }))
+        items: DATA.blocks.filter(b => b.kind === "harbor" || b.kind === "stall").map(b => ({ id: "currents_of_trade:" + b.id, href: "#Block:" + b.id }))
       },
       {
         title: ui("cat_crate"), href: "#Blocks", icon: "currents_of_trade:spice_crate",
@@ -478,9 +478,25 @@
 
     const rankChips = RANKS.map(rk => `<span class="region-pill region-temperate">${esc(mlang(`rank.currents_of_trade.${rk}`))}</span>`).join(" ");
 
+    const stallCards = DATA.blocks.filter(b => b.kind === "stall").map(b => `
+      <a href="#Block:${esc(b.id)}" class="catalog-card">
+        <img src="${esc(iconPath("currents_of_trade:" + b.id))}" alt="" class="pixel-icon">
+        <div>
+          <div class="catalog-card-title">${esc(itemName("currents_of_trade:" + b.id))}</div>
+        </div>
+      </a>`).join("");
+
     return `
-      <h1><img src="assets/icons/cot_doubloon.png" alt="" class="pixel-icon">${esc(ui("page_economy"))}</h1>
+      <h1><img src="assets/icons/cot_doubloon.png?v=3" alt="" class="pixel-icon">${esc(ui("page_economy"))}</h1>
       <p>${esc(guide("economy_intro"))}</p>
+
+      <h2>${esc(ui("cat_stall"))}</h2>
+      <p>${esc(guide("stalls_intro"))}</p>
+      <div class="catalog-grid">${stallCards}</div>
+
+      <h2>${esc(itemName("currents_of_trade:port_exchange"))}</h2>
+      <p>${esc(guide("customs_intro"))}</p>
+      <p>${renderItemLink("currents_of_trade:port_exchange")}</p>
 
       <h2>${esc(ui("sec_regions"))}</h2>
       <div class="wikitable-wrap">
@@ -592,6 +608,7 @@
 
   function renderBlocksPage() {
     const harborBlocks = DATA.blocks.filter(b => b.kind === "harbor");
+    const stalls = DATA.blocks.filter(b => b.kind === "stall");
     const crates = DATA.blocks.filter(b => b.kind === "crate");
 
     const renderCards = (list) => `<div class="catalog-grid">${list.map(b => `
@@ -604,7 +621,9 @@
       </a>`).join("")}</div>`;
 
     return `
-      <h1><img src="assets/icons/cot_spice_crate.png" alt="" class="pixel-icon">${esc(ui("page_blocks"))}</h1>
+      <h1><img src="assets/icons/cot_spice_crate.png?v=3" alt="" class="pixel-icon">${esc(ui("page_blocks"))}</h1>
+      <h2>${esc(ui("cat_stall"))} (${stalls.length})</h2>
+      ${renderCards(stalls)}
       <h2>${esc(ui("cat_harbor"))} (${harborBlocks.length})</h2>
       ${renderCards(harborBlocks)}
       <h2>${esc(ui("cat_crate"))} (${crates.length})</h2>
@@ -801,7 +820,7 @@
     }).join("");
 
     return `
-      <h1><img src="assets/icons/cot_captains_tricorne.png?v=2" alt="" class="pixel-icon">${esc(ui("page_advancements"))} (${DATA.advancements.length})</h1>
+      <h1><img src="assets/icons/cot_captains_tricorne.png?v=3" alt="" class="pixel-icon">${esc(ui("page_advancements"))} (${DATA.advancements.length})</h1>
       <div class="wikitable-wrap">
         <table class="wikitable">
           <thead>
@@ -1117,8 +1136,8 @@
   /* Init */
   async function init() {
     const [dRes, iRes] = await Promise.all([
-      fetch("data/wiki_data.json?v=2"),
-      fetch("data/wiki_i18n.json?v=2")
+      fetch("data/wiki_data.json?v=3"),
+      fetch("data/wiki_i18n.json?v=3")
     ]);
     DATA = await dRes.json();
     I18N = await iRes.json();
