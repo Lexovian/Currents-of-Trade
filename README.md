@@ -1,66 +1,59 @@
-<div align="center">
+# Currents of Trade
 
-# ⚓ Currents of Trade
+A maritime trade, sailing, and harbor economy mod for Minecraft.
 
-**A vanilla-friendly maritime trading, shipbuilding, harbor economy & naval combat mod for Minecraft.**
-
-[![Minecraft 26.1.2](https://img.shields.io/badge/Minecraft-26.1.2%20(NeoForge)-blueviolet.svg)](https://neoforged.net/)
-[![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1%20(NeoForge)-brightgreen.svg)](https://neoforged.net/)
-[![Minecraft 1.20.1](https://img.shields.io/badge/Minecraft-1.20.1%20(Forge)-orange.svg)](https://files.minecraftforge.net/)
+[![CurseForge](https://img.shields.io/badge/CurseForge-Download-orange.svg)](https://www.curseforge.com/minecraft/mc-mods/currents-of-trade)
+[![Modrinth](https://img.shields.io/badge/Modrinth-Download-brightgreen.svg)](https://modrinth.com/mod/currents-of-trade)
+[![Minecraft 26.1.2](https://img.shields.io/badge/MC-26.1.2%20NeoForge-blueviolet.svg)](https://neoforged.net/)
+[![Minecraft 1.21.1](https://img.shields.io/badge/MC-1.21.1%20NeoForge-green.svg)](https://neoforged.net/)
+[![Minecraft 1.20.1](https://img.shields.io/badge/MC-1.20.1%20Forge-red.svg)](https://files.minecraftforge.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-📖 **[Interactive 10-Language Wiki](https://lexovian.github.io/Currents-of-Trade/)** &nbsp;|&nbsp; 📚 **[GitHub Wiki](https://github.com/Lexovian/Currents-of-Trade/wiki)**
-
-<p align="center">
-  <em>Transform Minecraft's oceans and rivers into thriving commercial sea lanes. Build tiered harbors, command five sculpted sailing ships, trade across dynamic regional Market Stalls &amp; Customs Houses, battle Corsair fleets with broadside cannons, and organize multiplayer fast-travel voyages.</em>
-</p>
-
-</div>
+**Links:** [Web Wiki (10 Languages)](https://lexovian.github.io/Currents-of-Trade/) | [GitHub Wiki](https://github.com/Lexovian/Currents-of-Trade/wiki) | [Releases](https://github.com/Lexovian/Currents-of-Trade/releases)
 
 ---
 
-## 🌊 Key Features (`v1.1.0`)
+## Overview
 
-### ⛵ Five Sculpted Sailing Vessels
-All five ships feature curved lofted 3D hulls, distinct per-class sailing physics (speed, turn radius, acceleration & inertia), persistent hull damage, and full shipwright customization (**18 Sail Dyes**, **Stern Banners**, **Bow Lanterns**, **3D Copper Hull Plating**, **Swivel Harpoons**, **Trawl Nets**, and **3 Figureheads**):
+Currents of Trade adds coastal harbors, shipping routes, regional trading, custom sailing vessels, and pirate encounters to Minecraft's oceans and rivers. Build and upgrade ports, send automated cargo or trade ships between distant biomes, manage harbor taxes and cargo insurance, or sail with friends aboard multi-seat warships.
 
-| Vessel | Hull HP (Copper) | Seats | Cargo Hold | Broadsides | Speed & Role |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Sloop** | 120 (240) | 3 | 18 slots | 1 / side | 6.8 b/s — Fastest turning agile scout |
-| **Trade Ship** | 180 (360) | 4 | 54 slots | — | 7.2 b/s — Fast caravel & auto-convoy runner |
-| **Cargo Ship** | 240 (480) | 4 | 54 slots | — | 5.0 b/s — Heavy fluyt with 3-tier deck crates |
-| **Brig** | 260 (520) | 5 | 27 slots | 3 / side | 7.6 b/s — Fastest cruiser, twin harpoons (2.7s / 16m) |
-| **Galleon** | 420 (840) | 7 | 54 slots | 4 / side | 6.0 b/s — Heavy royal flagship, twin harpoons (2.2s / 18m) |
+## Features (v1.1.0)
 
-### ⚔️ Naval Combat & Corsair Raiders
-- **Full-Crew Corsair Fleets:** Pillager & Vindicator **Corsair Sloops (3 crew)**, **Corsair Brigs (5 crew)**, and **Corsair Dreadnought Galleons (7 crew)** patrol oceans, firing non-griefing cannon broadsides and **flaming arrow volleys**. Carrying valuable exotic cargo raises **Cargo Heat** and raid probability.
-- **Wide-Arc Player Cannons:** Stand aboard a Sloop, Brig, or Galleon and right-click **Naval Cannonballs** to fire broadsides across a generous **±48° aim arc** toward your crosshair (`2.5×` damage vs. Corsairs, 1 cannonball per barrel).
-- **Swivel Harpoons:** Auto-fire at hostile aquatic mobs and Corsair crew (`3.4s` Sloop/Trade/Cargo, `2.7s` Brig, `2.2s` Galleon).
+### Ships & Customization
+Five drivable and autonomous vessels with distinct speed, turn rate, acceleration, and inertia. Ships can be customized with 18 sail dyes, stern banners, bow lanterns, copper hull plating, swivel harpoons, trawl nets, and figureheads.
 
-### 🏛️ Harbor Progression, Market Stalls & Customs House
-- **5-Tier Anchor Points & 3 Specializations:** Upgrade ports from *Fishing Wharf (Lv.1)* to *Royal Dockyard (Lv.5)* and specialize into **Free Port**, **Guild Depot**, or **Naval Drydock**.
-- **3 Specialized Market Stalls:** *Spice & Provisions*, *Textile & Luxury*, and *Relics & Curios* stalls feature daily rotating trade pools (5–9 items scaling with Harbor Level), **★ Daily Spotlight (+15%)**, dynamic Supply/Demand shifts, and **Long-Haul Distance Bonuses (+10% to +30%)**.
-- **Harbor Customs House (`currents_of_trade:harbor_customs_house`):** Shared **Harbor Treasury** (up to 99,999 Doubloons), passive **Daily Port Tariffs** (on valid harbors, capped at `16 × Level` Dbl), and **Voyage Cargo Insurance** (`12 Dbl` for 2 in-game days, immune to sleeping — refunds 60% cargo value if Corsairs sink you).
-- **Multiplayer Harbor Fast Travel:** Charter a **Sloop (3)**, **Brig (5, fastest)**, or **Galleon (7)** from any Anchor Point. The vessel waits at the dock so friends can hop aboard; press **`SPACE`** to set sail together, or dismount before departure for a full refund back to port.
-- **Biome-Adaptive Coastal Village Docks:** Naturally generating coastal village wharves adapting to *Plains*, *Desert*, *Savanna*, *Taiga*, and *Snowy* villages (excluding frozen waterways).
-- **12 Maritime Trade Leagues & 33+ Exotic Commodities:** Trade with **Harbormasters** and visiting **Wandering Sailors** across 12 distinct leagues.
+| Ship | HP (Copper) | Seats | Cargo | Cannons | Top Speed |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Sloop | 120 (240) | 3 | 18 slots | 1 / side | 6.8 b/s |
+| Trade Ship | 180 (360) | 4 | 54 slots | - | 7.2 b/s |
+| Cargo Ship | 240 (480) | 4 | 54 slots | - | 5.0 b/s |
+| Brigantine | 260 (520) | 5 | 27 slots | 3 / side | 7.6 b/s |
+| Galleon | 420 (840) | 7 | 54 slots | 4 / side | 6.0 b/s |
 
-### 📚 Guides, Tools & Localization
-- **In-Game Guidebook:** Full **Patchouli** *Captain's Almanac* automatically granted on first join (and craftable) when Patchouli is installed.
-- **Full JEI Integration:** Dedicated Harbor Trade, Regional Markets & Shipwright Upgrade categories plus detailed item info tabs.
-- **10 Languages Included:** English, Turkish, German, Spanish, French, Portuguese (BR), Russian, Japanese, Korean, and Simplified Chinese.
+### Naval Combat & Corsairs
+- **Broadside Cannons:** Right-click with Cannonballs toward port or starboard while aboard a Sloop, Brigantine, or Galleon to fire a volley (consumes 1 cannonball per cannon; does not break blocks).
+- **Swivel Harpoons:** Bow-mounted turrets that automatically fire at hostile sea mobs and Corsair raiders (3.4s Sloop/Trade/Cargo, 2.7s Brigantine, 2.2s Galleon).
+- **Corsair Raiders:** Pillager and Vindicator crews patrol open water in Sloops (3 crew), Brigantines (5 crew), and Galleons (7 crew), firing cannons and flaming arrows. Carrying exotic trade goods increases raid chance.
 
----
+### Harbors, Markets & Customs
+- **Anchor Points:** Establish coastal harbors (Lv.1 to Lv.5) and specialize them into Free Port, Guild Depot, or Naval Drydock.
+- **Autonomous Shipping:** Link ports with Nautical Charts or a Route Journal to send automated Cargo Ships and Trade Ships across oceans and rivers.
+- **Multiplayer Fast Travel:** Charter a Sloop (3 seats), Brigantine (5 seats, 1.15x speed, 1.25x fare), or Galleon (7 seats, 0.90x speed, 1.50x fare). The vessel waits at the dock so friends can board before the captain presses `Space` to depart. Dismounting before departure cancels the trip and refunds the fare.
+- **Market Stalls:** Three specialized stalls (*Spice & Provisions*, *Textile & Luxury*, *Relics & Curios*) with daily rotating offers, local supply and demand shifts, and long-haul distance bonuses.
+- **Harbor Customs House:** Links to a nearby Anchor Point to store Doubloons in a harbor treasury (up to 99,999), collect passive daily docking tariffs (capped at `16 x Harbor Level`), and buy 2-day Voyage Cargo Insurance (12 Doubloons, refunds 60% of lost cargo value if sunk by Corsairs).
+- **Village Docks & Traders:** Biome-themed coastal docks generate in Plains, Savanna, Taiga, Desert, and Snowy villages (avoiding frozen rivers and oceans). Trade with Harbormaster villagers and visiting Wandering Sailors from 12 maritime trade leagues.
 
-## 📦 Installation & Downloads
-1. Install **NeoForge** (`1.21.1` / `26.1.2`) or **Forge** (`1.20.1`).
-2. Drop the matching `v1.1.0` JAR into your `mods/` folder:
-   - `currents_of_trade-1.1.0+neoforge-26.1.2.jar`
-   - `currents_of_trade-1.1.0+neoforge-1.21.1.jar`
-   - `currents_of_trade-1.1.0+forge-1.20.1.jar`
-3. *(Optional)* Install **JEI** and **Patchouli** for in-game recipe browsing and the *Captain's Almanac*.
+### Mod Support & Localization
+- **Patchouli (Optional):** Includes the in-game *Captain's Almanac* guidebook (EN & TR), granted on first join and craftable.
+- **JEI (Optional):** Adds Harbor Trade and Shipwright Upgrade categories plus item info pages.
+- **10 Languages:** English, Turkish, German, Spanish, French, Portuguese (BR), Russian, Japanese, Korean, and Simplified Chinese.
 
----
+## Installation
 
-## 📄 License
-MIT License — see [LICENSE](LICENSE).
+1. Install **Forge** (1.20.1) or **NeoForge** (1.21.1 / 26.1.2).
+2. Download the matching JAR from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/currents-of-trade), [Modrinth](https://modrinth.com/mod/currents-of-trade), or [GitHub Releases](https://github.com/Lexovian/Currents-of-Trade/releases) and place it in your `mods/` folder.
+3. Optional: install **JEI** and/or **Patchouli**.
+
+## License
+
+MIT License. See [LICENSE](LICENSE) for details.
