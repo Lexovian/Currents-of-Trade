@@ -494,9 +494,9 @@
       <p>${esc(guide("stalls_intro"))}</p>
       <div class="catalog-grid">${stallCards}</div>
 
-      <h2>${esc(itemName("currents_of_trade:port_exchange"))}</h2>
+      <h2>${esc(itemName("currents_of_trade:harbor_customs_house"))}</h2>
       <p>${esc(guide("customs_intro"))}</p>
-      <p>${renderItemLink("currents_of_trade:port_exchange")}</p>
+      <p>${renderItemLink("currents_of_trade:harbor_customs_house")}</p>
 
       <h2>${esc(ui("sec_regions"))}</h2>
       <div class="wikitable-wrap">
