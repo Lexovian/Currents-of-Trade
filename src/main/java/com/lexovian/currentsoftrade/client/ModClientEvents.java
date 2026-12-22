@@ -41,11 +41,24 @@ import java.util.Optional;
  */
 @EventBusSubscriber(modid = CurrentsofTrade.MODID, value = Dist.CLIENT)
 public class ModClientEvents {
+    private static long lastDeparturePacketTick = -100L;
 
     @SubscribeEvent
     public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.isPaused() || mc.player == null || mc.level == null) return;
+
+        // Space-to-depart for multiplayer Fast Travel ships waiting at the dock
+        if (mc.screen == null && mc.options.keyJump.isDown()
+                && mc.player.getVehicle() instanceof TradeBoatEntity tb
+                && tb.isVoyageShip() && tb.isAwaitingDeparture()) {
+            if (lastDeparturePacketTick + 10L < mc.level.getGameTime()) {
+                lastDeparturePacketTick = mc.level.getGameTime();
+                net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
+                        new com.lexovian.currentsoftrade.network.ModPayloads.StartVoyageDeparturePayload(tb.getId()));
+            }
+        }
+
         if (mc.level.getGameTime() % 5L != 0L) return;
 
         ItemStack heldChart = ItemStack.EMPTY;
@@ -210,9 +223,15 @@ public class ModClientEvents {
         if (bestTarget != null && bestTarget != mc.player.getVehicle()) {
             int meters = Math.max(1, (int) Math.round(eye.distanceTo(bestTarget.position())));
             if (bestTarget instanceof SloopEntity sloop) {
-                accent = 0xFFD54F;
-                lines.add(Component.literal("⛵ ").append(sloop.getDisplayName()).append(Component.literal(" §7(" + meters + "m)")));
-                int maxHp = 40;
+                boolean corsair = sloop.isCorsairShip();
+                accent = corsair ? 0xFFE53935 : 0xFFD54F;
+                if (corsair) {
+                    lines.add(Component.literal("☠ ").append(sloop.getDisplayName()).withStyle(net.minecraft.ChatFormatting.RED)
+                            .append(Component.literal(" §7(" + meters + "m)")));
+                } else {
+                    lines.add(Component.literal("⛵ ").append(sloop.getDisplayName()).append(Component.literal(" §7(" + meters + "m)")));
+                }
+                int maxHp = sloop.getShipMaxHealth();
                 int curHp = Math.max(1, Math.round(maxHp - sloop.getDamage()));
                 lines.add(Component.translatable("hud.currents_of_trade.recon.ship_status",
                         curHp, maxHp, sloop.getSyncedCargoStacks(), sloop.getContainerSize()));

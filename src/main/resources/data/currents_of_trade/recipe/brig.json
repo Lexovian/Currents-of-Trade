@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WFW",
+    "ISI",
+    "CLC"
+  ],
+  "key": {
+    "W": "minecraft:white_wool",
+    "F": "minecraft:oak_fence",
+    "I": "minecraft:iron_ingot",
+    "S": "currents_of_trade:sloop",
+    "C": "minecraft:chest",
+    "L": "minecraft:stripped_oak_log"
+  },
+  "result": {
+    "id": "currents_of_trade:brig",
+    "count": 1
+  }
+}

@@ -109,11 +109,15 @@ public class ModPayloads {
 
     // --- Execute Travel ---
 
-    public record ExecuteTravelPayload(BlockPos pos) implements CustomPacketPayload {
+    public record ExecuteTravelPayload(BlockPos pos, int shipClass) implements CustomPacketPayload {
         public static final Type<ExecuteTravelPayload> TYPE =
                 new Type<>(Identifier.fromNamespaceAndPath(CurrentsofTrade.MODID, "execute_travel"));
         public static final StreamCodec<ByteBuf, ExecuteTravelPayload> STREAM_CODEC =
-                StreamCodec.composite(BlockPos.STREAM_CODEC, ExecuteTravelPayload::pos, ExecuteTravelPayload::new);
+                StreamCodec.composite(
+                        BlockPos.STREAM_CODEC, ExecuteTravelPayload::pos,
+                        ByteBufCodecs.VAR_INT, ExecuteTravelPayload::shipClass,
+                        ExecuteTravelPayload::new
+                );
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
@@ -121,15 +125,77 @@ public class ModPayloads {
             context.enqueueWork(() -> {
                 if (context.player() instanceof ServerPlayer player) {
                     if (player.containerMenu instanceof TravelMenu travelMenu) {
-                        boolean success = travelMenu.executeTravel(player);
+                        boolean success = travelMenu.executeTravel(player, shipClass);
                         if (success) {
                             player.closeContainer();
-                            player.sendOverlayMessage(Component.translatable("message.currents_of_trade.travel_success"));
                         } else {
                             player.sendOverlayMessage(Component.translatable("message.currents_of_trade.travel_failed"));
                         }
                     }
                 }
+            });
+        }
+    }
+
+    public record StartVoyageDeparturePayload(int shipId) implements CustomPacketPayload {
+        public static final Type<StartVoyageDeparturePayload> TYPE =
+                new Type<>(Identifier.fromNamespaceAndPath(CurrentsofTrade.MODID, "start_voyage_departure"));
+        public static final StreamCodec<ByteBuf, StartVoyageDeparturePayload> STREAM_CODEC =
+                StreamCodec.composite(ByteBufCodecs.VAR_INT, StartVoyageDeparturePayload::shipId, StartVoyageDeparturePayload::new);
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        public void handle(IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    if (player.getVehicle() instanceof com.lexovian.currentsoftrade.entity.TradeBoatEntity boat
+                            && boat.getId() == shipId
+                            && boat.canPlayerStartDeparture(player)) {
+                        boat.departNow();
+                    }
+                }
+            });
+        }
+    }
+
+    public record PortExchangeActionPayload(BlockPos exchangePos, int action, int paramA, int paramB) implements CustomPacketPayload {
+        public static final Type<PortExchangeActionPayload> TYPE =
+                new Type<>(Identifier.fromNamespaceAndPath(CurrentsofTrade.MODID, "port_exchange_action"));
+        public static final StreamCodec<ByteBuf, PortExchangeActionPayload> STREAM_CODEC =
+                StreamCodec.composite(
+                        BlockPos.STREAM_CODEC, PortExchangeActionPayload::exchangePos,
+                        ByteBufCodecs.VAR_INT, PortExchangeActionPayload::action,
+                        ByteBufCodecs.VAR_INT, PortExchangeActionPayload::paramA,
+                        ByteBufCodecs.VAR_INT, PortExchangeActionPayload::paramB,
+                        PortExchangeActionPayload::new
+                );
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        public void handle(IPayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    com.lexovian.currentsoftrade.world.inventory.PortExchangeMenu.handleAction(
+                            player, exchangePos, action, paramA, paramB);
+                }
+            });
+        }
+    }
+
+    public record PortExchangeSyncPayload(com.lexovian.currentsoftrade.world.inventory.PortExchangeMenu.SyncSnapshot snapshot) implements CustomPacketPayload {
+        public static final Type<PortExchangeSyncPayload> TYPE =
+                new Type<>(Identifier.fromNamespaceAndPath(CurrentsofTrade.MODID, "port_exchange_sync"));
+        public static final StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, PortExchangeSyncPayload> STREAM_CODEC =
+                StreamCodec.of(
+                        (buf, payload) -> payload.snapshot().write(buf),
+                        buf -> new PortExchangeSyncPayload(com.lexovian.currentsoftrade.world.inventory.PortExchangeMenu.SyncSnapshot.read(buf))
+                );
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+
+        public void handle(IPayloadContext context) {
+            context.enqueueWork(() -> {
+                com.lexovian.currentsoftrade.client.ClientPayloadHandler.handlePortExchangeSync(snapshot);
             });
         }
     }
@@ -468,6 +534,16 @@ public class ModPayloads {
 
     // --- Unload Ship Cargo to Nearby Harbor Depot ---
 
+    private static boolean isUnloadablePlayerShip(net.minecraft.world.entity.Entity e) {
+        if (e instanceof com.lexovian.currentsoftrade.entity.SloopEntity sloop) {
+            return !sloop.isCorsairShip() && !sloop.isMerchantShip();
+        }
+        if (e instanceof com.lexovian.currentsoftrade.entity.TradeBoatEntity tb) {
+            return !tb.isOutboundTradeMission();
+        }
+        return false;
+    }
+
     public record UnloadShipToHarborPayload(int entityId) implements CustomPacketPayload {
         public static final Type<UnloadShipToHarborPayload> TYPE =
                 new Type<>(Identifier.fromNamespaceAndPath(CurrentsofTrade.MODID, "unload_ship_to_harbor"));
@@ -485,18 +561,20 @@ public class ModPayloads {
 
                     if (entityId >= 0) {
                         net.minecraft.world.entity.Entity e = level.getEntity(entityId);
-                        if (e instanceof net.minecraft.world.Container c && player.distanceToSqr(e) <= 256.0) {
+                        if (isUnloadablePlayerShip(e) && e instanceof net.minecraft.world.Container c && player.distanceToSqr(e) <= 256.0) {
                             shipContainer = c;
                             shipEntity = e;
                         }
                     }
                     if (shipContainer == null && player.containerMenu instanceof net.minecraft.world.inventory.ChestMenu chestMenu) {
-                        if (chestMenu.getContainer() instanceof net.minecraft.world.entity.Entity e && player.distanceToSqr(e) <= 256.0) {
+                        if (chestMenu.getContainer() instanceof net.minecraft.world.entity.Entity e
+                                && isUnloadablePlayerShip(e) && player.distanceToSqr(e) <= 256.0) {
                             shipContainer = chestMenu.getContainer();
                             shipEntity = e;
                         }
                     }
-                    if (shipContainer == null && player.getVehicle() instanceof net.minecraft.world.Container c) {
+                    if (shipContainer == null && isUnloadablePlayerShip(player.getVehicle())
+                            && player.getVehicle() instanceof net.minecraft.world.Container c) {
                         shipContainer = c;
                         shipEntity = player.getVehicle();
                     }
@@ -667,6 +745,9 @@ public class ModPayloads {
             PayloadRegistrar registrar = event.registrar("1.0.0");
             registrar.playToServer(OpenTravelPayload.TYPE,          OpenTravelPayload.STREAM_CODEC,          OpenTravelPayload::handle);
             registrar.playToServer(ExecuteTravelPayload.TYPE,       ExecuteTravelPayload.STREAM_CODEC,       ExecuteTravelPayload::handle);
+            registrar.playToServer(StartVoyageDeparturePayload.TYPE, StartVoyageDeparturePayload.STREAM_CODEC, StartVoyageDeparturePayload::handle);
+            registrar.playToServer(PortExchangeActionPayload.TYPE, PortExchangeActionPayload.STREAM_CODEC, PortExchangeActionPayload::handle);
+            registrar.playToClient(PortExchangeSyncPayload.TYPE, PortExchangeSyncPayload.STREAM_CODEC, PortExchangeSyncPayload::handle);
             registrar.playToServer(OpenSendItemsPayload.TYPE,       OpenSendItemsPayload.STREAM_CODEC,       OpenSendItemsPayload::handle);
             registrar.playToServer(ExecuteSendCargoPayload.TYPE,    ExecuteSendCargoPayload.STREAM_CODEC,    ExecuteSendCargoPayload::handle);
             registrar.playToServer(OpenAnchorPointPayload.TYPE,     OpenAnchorPointPayload.STREAM_CODEC,     OpenAnchorPointPayload::handle);

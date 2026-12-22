@@ -1,0 +1,16 @@
+{
+  "name": "Ticaret Gemisi",
+  "icon": "currents_of_trade:trade_boat",
+  "category": "currents_of_trade:fleet",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Çizgili tenteli, iki direkli tüccar karaveli.$(br)$(li)Koltuk: 4 (1 kaptan + 3 oyuncu/köylü/hayvan)$(li)Ambar: 54 slot (Eğil + Sağ Tık)$(li)Gövde Canı: 180$(br2)Kargo Gemisiyle aynı 54 slotluk ambarı daha hızlı ve çevik taşır."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:trade_boat"
+    }
+  ]
+}

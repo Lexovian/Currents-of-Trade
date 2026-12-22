@@ -71,6 +71,8 @@ public class TravelMenu extends AbstractContainerMenu {
         this.player = playerInventory.player;
         this.data = data;
 
+        // Sync to client whenever a slot changes
+
         // Slot 0: Nautical Chart or Route Journal (x=43, y=36)
         this.addSlot(new Slot(this.travelContainer, 0, 43, 36) {
             @Override
@@ -234,6 +236,11 @@ public class TravelMenu extends AbstractContainerMenu {
 
     /** 1 Doubloon per 100 blocks, minimum 1. Wearing Captain's Tricorne grants a 10% discount. */
     public int getRequiredDoubloons() {
+        return getRequiredDoubloons(0);
+    }
+
+    /** Vessel charter fee: Sloop (1.0x, 3 seats), Brig (1.25x, 5 seats), Galleon (1.50x, 7 seats). */
+    public int getRequiredDoubloons(int shipClass) {
         int distance = getDistance();
         if (distance <= 0) return 0;
         int fee = Math.max(1, (int) Math.ceil(distance / 100.0));
@@ -247,7 +254,17 @@ public class TravelMenu extends AbstractContainerMenu {
         if (getOriginSpecialization() == HarborSpecialization.FREE_PORT) {
             fee = Math.max(1, (int) Math.floor(fee * 0.75));
         }
-        return fee;
+        int maxAllowed = getMaxDoubloons();
+        if (fee > maxAllowed) {
+            return fee;
+        }
+        double vesselMult = switch (shipClass) {
+            case 1 -> 1.25D; // Brig
+            case 2 -> 1.50D; // Galleon
+            default -> 1.00D; // Sloop
+        };
+        int scaled = Math.max(1, (int) Math.ceil(fee * vesselMult));
+        return Math.min(maxAllowed, scaled);
     }
 
     public static int getMaxDoubloons() {
@@ -257,17 +274,25 @@ public class TravelMenu extends AbstractContainerMenu {
     }
 
     public boolean isTooExpensive() {
-        return getRequiredDoubloons() > getMaxDoubloons();
+        return isTooExpensive(0);
+    }
+
+    public boolean isTooExpensive(int shipClass) {
+        return getRequiredDoubloons(shipClass) > getMaxDoubloons();
     }
 
     public boolean canTravel() {
+        return canTravel(0);
+    }
+
+    public boolean canTravel(int shipClass) {
         if (com.lexovian.currentsoftrade.Config.ENABLE_ANCHOR_TRAVEL != null
                 && !com.lexovian.currentsoftrade.Config.ENABLE_ANCHOR_TRAVEL.get()) {
             return false;
         }
         if (!isNearWater()) return false;
         if (getCooldownSeconds() > 0) return false;
-        int req = getRequiredDoubloons();
+        int req = getRequiredDoubloons(shipClass);
         int maxFee = getMaxDoubloons();
         if (req <= 0 || req > maxFee) return false;
         ItemStack doubloons = getDoubloonStack();
@@ -277,7 +302,12 @@ public class TravelMenu extends AbstractContainerMenu {
     // --- Travel execution  ---
 
     public boolean executeTravel(ServerPlayer player) {
-        if (!canTravel()) return false;
+        return executeTravel(player, 0);
+    }
+
+    public boolean executeTravel(ServerPlayer player, int rawShipClass) {
+        int shipClass = Math.max(0, Math.min(2, rawShipClass));
+        if (!canTravel(shipClass)) return false;
 
         ItemStack chart = getChartStack();
         BlockPos target = NauticalChartItem.getTargetPos(chart);
@@ -305,7 +335,7 @@ public class TravelMenu extends AbstractContainerMenu {
             return false;
         }
 
-        int req = getRequiredDoubloons();
+        int req = getRequiredDoubloons(shipClass);
         this.travelContainer.removeItem(1, req);
 
         // Start cooldown on the departure anchor point
@@ -316,8 +346,7 @@ public class TravelMenu extends AbstractContainerMenu {
             }
         });
 
-        // Spawn the travel Sloop on the water surface, facing the destination
-
+        // Spawn the chosen Fast Travel vessel (Sloop, Brig, or Galleon) in boarding-hold mode so friends can hop aboard!
         double spawnX = waterSpawn.getX() + 0.5;
         double spawnY = waterSpawn.getY() + 0.85;
         double spawnZ = waterSpawn.getZ() + 0.5;
@@ -330,7 +359,11 @@ public class TravelMenu extends AbstractContainerMenu {
         boat.setYRot(initialYaw);
         boat.setYHeadRot(initialYaw);
         boat.yRotO = initialYaw;
+        boat.setVoyageShipClass(shipClass);
         boat.setVoyageShip(true);
+        boat.setAwaitingDeparture(true);
+        boat.setVoyageCaptain(player.getUUID());
+        boat.setVoyageFeePaid(req);
         String originName = null;
         if (player.level().getBlockEntity(origin) instanceof AnchorPointBlockEntity originAnchor) {
             originName = originAnchor.getHarborName();
@@ -339,19 +372,25 @@ public class TravelMenu extends AbstractContainerMenu {
         boat.setHomeHarbor(origin, originName);
         boat.setRouteWaypoints(NauticalChartItem.getWaypoints(chart));
         boat.setVoyageTarget(target, destHarbor);
-        boat.setCustomName(Component.translatable("entity.currents_of_trade.sloop"));
+        String vesselKey = switch (shipClass) {
+            case 1 -> "entity.currents_of_trade.brig";
+            case 2 -> "entity.currents_of_trade.galleon";
+            default -> "entity.currents_of_trade.sloop";
+        };
+        boat.setCustomName(Component.translatable(vesselKey));
         boat.setCustomNameVisible(false);
         player.level().addFreshEntity(boat);
 
-        // Mount the player into the sloop at deck height
+        // Teleport the chartering player directly into the captain's seat; friends can right-click to board before Space!
         player.teleportTo(spawnX, spawnY + 0.1, spawnZ);
         player.setYRot(initialYaw);
         player.setYHeadRot(initialYaw);
-        player.startRiding(boat);
+        player.startRiding(boat, true, true);
 
-        // Departure audio & HUD
-        player.level().playSound(null, origin, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 1.0F, 1.0F);
-        player.sendOverlayMessage(Component.translatable("message.currents_of_trade.voyage_departed", destHarbor));
+        // Ready audio & Space-to-depart prompt
+        int maxSeats = TradeBoatEntity.getVoyageMaxSeats(shipClass);
+        player.level().playSound(null, origin, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 0.85F, 1.0F);
+        player.sendOverlayMessage(Component.translatable("message.currents_of_trade.voyage_awaiting_captain", destHarbor, 1, maxSeats));
 
         return true;
     }

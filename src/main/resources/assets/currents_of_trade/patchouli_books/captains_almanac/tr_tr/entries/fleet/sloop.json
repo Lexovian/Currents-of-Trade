@@ -1,0 +1,16 @@
+{
+  "name": "Sloop",
+  "icon": "currents_of_trade:sloop",
+  "category": "currents_of_trade:fleet",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Çevik, tek direkli keşif gemisi.$(br)$(li)Koltuk: 3 (1 kaptan + 2 yolcu)$(li)Ambar: 18 slot (Eğil + Sağ Tık)$(li)Gövde Canı: 120$(li)Borda: Her yanda 1 top$(br2)Filonun en hızlı dönen gemisidir; kıyı keşfi ve erken seferler için idealdir."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:sloop"
+    }
+  ]
+}

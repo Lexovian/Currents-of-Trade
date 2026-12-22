@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "currents_of_trade:block/spice_stall"
+    },
+    "facing=east": {
+      "model": "currents_of_trade:block/spice_stall",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "currents_of_trade:block/spice_stall",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "currents_of_trade:block/spice_stall",
+      "y": 270
+    }
+  }
+}

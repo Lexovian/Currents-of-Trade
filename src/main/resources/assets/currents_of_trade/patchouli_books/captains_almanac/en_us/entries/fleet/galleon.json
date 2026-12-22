@@ -1,0 +1,16 @@
+{
+  "name": "Galleon",
+  "icon": "currents_of_trade:galleon",
+  "category": "currents_of_trade:fleet",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Three-masted heavy flagship.$(br)$(li)Seats: 7 (1 captain + 6 crew)$(li)Hold: 54 slots$(li)Hull HP: 420 (heavy hull armor)$(li)Broadside: 4 cannons per side$(li)Twin Swivel Harpoon mount (2.2s cadence & 18m range)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:galleon"
+    }
+  ]
+}

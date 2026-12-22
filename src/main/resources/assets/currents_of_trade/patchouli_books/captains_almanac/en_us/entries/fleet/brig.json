@@ -1,0 +1,16 @@
+{
+  "name": "Brig",
+  "icon": "currents_of_trade:brig",
+  "category": "currents_of_trade:fleet",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Fast two-masted escort warship.$(br)$(li)Seats: 5 (1 captain + 4 crew)$(li)Hold: 27 slots$(li)Hull HP: 260 (-50% incoming damage)$(li)Broadside: 3 cannons per side$(li)Twin Swivel Harpoon mount (2.7s cadence & 16m range)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:brig"
+    }
+  ]
+}

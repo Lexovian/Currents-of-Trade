@@ -37,6 +37,14 @@ public class SloopItem extends Item {
         super(properties);
     }
 
+    protected SloopEntity createShipEntity(Level level, double x, double y, double z) {
+        return new SloopEntity(level, x, y, z);
+    }
+
+    protected String getDescTranslationKey() {
+        return "item.currents_of_trade.sloop.desc";
+    }
+
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
@@ -102,7 +110,7 @@ public class SloopItem extends Item {
             }
 
             // Spawn the sloop at the water surface (offset up slightly so it floats cleanly)
-            SloopEntity sloop = new SloopEntity(level, spawnX, clickLoc.y + 0.1, spawnZ);
+            SloopEntity sloop = createShipEntity(level, spawnX, clickLoc.y + 0.1, spawnZ);
             sloop.setYRot(player.getYRot());
             sloop.loadUpgradesFromStack(itemstack);
 
@@ -130,7 +138,7 @@ public class SloopItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.accept(Component.translatable("item.currents_of_trade.sloop.desc"));
+        tooltipComponents.accept(Component.translatable(getDescTranslationKey()));
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
         if (customData != null) {
             CompoundTag tag = customData.copyTag();

@@ -40,7 +40,7 @@ public class SwivelHarpoonItem extends Item {
 
     public static final double HARPOON_RANGE = 14.0D;
     public static final float HARPOON_DAMAGE = 10.0F;
-    public static final int FIRE_INTERVAL_TICKS = 45;
+    public static final int FIRE_INTERVAL_TICKS = 68;
 
     public static final TagKey<EntityType<?>> HARPOON_TARGETS =
             TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(CurrentsofTrade.MODID, "harpoon_targets"));
@@ -78,25 +78,44 @@ public class SwivelHarpoonItem extends Item {
             }
         }
 
-        // 2. Every FIRE_INTERVAL_TICKS: target nearest tagged sea monster or aquatic hostile within HARPOON_RANGE
-        if (ship.tickCount % FIRE_INTERVAL_TICKS != 0) return;
+        // 2. Naval combat fire rate, range & damage scale on Brig & Galleon warships
+        int fireInterval = FIRE_INTERVAL_TICKS;
+        double range = HARPOON_RANGE;
+        if (ship instanceof com.lexovian.currentsoftrade.entity.GalleonEntity) {
+            fireInterval = 44;
+            range = 18.0D;
+        } else if (ship instanceof com.lexovian.currentsoftrade.entity.BrigEntity) {
+            fireInterval = 54;
+            range = 16.0D;
+        }
+        if (ship.tickCount % fireInterval != 0) return;
 
-        AABB searchBox = ship.getBoundingBox().inflate(HARPOON_RANGE, 7.0D, HARPOON_RANGE);
+        AABB searchBox = ship.getBoundingBox().inflate(range, 7.0D, range);
         List<LivingEntity> threats = serverLevel.getEntitiesOfClass(LivingEntity.class, searchBox, e ->
                 e.isAlive()
                         && !e.isSpectator()
                         && !(e instanceof Player)
                         && !ship.hasPassenger(e)
                         && !e.is(HARPOON_IGNORED)
-                        && (e.is(HARPOON_TARGETS) || (e instanceof Monster && e.isInWater()))
+                        && (e.is(HARPOON_TARGETS)
+                                || (e instanceof Monster && (e.isInWater()
+                                        || (e.getVehicle() instanceof com.lexovian.currentsoftrade.entity.SloopEntity s && s.isCorsairShip()))))
         );
         if (threats.isEmpty()) return;
 
-        // Compute bow turret muzzle position in world space
+        // Compute bow turret muzzle position in world space matched per ship class
         float yawRad = ship.getYRot() * Mth.DEG_TO_RAD;
-        double muzzleX = ship.getX() - Mth.sin(yawRad) * 3.1D;
-        double muzzleY = ship.getY() + 1.35D;
-        double muzzleZ = ship.getZ() + Mth.cos(yawRad) * 3.1D;
+        double turretFwd = (ship instanceof com.lexovian.currentsoftrade.entity.GalleonEntity) ? 4.20D
+                : (ship instanceof com.lexovian.currentsoftrade.entity.CargoBoatEntity) ? 4.08D
+                : (ship instanceof com.lexovian.currentsoftrade.entity.BrigEntity || ship instanceof com.lexovian.currentsoftrade.entity.TradeBoatEntity) ? 3.78D
+                : 3.03D;
+        double turretY = (ship instanceof com.lexovian.currentsoftrade.entity.GalleonEntity) ? 2.35D
+                : (ship instanceof com.lexovian.currentsoftrade.entity.CargoBoatEntity) ? 2.10D
+                : (ship instanceof com.lexovian.currentsoftrade.entity.BrigEntity || ship instanceof com.lexovian.currentsoftrade.entity.TradeBoatEntity) ? 2.02D
+                : 1.80D;
+        double muzzleX = ship.getX() - Mth.sin(yawRad) * turretFwd;
+        double muzzleY = ship.getY() + turretY;
+        double muzzleZ = ship.getZ() + Mth.cos(yawRad) * turretFwd;
         Vec3 muzzlePos = new Vec3(muzzleX, muzzleY, muzzleZ);
 
         LivingEntity nearest = null;
@@ -123,8 +142,8 @@ public class SwivelHarpoonItem extends Item {
                 : serverLevel.damageSources().trident(ship, ship);
 
         nearest.hurtServer(serverLevel, dmgSource, HARPOON_DAMAGE);
-        if (captain instanceof ServerPlayer sp && serverLevel.getServer() != null) {
-            var adv = serverLevel.getServer().getAdvancements().get(
+        if (captain instanceof ServerPlayer sp && sp.level().getServer() != null) {
+            var adv = sp.level().getServer().getAdvancements().get(
                     Identifier.fromNamespaceAndPath(CurrentsofTrade.MODID, "monster_hunter_of_the_deep"));
             if (adv != null) {
                 for (String c : adv.value().criteria().keySet()) {

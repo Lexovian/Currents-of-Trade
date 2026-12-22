@@ -1,0 +1,16 @@
+{
+  "name": "Sloop",
+  "icon": "currents_of_trade:sloop",
+  "category": "currents_of_trade:fleet",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Agile single-masted scouting vessel.$(br)$(li)Seats: 3 (1 captain + 2 passengers)$(li)Hold: 18 slots (Sneak + Right-click)$(li)Hull HP: 120$(li)Broadside: 1 cannon per side$(br2)Fastest turning ship in the fleet; ideal for coastal exploration and raiding."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:sloop"
+    }
+  ]
+}

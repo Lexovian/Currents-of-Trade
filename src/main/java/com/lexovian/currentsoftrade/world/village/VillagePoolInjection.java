@@ -96,31 +96,28 @@ public class VillagePoolInjection {
         }
 
         Registry<StructureTemplatePool> poolRegistry = server.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
-        Holder<StructureProcessorList> processorList = Holder.direct(new StructureProcessorList(List.of(new CoastalWaterCheckProcessor())));
-        StructurePoolElement dockHousePiece = new CoastalDockPoolElement(Identifier.parse(DOCK_STRUCTURE), processorList, StructureTemplatePool.Projection.TERRAIN_MATCHING);
-        StructurePoolElement dockStreetPiece = new CoastalDockPoolElement(Identifier.parse(DOCK_STREET_STRUCTURE), processorList, StructureTemplatePool.Projection.TERRAIN_MATCHING);
-
         int configuredWeight = (com.lexovian.currentsoftrade.Config.VILLAGE_DOCK_SPAWN_WEIGHT != null)
                 ? com.lexovian.currentsoftrade.Config.VILLAGE_DOCK_SPAWN_WEIGHT.get() : DOCK_WEIGHT_HOUSES;
         int houseWeight = Math.max(1, configuredWeight);
         int terminatorWeight = Math.max(1, (houseWeight * 3) / 5);
 
+        String[] villageTypes = { "plains", "savanna", "taiga", "desert", "snowy" };
         int injectedCount = 0;
-        for (String poolName : TARGET_VILLAGE_HOUSES_POOLS) {
-            StructureTemplatePool pool = poolRegistry.getOptional(Identifier.parse(poolName)).orElse(null);
-            if (pool != null) {
-                if (injectPieceIntoPool(pool, dockHousePiece, DOCK_STRUCTURE, houseWeight)) {
-                    injectedCount++;
-                }
-            }
-        }
+        for (String villageType : villageTypes) {
+            Holder<StructureProcessorList> processorList = Holder.direct(
+                    new StructureProcessorList(List.of(new CoastalWaterCheckProcessor(villageType))));
+            StructurePoolElement dockHousePiece = new CoastalDockPoolElement(
+                    Identifier.parse(DOCK_STRUCTURE), processorList, StructureTemplatePool.Projection.TERRAIN_MATCHING);
+            StructurePoolElement dockStreetPiece = new CoastalDockPoolElement(
+                    Identifier.parse(DOCK_STREET_STRUCTURE), processorList, StructureTemplatePool.Projection.TERRAIN_MATCHING);
 
-        for (String poolName : TARGET_VILLAGE_TERMINATOR_POOLS) {
-            StructureTemplatePool pool = poolRegistry.getOptional(Identifier.parse(poolName)).orElse(null);
-            if (pool != null) {
-                if (injectPieceIntoPool(pool, dockStreetPiece, DOCK_STREET_STRUCTURE, terminatorWeight)) {
-                    injectedCount++;
-                }
+            StructureTemplatePool housesPool = poolRegistry.getOptional(Identifier.parse("minecraft:village/" + villageType + "/houses")).orElse(null);
+            if (housesPool != null && injectPieceIntoPool(housesPool, dockHousePiece, DOCK_STRUCTURE, houseWeight)) {
+                injectedCount++;
+            }
+            StructureTemplatePool termPool = poolRegistry.getOptional(Identifier.parse("minecraft:village/" + villageType + "/terminators")).orElse(null);
+            if (termPool != null && injectPieceIntoPool(termPool, dockStreetPiece, DOCK_STREET_STRUCTURE, terminatorWeight)) {
+                injectedCount++;
             }
         }
 

@@ -7,7 +7,6 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -17,35 +16,33 @@ import net.minecraft.util.Mth;
 import com.lexovian.currentsoftrade.client.renderer.SloopRenderState;
 
 /**
- * Authentic 3D Sailing Sloop Model
- *
- * Sequence from front to back:
- *   Bow -> Main Deck & Rigged Mast/Sails ->
- *   Elevated Quarterdeck -> Helm Column & Steering Wheel ->
- *   Captain Seat -> Stern Transom & Stern Lantern
+ * Sculpted Single-Masted Coastal Cutter Sloop Model (v1.1.0 — Curved Almond Hull + Billowing Sunlit Sails)
+ *   - Plump, wide-bellied curved teardrop hull (L/W = 2.04) with outward-flared curved planking
+ *   - Airy curved-ribbed wooden helm pergola awning over the raised aft captain's wheel
+ *   - Single sturdy midship mast with octagonal Crow's Nest, 1 huge billowing square mainsail & sunlit triangular jib
+ *   - Full customization: 16-color dyeable sails, curved hull-hugging copper armor, banners, lanterns, figureheads, harpoon & Corsair ram
  */
 public class SloopModel extends EntityModel<SloopRenderState> {
 
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
             Identifier.fromNamespaceAndPath(CurrentsofTrade.MODID, "sloop"), "main");
 
-    // Animated & Ship-Specific Feature Parts
-    private final ModelPart sail;
-    private final ModelPart sailBoom;
-    private final ModelPart sailTop;
+    /** Plump, curved, flared teardrop hull cross-sections from bow (-21) to stern (+18.4). */
+    public static final ShipMeshHelper.HullStation[] HULL_STATIONS = new ShipMeshHelper.HullStation[]{
+            new ShipMeshHelper.HullStation(-21.0F, 2.0F, 0.5F, -0.4F, 0.9F, -4.5F, 1.2F,  -9.8F, -5.2F),
+            new ShipMeshHelper.HullStation(-17.5F, 3.4F, 3.6F,  0.6F, 5.8F, -3.8F, 6.8F,  -9.2F, -4.8F),
+            new ShipMeshHelper.HullStation(-12.0F, 3.8F, 5.8F,  0.8F, 8.4F, -3.5F, 9.4F,  -8.2F, -4.2F),
+            new ShipMeshHelper.HullStation( -4.0F, 4.0F, 6.4F,  0.8F, 9.0F, -3.4F, 9.8F,  -7.6F, -4.0F),
+            new ShipMeshHelper.HullStation(  2.0F, 3.8F, 6.0F,  0.8F, 8.6F, -3.6F, 9.4F,  -8.2F, -4.0F),
+            new ShipMeshHelper.HullStation(  2.8F, 3.8F, 5.9F,  0.8F, 8.5F, -3.6F, 9.3F,  -9.2F, -6.8F),
+            new ShipMeshHelper.HullStation( 11.0F, 3.5F, 4.8F,  0.6F, 7.4F, -4.0F, 8.0F,  -9.8F, -6.8F),
+            new ShipMeshHelper.HullStation( 18.4F, 2.4F, 3.4F,  0.0F, 5.6F, -4.6F, 6.4F, -10.6F, -6.8F),
+    };
+
     private final ModelPart helmWheel;
-    private final ModelPart cargoCrate;
-    private final ModelPart merchantAwning;
-    private final ModelPart cargoCrane;
-    private final ModelPart cargoAnchors;
-    private final ModelPart cargoFenders;
-    private final ModelPart merchantDesk;
-    private final ModelPart tradeFigurehead;
-    private final ModelPart crowsNest;
+    private final ModelPart copperAnchors;
+    private final ModelPart corsairRam;
     private final ModelPart pennantStaff;
-    private final ModelPart tradePennant;
-    private final ModelPart waistSeat;
-    private final ModelPart bowSeat;
     private final ModelPart lantern;
     private final ModelPart lanternBracket;
     private final ModelPart sternLantern;
@@ -55,494 +52,266 @@ public class SloopModel extends EntityModel<SloopRenderState> {
     private final ModelPart figureheadAmmonite;
     private final ModelPart root;
 
+    private float windAnim = 0.0F;
+    private float lastAgeInTicks = 0.0F;
+    private boolean isCorsair = false;
+
     public SloopModel(ModelPart root) {
         super(root);
-        this.root            = root;
-        this.sail            = root.getChild("sail");
-        this.sailBoom        = root.getChild("sail_boom");
-        this.sailTop         = root.getChild("sail_top");
-        this.helmWheel       = root.getChild("helm_wheel");
-        this.cargoCrate      = root.getChild("cargo_crate");
-        this.merchantAwning  = root.getChild("merchant_awning");
-        this.cargoCrane      = root.getChild("cargo_crane");
-        this.cargoAnchors    = root.getChild("cargo_anchors");
-        this.cargoFenders    = root.getChild("cargo_fenders");
-        this.merchantDesk    = root.getChild("merchant_desk");
-        this.tradeFigurehead = root.getChild("trade_figurehead");
-        this.crowsNest       = root.getChild("crows_nest");
-        this.pennantStaff    = root.getChild("pennant_staff");
-        this.tradePennant    = root.getChild("trade_pennant");
-        this.waistSeat       = root.getChild("waist_seat");
-        this.bowSeat         = root.getChild("bow_seat");
-        this.lantern         = root.getChild("lantern");
-        this.lanternBracket  = root.getChild("lantern_bracket");
-        this.sternLantern    = root.getChild("stern_lantern");
-        this.swivelHarpoon   = root.getChild("swivel_harpoon");
-        this.figureheadJade  = root.getChild("figurehead_jade");
-        this.figureheadIvory = root.getChild("figurehead_ivory");
+        this.root               = root;
+        this.helmWheel          = root.getChild("helm_wheel");
+        this.copperAnchors      = root.getChild("copper_anchors");
+        this.corsairRam         = root.getChild("corsair_ram");
+        this.pennantStaff       = root.getChild("pennant_staff");
+        this.lantern            = root.getChild("lantern");
+        this.lanternBracket     = root.getChild("lantern_bracket");
+        this.sternLantern       = root.getChild("stern_lantern");
+        this.swivelHarpoon      = root.getChild("swivel_harpoon");
+        this.figureheadJade     = root.getChild("figurehead_jade");
+        this.figureheadIvory    = root.getChild("figurehead_ivory");
         this.figureheadAmmonite = root.getChild("figurehead_ammonite");
     }
-
-    // --- Model Definition ---
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // --- Bow & Stempost ---
+        // --- Short Punchy Cutter Bowsprit, Forestay & Curved Stempost ---
+        // Bowsprit tip at (-12.5, -31.8)
         root.addOrReplaceChild("bowsprit",
-                CubeListBuilder.create().texOffs(130, 0)
-                        .addBox(-1.0F, -1.0F, -11.0F, 2.0F, 2.0F, 12.0F),
-                PartPose.offsetAndRotation(0.0F, -10.0F, -27.0F, -0.22F, 0.0F, 0.0F));
+                CubeListBuilder.create().texOffs(260, 116)
+                        .addBox(-0.85F, -0.85F, -11.0F, 1.7F, 1.7F, 12.2F),
+                PartPose.offsetAndRotation(0.0F, -9.8F, -21.2F, -0.25F, 0.0F, 0.0F));
+
+        // Forestay from Crow's Nest (-45.5, -7.0) down to bowsprit tip (-12.4, -31.2): dy=33.1, dz=-24.2 -> len=41.0, rx=-0.631
+        root.addOrReplaceChild("forestay",
+                CubeListBuilder.create().texOffs(388, 228)
+                        .addBox(-0.32F, 0.0F, -0.32F, 0.64F, 41.0F, 0.64F),
+                PartPose.offsetAndRotation(0.0F, -45.5F, -7.0F, -0.631F, 0.0F, 0.0F));
 
         root.addOrReplaceChild("stempost",
-                CubeListBuilder.create().texOffs(224, 218)
-                        .addBox(-1.0F, -11.0F, -28.5F, 2.0F, 12.0F, 1.5F, new CubeDeformation(-0.03F)),
+                CubeListBuilder.create().texOffs(260, 116)
+                        .addBox(-0.9F, -11.2F, -22.8F, 1.8F, 11.2F, 1.8F),
                 PartPose.ZERO);
 
-        root.addOrReplaceChild("nose_closure",
-                CubeListBuilder.create().texOffs(172, 192)
-                        .addBox(-2.5F, -10.0F, -27.2F, 5.0F, 11.0F, 0.8F),
+        // --- Corsair Raider Iron Bow Ram ---
+        root.addOrReplaceChild("corsair_ram",
+                CubeListBuilder.create()
+                        .texOffs(4, 436).addBox(-1.2F, -5.4F, -28.8F, 2.4F, 2.8F, 6.0F)
+                        .texOffs(4, 436).addBox(-0.75F,-4.7F, -32.8F, 1.5F, 1.6F, 4.0F)
+                        .texOffs(4, 436).addBox(-2.2F, -6.6F, -24.4F, 4.4F, 1.2F, 1.6F),
                 PartPose.ZERO);
 
-        // --- Bow Lantern ---
+        // --- Bow Lantern hanging cleanly below bowsprit tip ---
         root.addOrReplaceChild("lantern",
                 CubeListBuilder.create()
-                        .texOffs(124, 121).addBox(-0.5F, -14.5F, -29.0F, 1.0F, 1.0F, 1.0F)
-                        .texOffs(124, 104).addBox(-1.5F, -13.5F, -30.0F, 3.0F, 1.0F, 3.0F)
-                        .texOffs(124, 109).addBox(-1.5F, -12.5F, -30.0F, 3.0F, 3.0F, 3.0F)
-                        .texOffs(124, 116).addBox(-1.5F, -9.5F, -30.0F, 3.0F, 1.0F, 3.0F),
+                        .texOffs(274, 434).addBox(-0.5F, -11.8F, -31.8F, 1.0F, 1.0F, 1.0F)
+                        .texOffs(258, 434).addBox(-1.5F, -10.8F, -32.8F, 3.0F, 1.0F, 3.0F)
+                        .texOffs(258, 440).addBox(-1.5F,  -9.8F, -32.8F, 3.0F, 3.0F, 3.0F)
+                        .texOffs(258, 448).addBox(-1.5F,  -6.8F, -32.8F, 3.0F, 1.0F, 3.0F),
                 PartPose.ZERO);
 
-        // --- Prow Bulwarks & Foredeck ---
-        root.addOrReplaceChild("prow_port",
+        // --- 1 Pair of Midship Cannons mounted on Wooden Carriages inside the Curved Plump Waist ---
+        root.addOrReplaceChild("broadside_cannons",
                 CubeListBuilder.create()
-                        .texOffs(0, 218).addBox(-9.0F, -8.0F, -20.8F, 1.5F, 9.0F, 0.8F)
-                        .texOffs(0, 217).addBox(-7.5F, -8.0F, -23.0F, 2.0F, 9.0F, 3.0F)
-                        .texOffs(0, 218).addBox(-7.5F, -8.0F, -23.8F, 1.5F, 9.0F, 0.8F)
-                        .texOffs(0, 218).addBox(-6.0F, -8.0F, -25.0F, 2.0F, 9.0F, 2.0F)
-                        .texOffs(0, 218).addBox(-6.0F, -8.0F, -25.8F, 1.5F, 9.0F, 0.8F)
-                        .texOffs(0, 218).addBox(-4.5F, -8.0F, -27.0F, 2.0F, 9.0F, 2.0F),
+                        .texOffs(4, 436).addBox(-11.4F, -6.8F, -3.6F, 3.6F, 1.6F, 1.6F)
+                        .texOffs(388, 436).addBox(-8.2F, -5.2F, -3.8F, 2.2F, 1.2F, 2.0F)
+                        .texOffs(4, 436).addBox(  7.8F, -6.8F, -3.6F, 3.6F, 1.6F, 1.6F)
+                        .texOffs(388, 436).addBox(  6.0F, -5.2F, -3.8F, 2.2F, 1.2F, 2.0F),
                 PartPose.ZERO);
 
-        root.addOrReplaceChild("prow_starboard",
-                CubeListBuilder.create()
-                        .texOffs(46, 218).addBox(7.5F, -8.0F, -20.8F, 1.5F, 9.0F, 0.8F)
-                        .texOffs(46, 217).addBox(5.5F, -8.0F, -23.0F, 2.0F, 9.0F, 3.0F)
-                        .texOffs(46, 218).addBox(6.0F, -8.0F, -23.8F, 1.5F, 9.0F, 0.8F)
-                        .texOffs(46, 218).addBox(4.0F, -8.0F, -25.0F, 2.0F, 9.0F, 2.0F)
-                        .texOffs(46, 218).addBox(4.5F, -8.0F, -25.8F, 1.5F, 9.0F, 0.8F)
-                        .texOffs(46, 218).addBox(2.5F, -8.0F, -27.0F, 2.0F, 9.0F, 2.0F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("deck_prow",
-                CubeListBuilder.create().texOffs(142, 192)
-                        .addBox(-5.8F, -4.0F, -23.0F, 11.6F, 2.0F, 3.0F, new CubeDeformation(0.0F, 0.0F, -0.01F))
-                        .addBox(-4.3F, -4.0F, -25.0F, 8.6F, 2.0F, 2.0F, new CubeDeformation(0.0F, 0.0F, -0.01F))
-                        .addBox(-2.5F, -4.0F, -27.0F, 5.0F, 2.0F, 2.0F, new CubeDeformation(-0.01F, 0.0F, -0.01F)),
-                PartPose.ZERO);
-
-        // --- Main Deck, Waist Walls & Keel ---
-        root.addOrReplaceChild("deck_main",
-                CubeListBuilder.create().texOffs(0, 192)
-                        .addBox(-7.0F, -4.0F, -20.0F, 14.0F, 2.0F, 20.0F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("side_port_mid",
-                CubeListBuilder.create().texOffs(0, 220)
-                        .addBox(-9.0F, -8.0F, -20.0F, 2.0F, 9.0F, 20.0F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("side_starboard_mid",
-                CubeListBuilder.create().texOffs(46, 220)
-                        .addBox(7.0F, -8.0F, -20.0F, 2.0F, 9.0F, 20.0F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("keel_bottom",
-                CubeListBuilder.create().texOffs(0, 0)
-                        .addBox(-7.0F, 0.0F, -20.0F, 14.0F, 1.5F, 40.8F)
-                        .addBox(-6.0F, 0.0F, -22.7F, 12.0F, 1.5F, 2.7F, new CubeDeformation(-0.01F, 0.0F, -0.01F))
-                        .addBox(-4.5F, 0.0F, -25.2F, 9.0F, 1.5F, 2.5F, new CubeDeformation(-0.01F, 0.0F, 0.0F))
-                        .addBox(-3.0F, 0.0F, -27.3F, 6.0F, 1.5F, 2.1F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("keel_mid",
-                CubeListBuilder.create().texOffs(0, 50)
-                        .addBox(-4.5F, 1.5F, -20.0F, 9.0F, 1.5F, 40.0F)
-                        .addBox(-3.5F, 1.5F, -24.0F, 7.0F, 1.5F, 4.0F)
-                        .addBox(-2.0F, 1.5F, -27.3F, 4.0F, 1.5F, 3.3F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("keel_spine",
-                CubeListBuilder.create().texOffs(110, 50)
-                        .addBox(-1.0F, 3.0F, -28.5F, 2.0F, 2.0F, 49.5F),
-                PartPose.ZERO);
-
-        // --- Mast, Spars & Crow's Nest ---
+        // --- Single Sturdy Midship Mast (Z = -5.5), Crow's Nest, Yardarm & Shrouds ---
         root.addOrReplaceChild("mast",
-                CubeListBuilder.create().texOffs(220, 0)
-                        .addBox(-1.5F, -52.0F, -15.5F, 3.0F, 50.0F, 3.0F),
+                CubeListBuilder.create()
+                        .texOffs(260, 116).addBox(-1.45F, -47.0F, -7.0F, 2.9F, 41.8F, 2.9F)
+                        .texOffs(260, 116).addBox(-0.85F, -57.5F, -6.4F, 1.7F, 10.5F, 1.7F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("mast_step",
-                CubeListBuilder.create().texOffs(220, 58)
-                        .addBox(-3.5F, -5.0F, -17.5F, 7.0F, 2.0F, 7.0F),
+                CubeListBuilder.create().texOffs(388, 436)
+                        .addBox(-3.0F, -5.2F, -8.5F, 6.0F, 1.2F, 6.0F),
                 PartPose.ZERO);
 
-        root.addOrReplaceChild("topmast",
-                CubeListBuilder.create().texOffs(220, 0)
-                        .addBox(-1.0F, -68.0F, -15.0F, 2.0F, 17.0F, 2.0F),
-                PartPose.ZERO);
-
+        // Signature Sloop Crow's Nest
         root.addOrReplaceChild("crows_nest",
-                CubeListBuilder.create().texOffs(220, 58)
-                        .addBox(-4.0F, -52.5F, -19.0F, 8.0F, 1.0F, 8.0F)
-                        .addBox(-4.0F, -55.0F, -19.0F, 8.0F, 2.5F, 0.8F)
-                        .addBox(-4.0F, -55.0F, -19.0F, 0.8F, 2.5F, 8.0F, new CubeDeformation(-0.01F))
-                        .addBox(3.2F,  -55.0F, -19.0F, 0.8F, 2.5F, 8.0F, new CubeDeformation(-0.01F))
-                        .addBox(-4.0F, -55.0F, -11.8F, 3.0F, 2.5F, 0.8F)
-                        .addBox(1.0F,  -55.0F, -11.8F, 3.0F, 2.5F, 0.8F)
-                        .addBox(-1.5F, -52.5F, -16.0F, 1.0F, 3.5F, 1.0F, new CubeDeformation(-0.02F))
-                        .addBox(0.5F,  -52.5F, -16.0F, 1.0F, 3.5F, 1.0F, new CubeDeformation(-0.02F)),
+                CubeListBuilder.create().texOffs(388, 436)
+                        .addBox(-4.0F, -47.2F, -9.5F, 8.0F, 1.1F, 8.0F)
+                        .addBox(-4.0F, -49.8F, -9.5F, 8.0F, 2.6F, 0.85F)
+                        .addBox(-4.0F, -49.8F, -2.35F, 8.0F, 2.6F, 0.85F)
+                        .addBox(-4.0F, -49.8F, -8.65F, 0.85F, 2.6F, 6.3F)
+                        .addBox( 3.15F,-49.8F, -8.65F, 0.85F, 2.6F, 6.3F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("pennant_staff",
-                CubeListBuilder.create()
-                        .texOffs(220, 58).addBox(-0.5F, -73.0F, -14.5F, 1.0F, 5.5F, 1.0F),
+                CubeListBuilder.create().texOffs(388, 436)
+                        .addBox(-0.45F, -62.0F, -6.0F, 0.9F, 4.5F, 0.9F),
                 PartPose.ZERO);
 
-        root.addOrReplaceChild("trade_pennant",
-                CubeListBuilder.create()
-                        .texOffs(0, 150).addBox(0.5F, -0.5F, -0.5F, 9.0F, 3.0F, 0.8F)
-                        .texOffs(0, 150).addBox(9.5F, 0.0F, -0.4F, 6.0F, 2.0F, 0.6F)
-                        .texOffs(0, 150).addBox(15.5F, 0.4F, -0.3F, 4.0F, 1.2F, 0.5F),
-                PartPose.offset(0.0F, -72.5F, -14.0F));
-
-        // --- Channels & Rigging Shrouds ---
-        root.addOrReplaceChild("channels",
-                CubeListBuilder.create().texOffs(220, 58)
-                        .addBox(-10.8F, -7.5F, -16.5F, 1.8F, 1.2F, 5.0F)
-                        .addBox(9.0F, -7.5F, -16.5F, 1.8F, 1.2F, 5.0F),
+        root.addOrReplaceChild("yardarm",
+                CubeListBuilder.create().texOffs(260, 116)
+                        .addBox(-20.5F, -44.2F, -8.8F, 41.0F, 1.8F, 1.8F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("shrouds_port",
                 CubeListBuilder.create()
-                        .texOffs(170, 130).addBox(-0.5F, 0.0F, -15.5F, 1.0F, 38.8F, 1.0F)
-                        .texOffs(170, 130).addBox(-0.5F, 0.0F, -13.0F, 1.0F, 38.8F, 1.0F)
-                        .texOffs(170, 130).addBox(-0.3F, 33.0F, -15.0F, 0.6F, 0.6F, 2.2F)
-                        .texOffs(220, 58).addBox(-0.7F, 36.8F, -15.8F, 1.4F, 2.0F, 1.6F)
-                        .texOffs(220, 58).addBox(-0.7F, 36.8F, -13.3F, 1.4F, 2.0F, 1.6F),
-                PartPose.offsetAndRotation(-1.5F, -46.0F, 0.0F, 0.0F, 0.0F, 0.215F));
+                        .texOffs(388, 228).addBox(-0.4F, 0.0F, -6.8F, 0.8F, 38.5F, 0.8F)
+                        .texOffs(388, 228).addBox(-0.4F, 0.0F, -4.6F, 0.8F, 38.5F, 0.8F),
+                PartPose.offsetAndRotation(-1.5F, -44.5F, 0.0F, 0.0F, 0.0F, 0.22F));
 
         root.addOrReplaceChild("shrouds_stbd",
                 CubeListBuilder.create()
-                        .texOffs(170, 130).addBox(-0.5F, 0.0F, -15.5F, 1.0F, 38.8F, 1.0F)
-                        .texOffs(170, 130).addBox(-0.5F, 0.0F, -13.0F, 1.0F, 38.8F, 1.0F)
-                        .texOffs(170, 130).addBox(-0.3F, 33.0F, -15.0F, 0.6F, 0.6F, 2.2F)
-                        .texOffs(220, 58).addBox(-0.7F, 36.8F, -15.8F, 1.4F, 2.0F, 1.6F)
-                        .texOffs(220, 58).addBox(-0.7F, 36.8F, -13.3F, 1.4F, 2.0F, 1.6F),
-                PartPose.offsetAndRotation(1.5F, -46.0F, 0.0F, 0.0F, 0.0F, -0.215F));
+                        .texOffs(388, 228).addBox(-0.4F, 0.0F, -6.8F, 0.8F, 38.5F, 0.8F)
+                        .texOffs(388, 228).addBox(-0.4F, 0.0F, -4.6F, 0.8F, 38.5F, 0.8F),
+                PartPose.offsetAndRotation(1.5F, -44.5F, 0.0F, 0.0F, 0.0F, -0.22F));
 
-        // --- Sails & Yardarms ---
-        root.addOrReplaceChild("yardarm",
-                CubeListBuilder.create().texOffs(0, 130)
-                        .addBox(-22.0F, -50.0F, -16.5F, 44.0F, 2.0F, 2.0F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("sail",
+        // --- Deck Props: Capstan, Barrels & Copper Anchors ---
+        root.addOrReplaceChild("deck_props",
                 CubeListBuilder.create()
-                        .texOffs(0, 150).addBox(-21.0F, 0.0F, -0.5F, 42.0F, 10.0F, 1.0F)
-                        .texOffs(0, 150).addBox(-21.0F, 9.5F, -1.5F, 42.0F, 10.5F, 1.0F),
-                PartPose.offset(0.0F, -48.0F, -17.0F));
-
-        root.addOrReplaceChild("sail_boom",
-                CubeListBuilder.create()
-                        .texOffs(0, 178).addBox(-21.5F, 20.0F, -1.0F, 43.0F, 2.0F, 2.0F),
-                PartPose.offset(0.0F, -48.0F, -17.0F));
-
-        root.addOrReplaceChild("yardarm_top",
-                CubeListBuilder.create().texOffs(0, 136)
-                        .addBox(-16.0F, -64.0F, -15.5F, 32.0F, 1.5F, 1.5F),
+                        .texOffs(388, 436).addBox(-1.5F, -6.2F, -13.2F, 3.0F, 2.2F, 3.0F)
+                        .texOffs(260, 340).addBox(-5.6F, -7.2F, -11.4F, 2.6F, 3.0F, 2.6F)
+                        .texOffs(4, 340).addBox(  3.2F, -6.8F, -11.2F, 2.6F, 2.6F, 2.6F),
                 PartPose.ZERO);
 
-        root.addOrReplaceChild("sail_top",
-                CubeListBuilder.create()
-                        .texOffs(0, 118).addBox(-15.0F, 0.0F, -0.5F, 30.0F, 11.0F, 1.0F),
-                PartPose.offset(0.0F, -63.0F, -16.0F));
-
-        // --- Deck Benches & Cargo Holds ---
-        root.addOrReplaceChild("waist_seat",
-                CubeListBuilder.create().texOffs(0, 192)
-                        .addBox(-4.5F, -5.5F, -7.5F, 9.0F, 1.5F, 3.5F),
+        root.addOrReplaceChild("copper_anchors",
+                CubeListBuilder.create().texOffs(4, 436)
+                        .addBox(-8.1F, -7.0F, -15.4F, 1.1F, 5.5F, 1.1F)
+                        .addBox(-8.2F, -1.5F, -17.2F, 1.3F, 1.4F, 4.6F)
+                        .addBox( 7.0F, -7.0F, -15.4F, 1.1F, 5.5F, 1.1F)
+                        .addBox( 6.9F, -1.5F, -17.2F, 1.3F, 1.4F, 4.6F),
                 PartPose.ZERO);
 
-        root.addOrReplaceChild("bow_seat",
-                CubeListBuilder.create().texOffs(142, 192)
-                        .addBox(-3.5F, -5.5F, -23.0F, 7.0F, 1.5F, 2.5F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("cargo_crate",
-                CubeListBuilder.create()
-                        .texOffs(96, 104).addBox(-4.5F, -9.5F, -7.0F, 9.0F, 5.5F, 6.0F)
-                        .texOffs(96, 104).addBox(0.5F, -14.0F, -6.5F, 4.0F, 4.5F, 5.0F)
-                        .texOffs(220, 58).addBox(-4.5F, -13.5F, -6.5F, 4.0F, 4.0F, 5.0F)
-                        .texOffs(96, 104).addBox(-3.0F, -8.5F, -21.0F, 6.0F, 4.5F, 4.5F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("merchant_awning",
-                CubeListBuilder.create()
-                        .texOffs(110, 16).addBox(-7.5F, -19.5F, 1.8F, 15.0F, 1.0F, 19.0F)
-                        .texOffs(180, 110).addBox(-7.6F, -18.5F, 1.8F, 0.8F, 3.5F, 19.0F)
-                        .texOffs(180, 110).addBox(6.8F,  -18.5F, 1.8F, 0.8F, 3.5F, 19.0F)
-                        .texOffs(180, 134).addBox(-7.5F, -18.5F, 20.8F, 15.0F, 4.0F, 1.0F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("cargo_crane",
-                CubeListBuilder.create().texOffs(220, 58)
-                        .addBox(-1.0F, -24.0F, -11.0F, 2.0F, 18.0F, 2.0F)
-                        .addBox(-0.8F, -23.0F, -10.0F, 1.6F, 1.6F, 10.0F)
-                        .texOffs(140, 104).addBox(-0.6F, -21.4F, -1.0F, 1.2F, 8.0F, 1.2F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("cargo_anchors",
-                CubeListBuilder.create().texOffs(124, 104)
-                        .addBox(-9.2F, -7.2F, -22.0F, 1.2F, 6.7F, 1.2F)
-                        .addBox(-9.2F, -1.5F, -24.0F, 1.2F, 1.5F, 5.0F, new CubeDeformation(0.01F))
-                        .addBox(-9.5F, -6.8F, -23.0F, 1.6F, 1.2F, 3.2F)
-                        .addBox(8.0F, -7.2F, -22.0F, 1.2F, 6.7F, 1.2F)
-                        .addBox(8.0F, -1.5F, -24.0F, 1.2F, 1.5F, 5.0F, new CubeDeformation(0.01F))
-                        .addBox(7.9F, -6.8F, -23.0F, 1.6F, 1.2F, 3.2F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("cargo_fenders",
-                CubeListBuilder.create().texOffs(92, 220)
-                        .addBox(-9.7F, -4.5F, -15.0F, 1.0F, 2.0F, 30.0F)
-                        .addBox(-9.9F, -3.0F, -7.0F, 1.4F, 4.5F, 2.2F)
-                        .addBox(-9.9F, -3.0F, 7.0F, 1.4F, 4.5F, 2.2F)
-                        .addBox(8.7F, -4.5F, -15.0F, 1.0F, 2.0F, 30.0F)
-                        .addBox(8.5F, -3.0F, -7.0F, 1.4F, 4.5F, 2.2F)
-                        .addBox(8.5F, -3.0F, 7.0F, 1.4F, 4.5F, 2.2F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("merchant_desk",
-                CubeListBuilder.create()
-                        .texOffs(220, 58).addBox(3.0F, -10.5F, 4.0F, 3.5F, 4.0F, 3.5F)
-                        .texOffs(140, 104).addBox(3.5F, -11.5F, 4.5F, 2.5F, 1.0F, 2.5F)
-                        .texOffs(96, 104).addBox(3.2F, -9.5F, 9.0F, 3.2F, 3.2F, 3.2F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("trade_figurehead",
-                CubeListBuilder.create().texOffs(140, 104)
-                        .addBox(-1.2F, -12.5F, -30.5F, 2.4F, 4.0F, 2.2F, new CubeDeformation(-0.02F))
-                        .addBox(-0.8F, -14.0F, -31.5F, 1.6F, 2.5F, 1.8F),
-                PartPose.ZERO);
-
-        // --- Quarterdeck & Helm Platform ---
+        // --- Airy Open-Slatted Curved Wooden Helm Canopy Pergola over Aft Wheel! ---
         root.addOrReplaceChild("cabin_bulkhead",
-                CubeListBuilder.create().texOffs(190, 192)
-                        .addBox(-7.0F, -6.5F, -0.4F, 14.0F, 2.5F, 0.4F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("deck_quarter",
-                CubeListBuilder.create().texOffs(70, 192)
-                        .addBox(-7.0F, -6.5F, 0.25F, 14.0F, 2.0F, 20.9F, new CubeDeformation(0.0F, 0.0F, 0.25F)),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("side_port_aft",
-                CubeListBuilder.create().texOffs(92, 220)
-                        .addBox(-9.0F, -10.0F, 0.0F, 2.0F, 11.0F, 18.0F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("side_starboard_aft",
-                CubeListBuilder.create().texOffs(140, 220)
-                        .addBox(7.0F, -10.0F, 0.0F, 2.0F, 11.0F, 18.0F),
+                CubeListBuilder.create().texOffs(260, 4)
+                        .addBox(-7.4F, -6.8F, 2.2F, 14.8F, 2.8F, 0.6F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("quarterdeck_stairs",
-                CubeListBuilder.create().texOffs(0, 192)
-                        .addBox(-6.5F, -5.2F, -2.0F, 2.8F, 1.2F, 1.6F)
-                        .addBox(-6.5F, -6.5F, -0.4F, 2.8F, 2.5F, 0.4F, new CubeDeformation(0.01F))
-                        .texOffs(220, 58).addBox(-3.7F, -8.0F, -2.0F, 0.6F, 3.0F, 3.0F),
+                CubeListBuilder.create().texOffs(4, 116)
+                        .addBox(-6.6F, -5.4F, 0.4F, 2.8F, 1.4F, 1.8F),
                 PartPose.ZERO);
 
-        root.addOrReplaceChild("quarterdeck_canopy",
-                CubeListBuilder.create().texOffs(220, 58)
-                        .addBox(-8.5F, -16.0F, 2.5F, 1.2F, 6.0F, 1.2F)
-                        .addBox( 7.3F, -16.0F, 2.5F, 1.2F, 6.0F, 1.2F)
-                        .addBox(-7.5F, -17.5F, 2.5F, 3.5F, 1.5F, 1.2F)
-                        .addBox( 4.0F, -17.5F, 2.5F, 3.5F, 1.5F, 1.2F)
-                        .addBox(-4.5F, -18.8F, 2.5F, 9.0F, 1.3F, 1.2F)
-                        .addBox(-8.5F, -16.0F, 11.5F, 1.2F, 6.0F, 1.2F)
-                        .addBox( 7.3F, -16.0F, 11.5F, 1.2F, 6.0F, 1.2F)
-                        .addBox(-7.5F, -17.5F, 11.5F, 3.5F, 1.5F, 1.2F)
-                        .addBox( 4.0F, -17.5F, 11.5F, 3.5F, 1.5F, 1.2F)
-                        .addBox(-4.5F, -18.8F, 11.5F, 9.0F, 1.3F, 1.2F)
-                        .addBox(-8.5F, -16.0F, 19.5F, 1.2F, 6.0F, 1.2F)
-                        .addBox( 7.3F, -16.0F, 19.5F, 1.2F, 6.0F, 1.2F)
-                        .addBox(-7.5F, -17.5F, 19.5F, 3.5F, 1.5F, 1.2F)
-                        .addBox( 4.0F, -17.5F, 19.5F, 3.5F, 1.5F, 1.2F)
-                        .addBox(-4.5F, -18.8F, 19.5F, 9.0F, 1.3F, 1.2F)
-                        .addBox(-0.6F, -19.6F, 2.0F, 1.2F, 0.8F, 18.6F)
-                        .addBox(-6.5F, -18.2F, 2.0F, 0.8F, 0.8F, 18.5F)
-                        .addBox( 5.7F, -18.2F, 2.0F, 0.8F, 0.8F, 18.5F),
+        root.addOrReplaceChild("helm_canopy",
+                CubeListBuilder.create()
+                        // 4 slender timber corner posts following the tapered stern curve!
+                        .texOffs(388, 436).addBox(-7.4F, -16.8F,  4.0F, 0.9F, 7.6F, 0.9F)
+                        .texOffs(388, 436).addBox( 6.5F, -16.8F,  4.0F, 0.9F, 7.6F, 0.9F)
+                        .texOffs(388, 436).addBox(-6.0F, -16.8F, 14.2F, 0.9F, 6.8F, 0.9F)
+                        .texOffs(388, 436).addBox( 5.1F, -16.8F, 14.2F, 0.9F, 6.8F, 0.9F)
+                        // Longitudinal eaves rails
+                        .texOffs(388, 436).addBox(-7.0F, -17.4F,  3.6F, 1.0F, 0.8F, 11.8F)
+                        .texOffs(388, 436).addBox( 6.0F, -17.4F,  3.6F, 1.0F, 0.8F, 11.8F)
+                        // Airy open-slatted arched cross-ribs (light, nautical & unmistakable!)
+                        .texOffs(4, 116).addBox(-7.2F, -18.1F,  4.0F, 14.4F, 0.7F, 1.6F)
+                        .texOffs(4, 116).addBox(-6.9F, -18.3F,  7.0F, 13.8F, 0.7F, 1.6F)
+                        .texOffs(4, 116).addBox(-6.5F, -18.3F, 10.0F, 13.0F, 0.7F, 1.6F)
+                        .texOffs(4, 116).addBox(-6.1F, -18.1F, 13.0F, 12.2F, 0.7F, 1.6F),
                 PartPose.ZERO);
 
-        // --- Steering Wheel & Pedestal ---
+        // --- Steering Wheel & Pedestal (compact for clear first-person forward visibility!) ---
         root.addOrReplaceChild("helm_stand",
-                CubeListBuilder.create().texOffs(86, 104)
-                        .addBox(-1.0F, -13.0F, 8.0F, 2.0F, 6.5F, 1.5F),
+                CubeListBuilder.create().texOffs(388, 436)
+                        .addBox(-0.9F, -11.5F, 7.4F, 1.8F, 4.7F, 1.4F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("helm_wheel",
                 CubeListBuilder.create()
-                        .texOffs(140, 104).addBox(-1.0F, -1.0F, -0.5F, 2.0F, 2.0F, 1.0F)
-                        .texOffs(140, 104).addBox(-0.6F, -4.5F, -0.42F, 1.2F, 9.0F, 0.84F)
-                        .texOffs(140, 104).addBox(-4.5F, -0.6F, -0.41F, 9.0F, 1.2F, 0.82F)
-                        .texOffs(150, 104).addBox(-2.5F, -3.5F, -0.38F, 5.0F, 1.0F, 0.76F)
-                        .texOffs(150, 104).addBox(-2.5F,  2.5F, -0.38F, 5.0F, 1.0F, 0.76F)
-                        .texOffs(150, 104).addBox(-3.5F, -2.5F, -0.38F, 1.0F, 5.0F, 0.76F)
-                        .texOffs(150, 104).addBox( 2.5F, -2.5F, -0.38F, 1.0F, 5.0F, 0.76F)
-                        .texOffs(150, 104).addBox(-3.0F, -3.0F, -0.37F, 1.2F, 1.2F, 0.74F)
-                        .texOffs(150, 104).addBox( 1.8F, -3.0F, -0.37F, 1.2F, 1.2F, 0.74F)
-                        .texOffs(150, 104).addBox(-3.0F,  1.8F, -0.37F, 1.2F, 1.2F, 0.74F)
-                        .texOffs(150, 104).addBox( 1.8F,  1.8F, -0.37F, 1.2F, 1.2F, 0.74F),
-                PartPose.offset(0.0F, -11.5F, 10.0F));
+                        .texOffs(388, 340).addBox(-0.8F, -0.8F, -0.45F, 1.6F, 1.6F, 0.90F)
+                        .texOffs(388, 340).addBox(-0.45F, -3.0F, -0.35F, 0.9F, 2.2F, 0.70F)
+                        .texOffs(388, 340).addBox(-0.45F,  0.8F, -0.35F, 0.9F, 2.2F, 0.70F)
+                        .texOffs(388, 340).addBox(-3.0F, -0.45F, -0.35F, 2.2F, 0.9F, 0.70F)
+                        .texOffs(388, 340).addBox( 0.8F, -0.45F, -0.35F, 2.2F, 0.9F, 0.70F)
+                        .texOffs(388, 340).addBox(-1.7F, -2.4F, -0.25F, 3.4F, 0.7F, 0.50F)
+                        .texOffs(388, 340).addBox(-1.7F,  1.7F, -0.25F, 3.4F, 0.7F, 0.50F)
+                        .texOffs(388, 340).addBox(-2.4F, -1.7F, -0.25F, 0.7F, 3.4F, 0.50F)
+                        .texOffs(388, 340).addBox( 1.7F, -1.7F, -0.25F, 0.7F, 3.4F, 0.50F),
+                PartPose.offset(0.0F, -10.2F, 9.3F));
 
-        // --- Transom, Rudder & Stern Lantern ---
-        root.addOrReplaceChild("transom_lower",
-                CubeListBuilder.create().texOffs(0, 104)
-                        .addBox(-5.0F, -4.6F, 19.8F, 10.0F, 5.6F, 1.8F, new CubeDeformation(0.02F, 0.22F, 0.22F)),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("transom_upper",
-                CubeListBuilder.create().texOffs(0, 104)
-                        .addBox(-5.0F, -10.8F, 21.0F, 10.0F, 5.8F, 1.0F, new CubeDeformation(0.05F, 0.22F, 0.0F)),
-                PartPose.ZERO);
-
+        // --- Stern Cabin Window, Rudder, Crest & Stern Lantern ---
         root.addOrReplaceChild("stern_windows",
-                CubeListBuilder.create().texOffs(110, 130)
-                        .addBox(-4.5F, -10.5F, 22.02F, 9.0F, 4.0F, 0.5F),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("transom_quarter_port",
-                CubeListBuilder.create().texOffs(26, 104)
-                        .addBox(-8.5F, -10.0F, 17.9F, 3.5F, 11.0F, 3.6F, new CubeDeformation(0.0F, -0.01F, 0.0F)),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("transom_quarter_stbd",
-                CubeListBuilder.create().texOffs(42, 104)
-                        .addBox(5.0F, -10.0F, 17.9F, 3.5F, 11.0F, 3.6F, new CubeDeformation(0.0F, -0.01F, 0.0F)),
-                PartPose.ZERO);
-
-        root.addOrReplaceChild("stern_crest",
-                CubeListBuilder.create().texOffs(58, 104)
-                        .addBox(-3.5F, -14.42F, 21.8F, 7.0F, 2.2F, 0.8F, new CubeDeformation(0.0F, 0.02F, -0.01F)),
+                CubeListBuilder.create().texOffs(130, 462)
+                        .addBox(-4.5F, -9.6F, 18.4F, 9.0F, 4.0F, 1.0F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("stern_taffrail",
-                CubeListBuilder.create().texOffs(58, 104)
-                        .addBox(-5.5F, -12.21F, 21.2F, 11.0F, 1.2F, 1.4F),
+                CubeListBuilder.create().texOffs(388, 436)
+                        .addBox(-6.6F, -11.8F, 17.4F, 13.2F, 1.2F, 1.3F),
+                PartPose.ZERO);
+
+        root.addOrReplaceChild("stern_crest",
+                CubeListBuilder.create().texOffs(388, 340)
+                        .addBox(-3.6F, -13.8F, 17.8F, 7.2F, 2.0F, 0.8F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("rudder_post",
-                CubeListBuilder.create().texOffs(224, 218)
-                        .addBox(-0.8F, -4.0F, 21.0F, 1.6F, 9.0F, 2.0F),
+                CubeListBuilder.create().texOffs(260, 116)
+                        .addBox(-0.75F, -4.0F, 18.4F, 1.5F, 9.2F, 1.8F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("lantern_bracket",
-                CubeListBuilder.create().texOffs(140, 104)
-                        .addBox(-0.5F, -13.8F, 22.62F, 1.0F, 2.6F, 2.3F),
+                CubeListBuilder.create().texOffs(388, 340)
+                        .addBox(-0.5F, -13.4F, 18.6F, 1.0F, 2.2F, 1.6F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("stern_lantern",
                 CubeListBuilder.create()
-                        .texOffs(150, 147).addBox(-0.5F, -15.5F, 24.5F, 1.0F, 1.0F, 1.0F)
-                        .texOffs(150, 130).addBox(-1.5F, -14.5F, 23.5F, 3.0F, 1.0F, 3.0F)
-                        .texOffs(150, 135).addBox(-1.5F, -13.5F, 23.5F, 3.0F, 3.0F, 3.0F)
-                        .texOffs(150, 142).addBox(-1.5F, -10.5F, 23.5F, 3.0F, 1.0F, 3.0F),
+                        .texOffs(306, 434).addBox(-0.5F, -15.2F, 21.0F, 1.0F, 1.0F, 1.0F)
+                        .texOffs(290, 434).addBox(-1.5F, -14.2F, 20.0F, 3.0F, 1.0F, 3.0F)
+                        .texOffs(290, 440).addBox(-1.5F, -13.2F, 20.0F, 3.0F, 3.0F, 3.0F)
+                        .texOffs(290, 448).addBox(-1.5F, -10.2F, 20.0F, 3.0F, 1.0F, 3.0F),
                 PartPose.ZERO);
 
+        // --- Optional Brass Swivel Harpoon ---
         root.addOrReplaceChild("swivel_harpoon",
                 CubeListBuilder.create()
-                        .texOffs(220, 58).addBox(-1.1F, -0.8F, -1.1F, 2.2F, 1.2F, 2.2F)
-                        .texOffs(140, 104).addBox(-0.5F, -3.2F, -0.5F, 1.0F, 2.4F, 1.0F)
-                        .texOffs(140, 104).addBox(-1.2F, -4.2F, -0.5F, 2.4F, 1.2F, 1.0F, new CubeDeformation(0.01F))
-                        .texOffs(140, 104).addBox(-0.8F, -4.6F, -4.2F, 1.6F, 1.6F, 6.2F)
-                        .texOffs(220, 58).addBox(-0.4F, -4.1F, 2.0F, 0.8F, 0.8F, 2.2F)
-                        .texOffs(124, 104).addBox(-0.3F, -4.1F, -7.6F, 0.6F, 0.6F, 3.6F)
-                        .texOffs(124, 104).addBox(-0.9F, -4.1F, -8.6F, 1.8F, 0.6F, 1.4F, new CubeDeformation(0.01F)),
-                PartPose.offset(5.0F, -8.0F, -24.0F));
+                        .texOffs(388, 436).addBox(-1.1F, -1.2F, -1.1F, 2.2F, 1.2F, 2.2F)
+                        .texOffs(388, 340).addBox(-0.5F, -3.4F, -0.5F, 1.0F, 2.2F, 1.0F)
+                        .texOffs(388, 340).addBox(-0.8F, -5.0F, -4.2F, 1.6F, 1.6F, 6.2F)
+                        .texOffs(388, 436).addBox(-0.4F, -4.6F,  2.0F, 0.8F, 0.8F, 2.2F)
+                        .texOffs(4, 436).addBox(-0.3F, -4.5F, -7.8F, 0.6F, 0.6F, 3.6F)
+                        .texOffs(4, 436).addBox(-0.9F, -4.5F, -9.2F, 1.8F, 0.6F, 1.4F),
+                PartPose.offset(4.4F, -9.2F, -18.5F));
 
-        // --- Ship Figureheads (Bow Prow Statues & Tusk) ---
+        // --- Custom Ship Figureheads ---
         root.addOrReplaceChild("figurehead_jade",
                 CubeListBuilder.create()
-                        .texOffs(24, 152).addBox(-1.6F, -1.8F, -2.2F, 3.2F, 3.6F, 2.6F)
-                        .texOffs(24, 152).addBox(-2.6F, -2.6F, -1.4F, 5.2F, 1.4F, 1.6F)
-                        .texOffs(24, 152).addBox(-1.2F, -4.2F, -2.6F, 2.4F, 2.4F, 2.4F)
-                        .texOffs(24, 152).addBox(-0.6F, -5.2F, -2.0F, 1.2F, 1.0F, 1.2F),
-                PartPose.offset(0.0F, -11.0F, -30.5F));
+                        .texOffs(260, 228).addBox(-1.6F, -1.8F, -2.6F, 3.2F, 3.6F, 2.6F)
+                        .texOffs(260, 228).addBox(-2.6F, -3.2F, -1.8F, 5.2F, 1.4F, 1.6F)
+                        .texOffs(260, 228).addBox(-1.2F, -5.6F, -2.6F, 2.4F, 2.4F, 2.4F),
+                PartPose.offset(0.0F, -7.6F, -22.8F));
 
         root.addOrReplaceChild("figurehead_ivory",
                 CubeListBuilder.create()
-                        .texOffs(24, 152).addBox(-1.4F, -1.4F, -2.0F, 2.8F, 2.8F, 2.4F)
-                        .texOffs(24, 152).addBox(-1.0F, -1.0F, -6.2F, 2.0F, 2.0F, 4.4F)
-                        .texOffs(24, 152).addBox(-0.65F, -0.65F, -10.4F, 1.3F, 1.3F, 4.4F)
-                        .texOffs(24, 152).addBox(-0.35F, -0.35F, -13.4F, 0.7F, 0.7F, 3.2F),
-                PartPose.offset(0.0F, -11.2F, -30.2F));
+                        .texOffs(260, 228).addBox(-1.4F, -1.4F, -2.4F, 2.8F, 2.8F, 2.4F)
+                        .texOffs(260, 228).addBox(-1.0F, -1.0F, -6.8F, 2.0F, 2.0F, 4.4F)
+                        .texOffs(260, 228).addBox(-0.65F, -0.65F, -11.2F, 1.3F, 1.3F, 4.4F),
+                PartPose.offset(0.0F, -7.6F, -22.8F));
 
         root.addOrReplaceChild("figurehead_ammonite",
                 CubeListBuilder.create()
-                        .texOffs(24, 152).addBox(-2.2F, -2.2F, -2.4F, 4.4F, 4.4F, 2.4F)
-                        .texOffs(24, 152).addBox(-1.5F, -3.2F, -2.8F, 3.0F, 6.4F, 1.6F)
-                        .texOffs(24, 152).addBox(-3.0F, -1.4F, -2.6F, 6.0F, 2.8F, 1.6F)
-                        .texOffs(24, 152).addBox(-1.0F, -1.0F, -3.4F, 2.0F, 2.0F, 1.2F),
-                PartPose.offset(0.0F, -11.0F, -30.5F));
+                        .texOffs(260, 228).addBox(-2.2F, -2.2F, -2.4F, 4.4F, 4.4F, 2.4F)
+                        .texOffs(260, 228).addBox(-1.4F, -3.2F, -3.4F, 2.8F, 6.4F, 1.0F)
+                        .texOffs(260, 228).addBox(-1.0F, -1.0F, -4.4F, 2.0F, 2.0F, 1.0F),
+                PartPose.offset(0.0F, -7.6F, -22.8F));
 
-        return LayerDefinition.create(mesh, 256, 256);
+        return LayerDefinition.create(mesh, 512, 512);
     }
-
-    // --- Dynamic Ship Animations ---
 
     @Override
     public void setupAnim(SloopRenderState state) {
         super.setupAnim(state);
-
-        this.sail.xRot = state.windBow;
-        this.sailBoom.xRot = state.windBow;
-        this.sailTop.xRot = state.windBow * 1.15F;
-        this.tradePennant.yRot = state.tradePennantYRot;
-        this.tradePennant.zRot = state.tradePennantZRot;
+        this.lastAgeInTicks = state.ageInTicks;
+        this.windAnim = state.windAnim;
+        this.isCorsair = state.isCorsair;
         this.helmWheel.zRot = state.helmWheelZRot;
-
-        // Cargo Boat & Upgraded Sloop equipment:
-        this.cargoCrate.visible   = state.isCargo;
-        this.cargoCrane.visible   = state.isCargo;
-        this.cargoAnchors.visible = state.isCargo || state.hasCopperHull;
-        this.cargoFenders.visible = state.isCargo;
-        this.waistSeat.visible    = !state.isCargo;
-        this.bowSeat.visible      = !state.isCargo;
-        this.lantern.visible      = state.isCargo || state.isTrade || state.hasBowLantern;
         this.swivelHarpoon.visible = state.hasSwivelHarpoon;
-        if (state.hasSwivelHarpoon) {
-            this.swivelHarpoon.yRot = state.swivelHarpoonYRot;
-        }
-        this.figureheadJade.visible     = (state.figureheadType == 1);
-        this.figureheadIvory.visible    = (state.figureheadType == 2);
+        this.swivelHarpoon.yRot = state.swivelHarpoonYRot;
+        this.lantern.visible = state.hasBowLantern;
+        this.figureheadJade.visible = (state.figureheadType == 1);
+        this.figureheadIvory.visible = (state.figureheadType == 2);
         this.figureheadAmmonite.visible = (state.figureheadType == 3);
-
-        // Trade Ship & Flagship equipment:
-        this.merchantAwning.visible  = state.isTrade;
-        this.merchantDesk.visible    = state.isTrade;
-        this.tradeFigurehead.visible = state.isTrade && state.figureheadType == 0;
-        this.crowsNest.visible       = state.isTrade;
-        this.pennantStaff.visible    = state.isTrade || state.hasBanner;
-        this.tradePennant.visible    = state.isTrade || state.hasBanner;
-        this.lanternBracket.visible  = !state.hasBanner;
-        this.sternLantern.visible    = !state.hasBanner;
-    }
-
-    public float getSailXRot() {
-        return this.sail.xRot;
+        this.lanternBracket.visible = !state.hasBanner;
+        this.sternLantern.visible = !state.hasBanner;
     }
 
     public void renderCustomShip(SloopRenderState state, PoseStack poseStack, VertexConsumer buffer,
@@ -552,88 +321,88 @@ public class SloopModel extends EntityModel<SloopRenderState> {
         int pennantColorId = state.pennantColorId;
         int figureheadType = state.figureheadType;
 
-        if (sailColorId >= 0 || bowLantern > 0 || pennantColorId >= 0 || figureheadType > 0) {
-            boolean prevSailVis = this.sail.visible;
-            boolean prevTopVis = this.sailTop.visible;
-            boolean prevPennantVis = this.tradePennant.visible;
-            boolean prevLanternVis = this.lantern.visible;
-            boolean prevSternLanternVis = this.sternLantern.visible;
-            boolean prevJadeVis = this.figureheadJade.visible;
-            boolean prevIvoryVis = this.figureheadIvory.visible;
-            boolean prevAmmoniteVis = this.figureheadAmmonite.visible;
+        int sailTint = (sailColorId >= 0) ? computeSailTintColor(sailColorId) : 0xFFFFFFFF;
+        int pennantTint = (pennantColorId >= 0) ? computeSailTintColor(pennantColorId) : 0xFFFFFFFF;
 
-            if (sailColorId >= 0) {
-                this.sail.visible = false;
-                this.sailTop.visible = false;
-            }
-            if (pennantColorId >= 0) {
-                this.tradePennant.visible = false;
-            }
-            if (bowLantern > 0) {
-                this.lantern.visible = false;
-                this.sternLantern.visible = false;
-            }
+        // 1. Sculpted, Plump Curved Teardrop Hull (watertight, flared planking, tapered deck!)
+        ShipMeshHelper.renderLoftedHull(poseStack, buffer, packedLight, packedOverlay, HULL_STATIONS, 1.55F);
+
+        // 2. Superstructure & Upgrades (Mast, Crow's Nest, Pergola Canopy, Wheel, Cannons, Lanterns, Figureheads)
+        if (bowLantern > 0 || figureheadType > 0) {
+            boolean prevL = this.lantern.visible;
+            boolean prevSL = this.sternLantern.visible;
+            boolean prevJ = this.figureheadJade.visible;
+            boolean prevI = this.figureheadIvory.visible;
+            boolean prevA = this.figureheadAmmonite.visible;
+
+            if (bowLantern > 0) { this.lantern.visible = false; this.sternLantern.visible = false; }
             if (figureheadType > 0) {
                 this.figureheadJade.visible = false;
                 this.figureheadIvory.visible = false;
                 this.figureheadAmmonite.visible = false;
             }
-
             this.root.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
-
-            if (sailColorId >= 0) {
-                this.sail.visible = prevSailVis;
-                this.sailTop.visible = prevTopVis;
-                int sailTint = computeSailTintColor(sailColorId);
-                this.sail.render(poseStack, buffer, packedLight, packedOverlay, sailTint);
-                this.sailTop.render(poseStack, buffer, packedLight, packedOverlay, sailTint);
-            }
-
-            if (pennantColorId >= 0) {
-                this.tradePennant.visible = prevPennantVis;
-                int pennantTint = computeSailTintColor(pennantColorId);
-                this.tradePennant.render(poseStack, buffer, packedLight, packedOverlay, pennantTint);
-            }
-
             if (bowLantern > 0) {
-                this.lantern.visible = prevLanternVis;
-                this.sternLantern.visible = prevSternLanternVis;
-                int lanternColor = (bowLantern == 2) ? 0xFF88EEFF : 0xFFFFFFFF;
-                if (prevLanternVis) {
-                    this.lantern.render(poseStack, buffer, 0xF000F0, packedOverlay, lanternColor);
-                }
-                if (prevSternLanternVis) {
-                    this.sternLantern.render(poseStack, buffer, 0xF000F0, packedOverlay, lanternColor);
-                }
+                this.lantern.visible = prevL;
+                this.sternLantern.visible = prevSL;
+                int lc = (bowLantern == 2) ? 0xFF88EEFF : 0xFFFFFFFF;
+                if (prevL) this.lantern.render(poseStack, buffer, 0xF000F0, packedOverlay, lc);
+                if (prevSL) this.sternLantern.render(poseStack, buffer, 0xF000F0, packedOverlay, lc);
             }
-
             if (figureheadType > 0) {
-                this.figureheadJade.visible = prevJadeVis;
-                this.figureheadIvory.visible = prevIvoryVis;
-                this.figureheadAmmonite.visible = prevAmmoniteVis;
-                if (prevJadeVis) {
-                    this.figureheadJade.render(poseStack, buffer, packedLight, packedOverlay, 0xFF3FD99A);
-                } else if (prevIvoryVis) {
-                    this.figureheadIvory.render(poseStack, buffer, packedLight, packedOverlay, 0xFFF8F4E3);
-                } else if (prevAmmoniteVis) {
-                    this.figureheadAmmonite.render(poseStack, buffer, packedLight, packedOverlay, 0xFFE6B44C);
-                }
+                this.figureheadJade.visible = prevJ;
+                this.figureheadIvory.visible = prevI;
+                this.figureheadAmmonite.visible = prevA;
+                if (prevJ) this.figureheadJade.render(poseStack, buffer, packedLight, packedOverlay, 0xFF3FD99A);
+                else if (prevI) this.figureheadIvory.render(poseStack, buffer, packedLight, packedOverlay, 0xFFF8F4E3);
+                else if (prevA) this.figureheadAmmonite.render(poseStack, buffer, packedLight, packedOverlay, 0xFFE6B44C);
             }
-            return;
+        } else {
+            this.root.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
         }
-        this.root.render(poseStack, buffer, packedLight, packedOverlay, 0xFFFFFFFF);
+
+        // 3. Single Bold Sunlit Billowing Square Mainsail (curls gracefully forward in the wind!)
+        float belly = 4.4F + this.windAnim * 0.9F;
+        ShipMeshHelper.renderBillowingSquareSail(poseStack, buffer, packedLight, packedOverlay, sailTint,
+                -42.4F, -8.4F, 19.5F, 21.5F, belly,
+                3.0F, 211.0F, 39.0F, 10.0F);
+
+        // 4. Sunlit Curved Billowing Triangular Bow Jib (2.5px+ clear ahead of mainsail max billow -13.7!)
+        ShipMeshHelper.renderBillowingTriSail(poseStack, buffer, packedLight, packedOverlay, sailTint,
+                0.0F, -32.6F, -16.2F,
+                0.0F, -13.2F, -30.4F,
+                0.0F, -15.4F, -16.2F,
+                1.9F + this.windAnim * 0.55F);
+
+        // 5. Compact Waving Swallowtail Masthead Pennant
+        if (!this.isCorsair) {
+            ShipMeshHelper.renderWavingPennant(poseStack, buffer, packedLight, packedOverlay, pennantTint,
+                    0.0F, -61.2F, -5.5F, 11.5F, 2.6F, this.lastAgeInTicks);
+        }
     }
 
-    private static int computeSailTintColor(int colorId) {
+    /** Backwards-compatible delegate used by TradeBoatModel & CargoBoatModel -> bright sunlit curved triangles! */
+    public static void renderFlatTriangleSail(
+            PoseStack poseStack, VertexConsumer buffer,
+            int packedLight, int packedOverlay, int argbTint,
+            float ax, float ay, float az,
+            float bx, float by, float bz,
+            float cx, float cy, float cz,
+            float swayC) {
+        ShipMeshHelper.renderBillowingTriSail(poseStack, buffer, packedLight, packedOverlay, argbTint,
+                ax, ay, az, bx, by, bz, cx, cy, cz, 1.8F + swayC * 0.45F);
+    }
+
+    public static int computeSailTintColor(int colorId) {
         net.minecraft.world.item.DyeColor dye = net.minecraft.world.item.DyeColor.byId(colorId);
         int rgb = dye.getTextureDiffuseColor();
         int r = (rgb >> 16) & 0xFF;
         int g = (rgb >> 8) & 0xFF;
         int b = rgb & 0xFF;
-        // Blend 88% dye color with 12% warm canvas cream so sail folds & seams stay crisp and vibrant
         r = Mth.clamp((int) (r * 0.88F + 255 * 0.12F), 0, 255);
         g = Mth.clamp((int) (g * 0.88F + 250 * 0.12F), 0, 255);
         b = Mth.clamp((int) (b * 0.88F + 240 * 0.12F), 0, 255);
         return (0xFF << 24) | (r << 16) | (g << 8) | b;
     }
+
 }

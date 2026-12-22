@@ -124,4 +124,21 @@ public class ModServerEvents {
                         }))
         );
     }
+
+    private static final String TAG_GIVEN_ALMANAC = "currents_of_trade_given_almanac";
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp)) return;
+        if (!net.neoforged.fml.ModList.get().isLoaded("patchouli")) return;
+        net.minecraft.nbt.CompoundTag pdata = sp.getPersistentData();
+        if (pdata.getBooleanOr(TAG_GIVEN_ALMANAC, false)) return;
+        net.minecraft.world.item.ItemStack book = CurrentsofTrade.createPatchouliAlmanacStack();
+        if (!book.isEmpty()) {
+            pdata.putBoolean(TAG_GIVEN_ALMANAC, true);
+            if (!sp.getInventory().add(book)) {
+                sp.drop(book, false);
+            }
+        }
+    }
 }

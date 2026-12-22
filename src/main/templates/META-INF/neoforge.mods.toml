@@ -9,7 +9,7 @@
 license="${mod_license}"
 
 # A URL to refer people to when problems occur with this mod
-#issueTrackerURL="https://github.com/Lexovian/currents-of-trade/issues" #optional
+issueTrackerURL="https://github.com/Lexovian/Currents-of-Trade/issues"
 
 # A list of mods - how many allowed here is determined by the individual mod loader
 [[mods]] #mandatory
@@ -37,16 +37,14 @@ authors="Lexovian"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Expand your horizons with oceanic commerce! Currents of Trade introduces seafaring trade routes, harbor economics, and maritime ventures to Minecraft.
+Expand your horizons with oceanic commerce! Currents of Trade introduces seafaring trade routes, harbor customs economics, naval broadside combat, and maritime ventures to Minecraft.
 
-Features:
-• Anchor Points & Harbors: Establish coastal trading ports and link distant harbors across the world.
-• Autonomous Cargo & Trade Ships: Send resources or dispatch trade orders across oceans with smart island circumnavigation.
-• Sloop Sailing: Pilot your own multi-part vessel with realistic buoyancy and dynamic seafaring physics.
-• Harbormaster Profession & Village Docks: Discover naturally generating coastal docks and trade with skilled Harbormasters.
-• Maritime Commodities & Currencies: Trade Doubloons, Silk, Fine Porcelain, Tea, Amber Vials, Spices, and more!
-• Harbor Specializations & Naval Gear: Specialize ports into Free Ports, Naval Drydocks, or Guild Depots, mount Brass Swivel Harpoons, blow the Bosun's Whistle, scout with the Captain's Spyglass, and browse all routes in JEI!
-• Wandering Sailors & Sunken Relics: Uncover messages in bottles, treasure charts, guild charters, and rare nautical curiosities.
+Features (v1.1.0):
+• 5 Sculpted Sailing Vessels: Pilot the Sloop (3 seats), Trade Ship (4), Cargo Ship (4), Brigantine (5), and flagship Galleon (7) with curved hulls, billowing sails, copper armor, bow lanterns, stern banners, and wide-arc naval cannons.
+• Harbor Customs House & Market Stalls: Collect passive docking tariffs, store treasury reserves, insure voyages against corsair losses, and trade regional exports across Spice, Luxury, and Relic Stalls.
+• Autonomous Fleets & Multiplayer Fast Travel: Dispatch smart cargo and trade convoys, or charter Sloop, Brigantine, or Galleon voyages where friends can board together before setting sail.
+• Corsair Raiders & 12 Maritime Trade Leagues: Defend sea lanes from Corsair Sloops, Brigs, and Galleons firing cannons and flaming arrows, and trade with wandering sailors from 12 guilds across 4 climate regions.
+• Biome-Adaptive Village Docks & Guidebook: Discover coastal docks tailored to Plains, Savanna, Taiga, Desert, and Snowy villages, plus full JEI and Patchouli Captain's Almanac support (10 languages).
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
@@ -98,3 +96,10 @@ Features:
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+[[dependencies.${mod_id}]]
+    modId="patchouli"
+    type="optional"
+    versionRange="*"
+    ordering="NONE"
+    side="BOTH"

@@ -1,0 +1,16 @@
+{
+  "name": "Kalyon (Galleon)",
+  "icon": "currents_of_trade:galleon",
+  "category": "currents_of_trade:fleet",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Üç direkli ağır amiral gemisi.$(br)$(li)Koltuk: 7 (1 kaptan + 6 mürettebat)$(li)Ambar: 54 slot$(li)Gövde Canı: 420 (ağır gövde zırhı)$(li)Borda: Her yanda 4 top$(li)Çift Döner Zıpkın desteği (2.2sn atış, 18m menzil)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:galleon"
+    }
+  ]
+}

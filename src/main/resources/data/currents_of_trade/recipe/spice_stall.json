@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RSR",
+    "PBP",
+    "PDP"
+  ],
+  "key": {
+    "R": "minecraft:red_wool",
+    "S": "minecraft:sugar",
+    "P": "#minecraft:planks",
+    "B": "minecraft:barrel",
+    "D": "currents_of_trade:doubloon"
+  },
+  "result": {
+    "id": "currents_of_trade:spice_stall",
+    "count": 1
+  }
+}

@@ -13,14 +13,14 @@ public class SloopRenderState extends EntityRenderState {
     public float ageInTicks;
     public float roll;
     public float pitch;
-    public float windBow;
+    public float windAnim;
     public float tradePennantYRot;
     public float tradePennantZRot;
     public float helmWheelZRot;
     public float bannerPhase;
 
-    public boolean isCargo;
-    public boolean isTrade;
+    public int modelKind = 0; // 0=Sloop, 1=Trade, 2=Cargo, 3=Brig, 4=Galleon
+    public boolean isCorsair;
     public boolean hasCopperHull;
     public boolean hasBowLantern;
     public boolean hasBanner;

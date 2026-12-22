@@ -1,0 +1,22 @@
+{
+  "name": "Haritalar ve Harita Masası",
+  "icon": "currents_of_trade:chart_table",
+  "category": "currents_of_trade:harbors",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Rota Defteri$() ile Anchor Point'lere sağ tıklayarak liman kaydedin. Deftere havada sağ tıklamak aktif limanı değiştirir.$(br2)$(item)Kaptan Harita Masası$()'na sağ tıklamak 4 sekmeli atlası (Limanlar, Bölgeler, Rehber, Yükseltmeler) açar."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:chart_table",
+      "recipe2": "currents_of_trade:route_journal"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:nautical_chart",
+      "text": "$(item)Deniz Haritası$() ara nehir noktaları kaydeder ve gemi otopilotunu çalıştırır."
+    }
+  ]
+}

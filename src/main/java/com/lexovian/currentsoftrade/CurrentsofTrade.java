@@ -438,6 +438,62 @@ public class CurrentsofTrade {
     public static final DeferredItem<com.lexovian.currentsoftrade.item.ShipRepairKitItem> SHIP_REPAIR_KIT =
             ITEMS.registerItem("ship_repair_kit", com.lexovian.currentsoftrade.item.ShipRepairKitItem::new);
 
+    // --- Harbor Customs House & Regional Market Stalls (v1.1.0) ---
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.PortExchangeBlock> PORT_EXCHANGE = BLOCKS.registerBlock(
+            "harbor_customs_house",
+            com.lexovian.currentsoftrade.block.PortExchangeBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5f, 4.0f)
+                    .sound(SoundType.WOOD)
+    );
+    public static final DeferredItem<BlockItem> PORT_EXCHANGE_ITEM = ITEMS.registerSimpleBlockItem("harbor_customs_house", PORT_EXCHANGE);
+
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.MarketStallBlock> SPICE_STALL = BLOCKS.registerBlock(
+            "spice_stall",
+            props -> new com.lexovian.currentsoftrade.block.MarketStallBlock(com.lexovian.currentsoftrade.world.market.PortExchangeCatalog.StallCategory.SPICE, props),
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f, 3.0f).sound(SoundType.WOOD)
+    );
+    public static final DeferredItem<BlockItem> SPICE_STALL_ITEM = ITEMS.registerSimpleBlockItem("spice_stall", SPICE_STALL);
+
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.MarketStallBlock> LUXURY_STALL = BLOCKS.registerBlock(
+            "luxury_stall",
+            props -> new com.lexovian.currentsoftrade.block.MarketStallBlock(com.lexovian.currentsoftrade.world.market.PortExchangeCatalog.StallCategory.LUXURY, props),
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f, 3.0f).sound(SoundType.WOOD)
+    );
+    public static final DeferredItem<BlockItem> LUXURY_STALL_ITEM = ITEMS.registerSimpleBlockItem("luxury_stall", LUXURY_STALL);
+
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.MarketStallBlock> RELIC_STALL = BLOCKS.registerBlock(
+            "relic_stall",
+            props -> new com.lexovian.currentsoftrade.block.MarketStallBlock(com.lexovian.currentsoftrade.world.market.PortExchangeCatalog.StallCategory.RELIC, props),
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f, 3.0f).sound(SoundType.WOOD)
+    );
+    public static final DeferredItem<BlockItem> RELIC_STALL_ITEM = ITEMS.registerSimpleBlockItem("relic_stall", RELIC_STALL);
+
+    // --- New Fleet Vessels & Naval Munitions (v1.1.0) ---
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.BrigItem> BRIG_ITEM =
+            ITEMS.registerItem("brig", com.lexovian.currentsoftrade.item.BrigItem::new, p -> p.stacksTo(1));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.GalleonItem> GALLEON_ITEM =
+            ITEMS.registerItem("galleon", com.lexovian.currentsoftrade.item.GalleonItem::new, p -> p.stacksTo(1));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.CannonballItem> CANNONBALL_ITEM =
+            ITEMS.registerItem("cannonball", com.lexovian.currentsoftrade.item.CannonballItem::new, p -> p.stacksTo(64));
+
+    // --- 7 New Maritime Trade Commodities (v1.1.0) ---
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> LAPIS_SCARAB =
+            ITEMS.registerItem("lapis_scarab", p -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("lapis_scarab", p));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> AMBERGRIS_CHUNK =
+            ITEMS.registerItem("ambergris_chunk", p -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("ambergris_chunk", p));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> EBONY_CARVING =
+            ITEMS.registerItem("ebony_carving", p -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("ebony_carving", p));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> SILVER_GOBLET =
+            ITEMS.registerItem("silver_goblet", p -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("silver_goblet", p));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> RED_CORAL_BRANCH =
+            ITEMS.registerItem("red_coral_branch", p -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("red_coral_branch", p));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> TURQUOISE_AMULET =
+            ITEMS.registerItem("turquoise_amulet", p -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("turquoise_amulet", p));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> MALACHITE_BOX =
+            ITEMS.registerItem("malachite_box", p -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("malachite_box", p));
+
     // --- Menu Types ---
     public static final DeferredHolder<MenuType<?>, MenuType<AnchorPointMenu>> ANCHOR_POINT_MENU =
             MENUS.register("anchor_point", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(AnchorPointMenu::new));
@@ -450,6 +506,10 @@ public class CurrentsofTrade {
 
     public static final DeferredHolder<MenuType<?>, MenuType<RequestTradeMenu>> REQUEST_TRADE_MENU =
             MENUS.register("request_trade", () -> new MenuType<>(RequestTradeMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<com.lexovian.currentsoftrade.world.inventory.PortExchangeMenu>> PORT_EXCHANGE_MENU =
+            MENUS.register("port_exchange", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(
+                    com.lexovian.currentsoftrade.world.inventory.PortExchangeMenu::new));
 
     // --- Entity Types ---
     public static final DeferredHolder<EntityType<?>, EntityType<TradeBoatEntity>> TRADE_BOAT =
@@ -473,6 +533,31 @@ public class CurrentsofTrade {
                     EntityType.Builder.<SloopEntity>of(SloopEntity::new, MobCategory.MISC)
                             .sized(2.45F, 0.82F)
                             .clientTrackingRange(12)
+                            .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, key))
+            );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.lexovian.currentsoftrade.entity.BrigEntity>> BRIG =
+            ENTITY_TYPES.register("brig", key ->
+                    EntityType.Builder.<com.lexovian.currentsoftrade.entity.BrigEntity>of(com.lexovian.currentsoftrade.entity.BrigEntity::new, MobCategory.MISC)
+                            .sized(2.65F, 0.90F)
+                            .clientTrackingRange(14)
+                            .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, key))
+            );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.lexovian.currentsoftrade.entity.GalleonEntity>> GALLEON =
+            ENTITY_TYPES.register("galleon", key ->
+                    EntityType.Builder.<com.lexovian.currentsoftrade.entity.GalleonEntity>of(com.lexovian.currentsoftrade.entity.GalleonEntity::new, MobCategory.MISC)
+                            .sized(3.10F, 1.05F)
+                            .clientTrackingRange(16)
+                            .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, key))
+            );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.lexovian.currentsoftrade.entity.CannonballEntity>> CANNONBALL =
+            ENTITY_TYPES.register("cannonball", key ->
+                    EntityType.Builder.<com.lexovian.currentsoftrade.entity.CannonballEntity>of(com.lexovian.currentsoftrade.entity.CannonballEntity::new, MobCategory.MISC)
+                            .sized(0.45F, 0.45F)
+                            .clientTrackingRange(12)
+                            .updateInterval(2)
                             .build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, key))
             );
 
@@ -581,7 +666,25 @@ public class CurrentsofTrade {
                                 output.accept(TRADE_LEDGER.get());
                                 output.accept(SLOOP_ITEM.get());
                                 output.accept(CARGO_BOAT_ITEM.get());
+                                output.accept(PORT_EXCHANGE_ITEM.get());
+                                output.accept(SPICE_STALL_ITEM.get());
+                                output.accept(LUXURY_STALL_ITEM.get());
+                                output.accept(RELIC_STALL_ITEM.get());
+                                output.accept(LAPIS_SCARAB.get());
+                                output.accept(AMBERGRIS_CHUNK.get());
+                                output.accept(EBONY_CARVING.get());
+                                output.accept(SILVER_GOBLET.get());
+                                output.accept(RED_CORAL_BRANCH.get());
+                                output.accept(TURQUOISE_AMULET.get());
+                                output.accept(MALACHITE_BOX.get());
+                                output.accept(CANNONBALL_ITEM.get());
+                                output.accept(BRIG_ITEM.get());
+                                output.accept(GALLEON_ITEM.get());
                                 output.accept(TRADE_BOAT_ITEM.get());
+                                if (net.neoforged.fml.ModList.get().isLoaded("patchouli")) {
+                                    net.minecraft.world.item.ItemStack almanac = createPatchouliAlmanacStack();
+                                    if (!almanac.isEmpty()) output.accept(almanac);
+                                }
                             })
                             .build()
             );
@@ -618,5 +721,21 @@ public class CurrentsofTrade {
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         // All mod items live exclusively in CURRENTS_TAB.
+    }
+
+    public static net.minecraft.world.item.ItemStack createPatchouliAlmanacStack() {
+        if (!net.neoforged.fml.ModList.get().isLoaded("patchouli")) {
+            return net.minecraft.world.item.ItemStack.EMPTY;
+        }
+        try {
+            Class<?> apiClass = Class.forName("vazkii.patchouli.api.PatchouliAPI");
+            Object api = apiClass.getMethod("get").invoke(null);
+            Object res = apiClass.getMethod("getBookStack", net.minecraft.resources.Identifier.class)
+                    .invoke(api, net.minecraft.resources.Identifier.fromNamespaceAndPath(MODID, "captains_almanac"));
+            if (res instanceof net.minecraft.world.item.ItemStack stack && !stack.isEmpty()) {
+                return stack;
+            }
+        } catch (Throwable ignored) {}
+        return net.minecraft.world.item.ItemStack.EMPTY;
     }
 }

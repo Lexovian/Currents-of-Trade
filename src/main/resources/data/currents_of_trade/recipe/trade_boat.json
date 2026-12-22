@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WRW",
+    "CSC",
+    "LKL"
+  ],
+  "key": {
+    "W": "minecraft:white_wool",
+    "R": "minecraft:red_wool",
+    "C": "minecraft:chest",
+    "S": "currents_of_trade:sloop",
+    "L": "minecraft:stripped_oak_log",
+    "K": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "currents_of_trade:trade_boat",
+    "count": 1
+  }
+}

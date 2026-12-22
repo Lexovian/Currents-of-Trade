@@ -58,246 +58,54 @@ public class HarbormasterTrades {
         tradesInitialized = true;
 
         // ══════════════════════════════════════════════════════════════════════════════
-        // Level 1 — Novice: Salt, local fish & currency exchanges
+        // Level 1 — Novice: Currency swaps, charts, repair kits & coastal provisions
         // ══════════════════════════════════════════════════════════════════════════════
-
-        // Regional Fish Demand:
-        // Arid pays 2 Doubloons for fewer fish (water scarcity, fish is a luxury!).
-        // Cold pays 1 Doubloon for 16 Cod / 14 Salmon (abundant coastal waters).
-        // Temperate/Tropical: baseline.
-        addTrade(1, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(Items.COD, 8), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), 16, 2, 0.05F);
-            case COLD -> offer(new ItemStack(Items.COD, 16), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), 16, 2, 0.05F);
-            default   -> offer(new ItemStack(Items.COD, 12), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), 16, 2, 0.05F);
-        });
-
-        addTrade(1, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(Items.SALMON, 6), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), 16, 2, 0.05F);
-            case COLD -> offer(new ItemStack(Items.SALMON, 14), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), 16, 2, 0.05F);
-            default   -> offer(new ItemStack(Items.SALMON, 10), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), 16, 2, 0.05F);
-        });
-
-        addTrade(1, offer(new ItemStack(Items.COOKED_COD, 8), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), 16, 2, 0.05F));
-
-        // Salt provision: Arid ports sell 4 pouches for 1 Doubloon (surplus salt flats)
-        addTrade(1, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(CurrentsofTrade.SALT_POUCH.get(), 4), 16, 2, 0.05F);
-            default   -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(CurrentsofTrade.SALT_POUCH.get(), 2), 16, 2, 0.05F);
-        });
-
-        // Regional Historical Vanilla Maritime Goods (Level 1 — timber, glass, ice, cocoa, paper)
-        addTrade(1, (region, rng) -> switch (region) {
-            case ARID      -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(Items.GLASS, 12), 16, 2, 0.05F);
-            case COLD      -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(Items.SPRUCE_LOG, 12), 16, 2, 0.05F);
-            case TROPICAL  -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(Items.COCOA_BEANS, 10), 16, 2, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(Items.OAK_LOG, 12), 16, 2, 0.05F);
-        });
-
-        addTrade(1, (region, rng) -> switch (region) {
-            case ARID      -> offer(new ItemStack(Items.PACKED_ICE, 4), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), 16, 3, 0.05F);
-            case COLD      -> offer(new ItemStack(Items.SUGAR, 12), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), 16, 3, 0.05F);
-            case TROPICAL  -> offer(new ItemStack(Items.WHITE_WOOL, 8), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), 16, 3, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(Items.COCOA_BEANS, 8), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), 16, 3, 0.05F);
-        });
-
-        // Note: Level 1 fixed 0-XP currency swaps (Emerald <-> Doubloon) are always prepended
-        // as the first 2 trades via ensureCurrencySwaps(villager), followed by 2 normal trades from this pool.
+        addTrade(1, offer(new ItemStack(Items.COD, 12), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), 16, 2, 0.05F));
+        addTrade(1, offer(new ItemStack(Items.SALMON, 10), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), 16, 2, 0.05F));
+        addTrade(1, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(CurrentsofTrade.NAUTICAL_CHART.get(), 2), 12, 2, 0.05F));
+        addTrade(1, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.SHIP_REPAIR_KIT.get(), 2), 12, 3, 0.05F));
+        addTrade(1, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.NAVIGATION_BUOY_ITEM.get(), 4), 12, 3, 0.05F));
+        addTrade(1, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.MOORING_BOLLARD_ITEM.get(), 2), 10, 3, 0.05F));
+        addTrade(1, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(CurrentsofTrade.CANNONBALL_ITEM.get(), 6), 16, 2, 0.05F));
 
         // ══════════════════════════════════════════════════════════════════════════════
-        // Level 2 — Apprentice: Spices, aromatics, elixirs & navigation equipment
+        // Level 2 — Apprentice: Harbor infrastructure, munitions & shipboard tools
         // ══════════════════════════════════════════════════════════════════════════════
-
-        // Regional Spices & Aromatics:
-        // Arid: sells Spices cheap (1 dbl).
-        // Cold: buys Tea Bricks & Vanilla for 6 Doubloons (2x high demand!).
-        // Tropical: sells Vanilla cheap (1 dbl).
-        // Temperate: sells Tea Bricks cheap (2 dbl).
-        addTrade(2, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(CurrentsofTrade.SPICE_SACK.get(), 2), 12, 10, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(Items.IRON_INGOT, 4), 12, 10, 0.05F);
-            case TROPICAL -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(CurrentsofTrade.VANILLA_BUNDLE.get(), 2), 12, 10, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 2), 12, 10, 0.05F);
-        });
-
-        addTrade(2, (region, rng) -> switch (region) {
-            case ARID      -> offer(new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 12, 10, 0.05F);
-            case COLD      -> offer(new ItemStack(CurrentsofTrade.VANILLA_BUNDLE.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 12, 10, 0.05F);
-            case TROPICAL  -> offer(new ItemStack(CurrentsofTrade.SPICE_SACK.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 12, 10, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.SPICE_SACK.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 12, 10, 0.05F);
-        });
-
-        // Regional Frankincense Tears & Spiced Cacao Elixir:
-        addTrade(2, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), 12, 10, 0.05F);
-            case TROPICAL -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.CACAO_ELIXIR.get(), 1), 12, 10, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.CACAO_ELIXIR.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), 10, 12, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), 10, 12, 0.05F);
-        });
-
-        addTrade(2, offer(new ItemStack(Items.COPPER_INGOT, 4), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), 16, 5, 0.05F));
-        // Regional Processed Vanilla Maritime Goods & Bulk Trade Crate Wholesale (Level 2)
-        addTrade(2, (region, rng) -> switch (region) {
-            case ARID      -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(Items.TERRACOTTA, 12), 12, 8, 0.05F);
-            case COLD      -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(Items.PACKED_ICE, 6), 12, 8, 0.05F);
-            case TROPICAL  -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(Items.HONEY_BOTTLE, 3), 12, 8, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(Items.LEATHER, 6), 12, 8, 0.05F);
-        });
-        addTrade(2, (region, rng) -> switch (region) {
-            case ARID      -> offer(new ItemStack(CurrentsofTrade.FISH_CRATE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), 10, 10, 0.05F);
-            case COLD      -> offer(new ItemStack(CurrentsofTrade.COCOA_CRATE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), 10, 10, 0.05F);
-            case TROPICAL  -> offer(new ItemStack(CurrentsofTrade.WOOL_BALE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), 10, 10, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.SUGAR_CRATE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), 10, 10, 0.05F);
-        });
-        addTrade(2, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(Items.COMPASS, 1), new ItemStack(CurrentsofTrade.NAUTICAL_CHART.get(), 1), 12, 10, 0.05F));
-        addTrade(2, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.BOSUNS_WHISTLE.get(), 1), 6, 10, 0.05F));
-        addTrade(2, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.COIN_BUNDLE.get(), 1), 6, 10, 0.05F));
+        addTrade(2, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.ROUTE_JOURNAL.get(), 1), 6, 6, 0.05F));
+        addTrade(2, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.CHART_TABLE_ITEM.get(), 1), 6, 6, 0.05F));
+        addTrade(2, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.HARBOR_BELL_ITEM.get(), 1), 6, 8, 0.05F));
+        addTrade(2, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.TRAWL_NET.get(), 1), 8, 8, 0.05F));
+        addTrade(2, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.SALVAGE_DREDGE.get(), 1), 6, 8, 0.05F));
+        addTrade(2, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.CANNONBALL_ITEM.get(), 12), 12, 6, 0.05F));
 
         // ══════════════════════════════════════════════════════════════════════════════
-        // Level 3 — Journeyman: Trade commodities & harbor tools
+        // Level 3 — Journeyman: Naval optics, defensive hardware & trade vessels
         // ══════════════════════════════════════════════════════════════════════════════
-
-        // Regional Luxury Goods:
-        // Arid: sells Silk Bale cheap (4 dbl).
-        // Tropical: sells Sandalwood cheap (2 dbl); buys Porcelain for 12 dbl (2x!).
-        // Temperate: sells Porcelain cheap (4 dbl); buys Sandalwood for 8 dbl.
-        // Cold: sells Amber cheap (3 dbl); buys Silk for 10 dbl.
-        addTrade(3, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1), 8, 20, 0.05F);
-            case TROPICAL -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 2), 10, 15, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), 8, 20, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1), 8, 20, 0.05F);
-        });
-
-        addTrade(3, (region, rng) -> switch (region) {
-            case ARID      -> offer(new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 8, 20, 0.05F);
-            case TROPICAL  -> offer(new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12), 8, 20, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), 10, 15, 0.05F);
-            case COLD      -> offer(new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 8, 20, 0.05F);
-        });
-
-        // Regional Saffron, Dragon's Blood Resin & Tyrian Purple:
-        addTrade(3, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2), 10, 15, 0.05F);
-            case TROPICAL -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), 8, 20, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1), 8, 20, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), 10, 15, 0.05F);
-        });
-
-        addTrade(3, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 8, 20, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 8, 20, 0.05F);
-            case TROPICAL -> offer(new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 8, 20, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), 10, 15, 0.05F);
-        });
-
-        // Regional Royal Indigo, Ermine Pelt, Ceylon Cinnamon & Crimson Velvet:
-        addTrade(3, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2), 10, 15, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1), 8, 20, 0.05F);
-            case TROPICAL -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), 10, 15, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1), 8, 20, 0.05F);
-        });
-
-        addTrade(3, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 8, 20, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), 10, 15, 0.05F);
-            case TROPICAL -> offer(new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 8, 20, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 10, 15, 0.05F);
-        });
-
-        // Regional Golden Myrrh Resin, Carved Scrimshaw, Moluccan Clove Jar & Venetian Glassware:
-        addTrade(3, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), 10, 15, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), 8, 20, 0.05F);
-            case TROPICAL -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), 10, 15, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), 8, 20, 0.05F);
-        });
-
-        addTrade(3, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11), 8, 20, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), 10, 15, 0.05F);
-            case TROPICAL -> offer(new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11), 8, 20, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 10, 15, 0.05F);
-        });
-
-        addTrade(3, offer(new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), 10, 15, 0.05F));
-        // Exotic livestock buyback ONLY (never sold by Harbormasters — accepts any FILLED cage, rejects empty cages)
-        addTrade(3, (region, rng) -> new MerchantOffer(
-                new ItemCost(CurrentsofTrade.ANIMAL_CAGE.get(), 1)
-                        .withComponents(b -> b.expect(net.minecraft.core.component.DataComponents.RARITY, net.minecraft.world.item.Rarity.UNCOMMON)),
-                new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 6, 20, 0.05F));
-        // Wholesale Bulk Trade Crate Imports (Level 3)
-        addTrade(3, (region, rng) -> switch (region) {
-            case ARID      -> offer(new ItemStack(CurrentsofTrade.WOOL_BALE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), 10, 15, 0.05F);
-            case COLD      -> offer(new ItemStack(CurrentsofTrade.SPICE_CRATE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 14), 8, 20, 0.05F);
-            case TROPICAL  -> offer(new ItemStack(CurrentsofTrade.SALT_CRATE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 10, 15, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.SPICE_CRATE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 14), 8, 20, 0.05F);
-        });
-        addTrade(3, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.TRADE_CHARTER.get(), 1), 6, 20, 0.05F));
-        addTrade(3, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(Items.BOOK, 1), new ItemStack(CurrentsofTrade.TRADE_LEDGER.get(), 1), 8, 20, 0.05F));
-        addTrade(3, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.ANCHOR_POINT_ITEM.get(), 1), 6, 20, 0.05F));
+        addTrade(3, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.CAPTAINS_SPYGLASS.get(), 1), 4, 12, 0.05F));
+        addTrade(3, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.BOSUNS_WHISTLE.get(), 1), 4, 12, 0.05F));
+        addTrade(3, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), new ItemStack(CurrentsofTrade.SWIVEL_HARPOON.get(), 1), 6, 14, 0.05F));
+        addTrade(3, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.STORM_GLASS.get(), 1), 6, 12, 0.05F));
+        addTrade(3, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.BRASS_ASTROLABE.get(), 1), 6, 12, 0.05F));
+        addTrade(3, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), new ItemStack(CurrentsofTrade.SLOOP_ITEM.get(), 1), 3, 15, 0.05F));
 
         // ══════════════════════════════════════════════════════════════════════════════
-        // Level 4 — Expert: Relics, artisan crafts & nautical instruments
+        // Level 4 — Expert: Heavy cargo hulls, lighthouses & customs blocks
         // ══════════════════════════════════════════════════════════════════════════════
-
-        // Arid pays 10 Doubloons for Amber Vial (2x payout!)
-        addTrade(4, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 8, 20, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1), 8, 20, 0.05F);
-            default   -> offer(new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), 8, 20, 0.05F);
-        });
-
-        // Regional Damascus Steel, Sea Ivory & Carved Jade Figurine exports:
-        addTrade(4, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1), 6, 25, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1), 6, 25, 0.05F);
-            case TROPICAL -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1), 6, 25, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1), 6, 25, 0.05F);
-        });
-
-        addTrade(4, (region, rng) -> switch (region) {
-            case COLD -> offer(new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 8, 20, 0.05F);
-            default   -> offer(new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 8, 20, 0.05F);
-        });
-
-        addTrade(4, (region, rng) -> switch (region) {
-            case ARID      -> offer(new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 9), 8, 20, 0.05F);
-            case COLD      -> offer(new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), 8, 20, 0.05F);
-            case TROPICAL  -> offer(new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12), 8, 20, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 9), 8, 20, 0.05F);
-        });
-
-        addTrade(4, offer(new ItemStack(CurrentsofTrade.STORM_GLASS.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 6, 25, 0.05F));
-        addTrade(4, offer(new ItemStack(CurrentsofTrade.BRASS_ASTROLABE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), 6, 25, 0.05F));
-        addTrade(4, offer(new ItemStack(Items.NAUTILUS_SHELL, 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), 8, 20, 0.05F));
-        addTrade(4, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.CAPTAINS_PIPE.get(), 1), 4, 25, 0.05F));
-        addTrade(4, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.SALVAGE_DREDGE.get(), 1), 4, 20, 0.05F));
-        addTrade(4, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), new ItemStack(CurrentsofTrade.SWIVEL_HARPOON.get(), 1), 4, 25, 0.05F));
+        addTrade(4, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12), new ItemStack(CurrentsofTrade.CARGO_BOAT_ITEM.get(), 1), 3, 18, 0.05F));
+        addTrade(4, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), new ItemStack(CurrentsofTrade.LIGHTHOUSE_ITEM.get(), 1), 4, 18, 0.05F));
+        addTrade(4, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), new ItemStack(CurrentsofTrade.PORT_EXCHANGE_ITEM.get(), 1), 4, 16, 0.05F));
+        addTrade(4, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), new ItemStack(CurrentsofTrade.ANIMAL_CAGE.get(), 1), 6, 14, 0.05F));
+        addTrade(4, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.TRADE_CHARTER.get(), 1), 6, 14, 0.05F));
+        addTrade(4, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), new ItemStack(CurrentsofTrade.COIN_BUNDLE.get(), 1), 16, 10, 0.05F));
 
         // ══════════════════════════════════════════════════════════════════════════════
-        // Level 5 — Master: Royal Dockyard imports, rare relics & ship commissioning
+        // Level 5 — Master: Flagships, Captain's Tricorne & Guild Ledgers
         // ══════════════════════════════════════════════════════════════════════════════
-        addTrade(5, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 14), 6, 30, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 14), 6, 30, 0.05F);
-            case TROPICAL -> offer(new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 14), 6, 30, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 14), 6, 30, 0.05F);
-        });
-
-        addTrade(5, (region, rng) -> switch (region) {
-            case ARID -> offer(new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 14), 6, 30, 0.05F);
-            case COLD -> offer(new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12), 6, 30, 0.05F);
-            case TROPICAL -> offer(new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 14), 6, 30, 0.05F);
-            case TEMPERATE -> offer(new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 14), 6, 30, 0.05F);
-        });
-
-        addTrade(5, offer(new ItemStack(CurrentsofTrade.LUMINOUS_PEARL.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12), 6, 30, 0.05F));
-        addTrade(5, offer(new ItemStack(Items.HEART_OF_THE_SEA, 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 16), 4, 30, 0.05F));
-        addTrade(5, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), new ItemStack(Items.SPYGLASS, 1), new ItemStack(CurrentsofTrade.CAPTAINS_SPYGLASS.get(), 1), 4, 30, 0.05F));
-        addTrade(5, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 24), new ItemStack(Items.OAK_BOAT, 1), new ItemStack(CurrentsofTrade.SLOOP_ITEM.get(), 1), 4, 30, 0.05F));
-        addTrade(5, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 36), new ItemStack(Items.OAK_CHEST_BOAT, 1), new ItemStack(CurrentsofTrade.CARGO_BOAT_ITEM.get(), 1), 4, 30, 0.05F));
-        addTrade(5, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 32), new ItemStack(Items.EMERALD, 16), new ItemStack(Items.CONDUIT, 1), 3, 30, 0.05F));
+        addTrade(5, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 18), new ItemStack(CurrentsofTrade.BRIG_ITEM.get(), 1), 2, 25, 0.05F));
+        addTrade(5, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 28), new ItemStack(CurrentsofTrade.GALLEON_ITEM.get(), 1), 2, 30, 0.05F));
+        addTrade(5, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 16), new ItemStack(CurrentsofTrade.CAPTAINS_TRICORNE.get(), 1), 2, 25, 0.05F));
+        addTrade(5, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12), new ItemStack(CurrentsofTrade.TRADE_LEDGER.get(), 1), 3, 20, 0.05F));
+        addTrade(5, offer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), new ItemStack(CurrentsofTrade.CAPTAINS_PIPE.get(), 1), 4, 18, 0.05F));
     }
 
     @SubscribeEvent

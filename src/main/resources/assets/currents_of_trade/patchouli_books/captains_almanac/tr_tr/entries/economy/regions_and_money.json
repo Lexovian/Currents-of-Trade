@@ -1,0 +1,17 @@
+{
+  "name": "Para ve Ticaret Havzaları",
+  "icon": "currents_of_trade:doubloon",
+  "category": "currents_of_trade:economy",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Limanlar biyoma göre 4 havzaya ayrılır: $(thing)Güneşli Tropikler$(), $(thing)Buzul Kuzey$(), $(thing)Zümrüt Orman$() ve $(thing)Ilıman Merkez$().$(br2)$(item)Dublon$() ile yerel malları alıp başka havzada kârla satın. Sv.4+ limanda $(thing)Oto-Konvoy$() açılınca 18+ yığın biriktiğinde otomatik gemi çıkar."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:coin_bundle",
+      "recipe2": "currents_of_trade:trade_ledger"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "PBP",
+    "PDP"
+  ],
+  "key": {
+    "L": "minecraft:purple_wool",
+    "S": "minecraft:string",
+    "P": "#minecraft:planks",
+    "B": "minecraft:barrel",
+    "D": "currents_of_trade:doubloon"
+  },
+  "result": {
+    "id": "currents_of_trade:luxury_stall",
+    "count": 1
+  }
+}

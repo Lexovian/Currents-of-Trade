@@ -1319,6 +1319,14 @@ public class AnchorPointBlockEntity extends BlockEntity {
         return 0;
     }
 
+    public void clearTravelCooldown() {
+        this.lastTravelTime = 0L;
+        setChanged();
+        if (this.level != null) {
+            this.level.updateNeighbourForOutputSignal(this.worldPosition, getBlockState().getBlock());
+        }
+    }
+
     public void triggerTravelCooldown() {
         if (this.level != null) {
             this.lastTravelTime = this.level.getGameTime();

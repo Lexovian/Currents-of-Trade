@@ -1,0 +1,12 @@
+{
+  "name": "Pruva Heykelleri",
+  "icon": "currents_of_trade:jade_figurine",
+  "category": "currents_of_trade:shipwright",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Şu 3 nadir eşyadan birini gemiye sağ tıklayıp pruvaya takabilirsiniz (sökmek için $(thing)Eğil + Makas$()):$(br2)$(li)$(item)Yeşim Heykelcik:$() Yolculara Şans + daha nadir trol avı.$(br)$(li)$(item)Denizgergedanı Dişi:$() +%10 hız ve -%25 gövde hasarı.$(br)$(li)$(item)Amonit Fosili:$() %35 daha hızlı trol avı.$(br2)Gemi kırıldığında tüm yükseltmeler düşen eşyada saklanır."
+    }
+  ]
+}
