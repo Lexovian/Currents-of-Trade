@@ -1,0 +1,17 @@
+{
+  "name": "item.currents_of_trade.captains_almanac",
+  "landing_text": "patchouli.currents_of_trade.almanac.landing",
+  "book_texture": "currents_of_trade:textures/gui/almanac_book.png",
+  "model": "currents_of_trade:captains_almanac",
+  "creative_tab": "currents_of_trade:currents_of_trade_tab",
+  "use_resource_pack": true,
+  "use_blocky_font": true,
+  "show_progress": false,
+  "text_color": "2B2118",
+  "header_color": "1A365D",
+  "nameplate_color": "FFF0C2",
+  "link_color": "1B5E7A",
+  "link_hover_color": "B85D19",
+  "version": 1,
+  "subtitle": "v1.1.0"
+}

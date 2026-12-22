@@ -2,12 +2,12 @@ package com.lexovian.currentsoftrade.item;
 
 import com.lexovian.currentsoftrade.CurrentsofTrade;
 import com.lexovian.currentsoftrade.block.entity.AnchorPointBlockEntity;
-import com.lexovian.currentsoftrade.compat.CustomData;
 import com.lexovian.currentsoftrade.world.harbor.HarborSpecialization;
 import com.lexovian.currentsoftrade.world.market.MaritimeTradeRegion;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -25,8 +25,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import com.lexovian.currentsoftrade.compat.CustomData;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -57,7 +57,7 @@ public class TradeCharterItem extends Item {
 
     public static boolean isInitialized(ItemStack stack) {
         if (stack.isEmpty()) return false;
-        CustomData customData = CustomData.getOrNull(stack);
+        CustomData customData = com.lexovian.currentsoftrade.compat.CustomData.getOrNull(stack);
         if (customData == null) return false;
         CompoundTag tag = customData.copyTag();
         return tag.contains(TAG_TARGET_REGION) && tag.contains(TAG_REQUIRED_ITEM) && tag.getInt(TAG_REQUIRED_COUNT) > 0;
@@ -66,13 +66,13 @@ public class TradeCharterItem extends Item {
     @Nullable
     public static CharterSpec getSpec(ItemStack stack) {
         if (!isInitialized(stack)) return null;
-        CustomData customData = CustomData.getOrNull(stack);
+        CustomData customData = com.lexovian.currentsoftrade.compat.CustomData.getOrNull(stack);
         if (customData == null) return null;
         CompoundTag tag = customData.copyTag();
         MaritimeTradeRegion region = MaritimeTradeRegion.byId(tag.getString(TAG_TARGET_REGION));
         ResourceLocation itemId = ResourceLocation.tryParse(tag.getString(TAG_REQUIRED_ITEM));
         if (itemId == null) return null;
-        Item reqItem = ForgeRegistries.ITEMS.getValue(itemId);
+        Item reqItem = BuiltInRegistries.ITEM.get(itemId);
         if (reqItem == null || reqItem == Items.AIR) return null;
         int reqCount = Math.max(1, tag.getInt(TAG_REQUIRED_COUNT));
         int dbl = Math.max(1, tag.getInt(TAG_REWARD_DOUBLOONS));
@@ -95,7 +95,7 @@ public class TradeCharterItem extends Item {
             }
         }
         MaritimeTradeRegion targetRegion = candidates.get(rng.nextInt(candidates.size()));
-        int variant = rng.nextInt(7);
+        int variant = rng.nextInt(10);
 
         Item reqItem;
         int reqCount;
@@ -111,7 +111,10 @@ public class TradeCharterItem extends Item {
                     case 3 -> { reqItem = CurrentsofTrade.TYRIAN_PURPLE.get(); reqCount = 2; rewardDoubloons = 28; }
                     case 4 -> { reqItem = CurrentsofTrade.NARWHAL_IVORY.get(); reqCount = 2; rewardDoubloons = 32; }
                     case 5 -> { reqItem = CurrentsofTrade.ERMINE_PELT.get(); reqCount = 2; rewardDoubloons = 28; }
-                    default -> { reqItem = CurrentsofTrade.SCRIMSHAW_CARVING.get(); reqCount = 2; rewardDoubloons = 30; }
+                    case 6 -> { reqItem = CurrentsofTrade.SCRIMSHAW_CARVING.get(); reqCount = 2; rewardDoubloons = 30; }
+                    case 7 -> { reqItem = CurrentsofTrade.AMBERGRIS_CHUNK.get(); reqCount = 2; rewardDoubloons = 32; }
+                    case 8 -> { reqItem = CurrentsofTrade.RED_CORAL_BRANCH.get(); reqCount = 2; rewardDoubloons = 28; }
+                    default -> { reqItem = CurrentsofTrade.MALACHITE_BOX.get(); reqCount = 2; rewardDoubloons = 32; }
                 }
             }
             case COLD -> {
@@ -122,7 +125,10 @@ public class TradeCharterItem extends Item {
                     case 3 -> { reqItem = CurrentsofTrade.FRANKINCENSE_TEARS.get(); reqCount = 4; rewardDoubloons = 26; }
                     case 4 -> { reqItem = CurrentsofTrade.DAMASCUS_STEEL.get(); reqCount = 2; rewardDoubloons = 32; }
                     case 5 -> { reqItem = CurrentsofTrade.CINNAMON_QUILLS.get(); reqCount = 4; rewardDoubloons = 26; }
-                    default -> { reqItem = CurrentsofTrade.CLOVE_JAR.get(); reqCount = 4; rewardDoubloons = 26; }
+                    case 6 -> { reqItem = CurrentsofTrade.CLOVE_JAR.get(); reqCount = 4; rewardDoubloons = 26; }
+                    case 7 -> { reqItem = CurrentsofTrade.LAPIS_SCARAB.get(); reqCount = 2; rewardDoubloons = 30; }
+                    case 8 -> { reqItem = CurrentsofTrade.EBONY_CARVING.get(); reqCount = 2; rewardDoubloons = 30; }
+                    default -> { reqItem = CurrentsofTrade.TURQUOISE_AMULET.get(); reqCount = 2; rewardDoubloons = 30; }
                 }
             }
             case TROPICAL -> {
@@ -133,7 +139,10 @@ public class TradeCharterItem extends Item {
                     case 3 -> { reqItem = CurrentsofTrade.DAMASCUS_STEEL.get(); reqCount = 2; rewardDoubloons = 32; }
                     case 4 -> { reqItem = CurrentsofTrade.NARWHAL_IVORY.get(); reqCount = 2; rewardDoubloons = 32; }
                     case 5 -> { reqItem = CurrentsofTrade.VELVET_BOLT.get(); reqCount = 2; rewardDoubloons = 28; }
-                    default -> { reqItem = CurrentsofTrade.VENETIAN_GLASS.get(); reqCount = 2; rewardDoubloons = 30; }
+                    case 6 -> { reqItem = CurrentsofTrade.VENETIAN_GLASS.get(); reqCount = 2; rewardDoubloons = 30; }
+                    case 7 -> { reqItem = CurrentsofTrade.SILVER_GOBLET.get(); reqCount = 2; rewardDoubloons = 32; }
+                    case 8 -> { reqItem = CurrentsofTrade.AMBERGRIS_CHUNK.get(); reqCount = 2; rewardDoubloons = 32; }
+                    default -> { reqItem = CurrentsofTrade.MALACHITE_BOX.get(); reqCount = 2; rewardDoubloons = 32; }
                 }
             }
             default -> {
@@ -144,21 +153,23 @@ public class TradeCharterItem extends Item {
                     case 3 -> { reqItem = CurrentsofTrade.FRANKINCENSE_TEARS.get(); reqCount = 4; rewardDoubloons = 26; }
                     case 4 -> { reqItem = CurrentsofTrade.JADE_FIGURINE.get(); reqCount = 2; rewardDoubloons = 32; }
                     case 5 -> { reqItem = CurrentsofTrade.INDIGO_DYE_CAKE.get(); reqCount = 4; rewardDoubloons = 26; }
-                    default -> { reqItem = CurrentsofTrade.MYRRH_RESIN.get(); reqCount = 4; rewardDoubloons = 28; }
+                    case 6 -> { reqItem = CurrentsofTrade.MYRRH_RESIN.get(); reqCount = 4; rewardDoubloons = 28; }
+                    case 7 -> { reqItem = CurrentsofTrade.LAPIS_SCARAB.get(); reqCount = 2; rewardDoubloons = 30; }
+                    case 8 -> { reqItem = CurrentsofTrade.EBONY_CARVING.get(); reqCount = 2; rewardDoubloons = 30; }
+                    default -> { reqItem = CurrentsofTrade.TURQUOISE_AMULET.get(); reqCount = 2; rewardDoubloons = 30; }
                 }
             }
         }
 
-        ResourceLocation key = ForgeRegistries.ITEMS.getKey(reqItem);
-        if (key == null) return;
-        CustomData existing = CustomData.get(stack);
+        ResourceLocation key = BuiltInRegistries.ITEM.getKey(reqItem);
+        CustomData existing = com.lexovian.currentsoftrade.compat.CustomData.get(stack);
         CompoundTag tag = existing.copyTag();
         tag.putString(TAG_TARGET_REGION, targetRegion.getId());
         tag.putString(TAG_REQUIRED_ITEM, key.toString());
         tag.putInt(TAG_REQUIRED_COUNT, reqCount);
         tag.putInt(TAG_REWARD_DOUBLOONS, rewardDoubloons);
         tag.putInt(TAG_REWARD_STRONGBOXES, rewardBoxes);
-        CustomData.set(stack, CustomData.of(tag));
+        com.lexovian.currentsoftrade.compat.CustomData.set(stack, CustomData.of(tag));
     }
 
     @Override
@@ -502,7 +513,7 @@ public class TradeCharterItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         CharterSpec spec = getSpec(stack);
         if (spec == null) {
             tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.trade_charter.unsealed"));

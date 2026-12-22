@@ -2,6 +2,7 @@ package com.lexovian.currentsoftrade.item;
 
 import com.lexovian.currentsoftrade.entity.CargoBoatEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -12,9 +13,11 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import com.lexovian.currentsoftrade.compat.CustomData;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -111,20 +114,26 @@ public class CargoBoatItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level context,
-                                List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.add(Component.translatable("item.currents_of_trade.cargo_boat.desc"));
-        com.lexovian.currentsoftrade.compat.CustomData customData =
-                com.lexovian.currentsoftrade.compat.CustomData.getOrNull(stack);
+        CustomData customData = com.lexovian.currentsoftrade.compat.CustomData.getOrNull(stack);
         if (customData != null) {
-            net.minecraft.nbt.CompoundTag tag = customData.copyTag();
+            CompoundTag tag = customData.copyTag();
             if (tag.contains("SailColor") && tag.getInt("SailColor") >= 0) {
-                net.minecraft.world.item.DyeColor color = net.minecraft.world.item.DyeColor.byId(tag.getInt("SailColor"));
+                DyeColor color = DyeColor.byId(tag.getInt("SailColor"));
                 tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_sail_color",
                         Component.translatable("color.minecraft." + color.getName())));
             }
             if (tag.contains("BannerItem")) {
                 tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_banner"));
+            }
+            if (tag.contains("BowLanternType") && tag.getInt("BowLanternType") > 0) {
+                int lType = tag.getInt("BowLanternType");
+                Component lName = Component.translatable(lType == 2 ? "block.minecraft.soul_lantern" : "block.minecraft.lantern");
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_lantern", lName));
+            }
+            if (tag.getBoolean("CopperHull")) {
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_copper_hull"));
             }
             if (tag.getBoolean("SwivelHarpoon")) {
                 tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ship_swivel_harpoon"));
@@ -132,8 +141,12 @@ public class CargoBoatItem extends Item {
             if (tag.getBoolean("TrawlNet")) {
                 tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ship_trawl_net"));
             }
+            int fig = tag.getInt("FigureheadType");
+            if (fig > 0) {
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ship_figurehead_" + fig));
+            }
         }
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_customize_hint"));
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, level, tooltipComponents, tooltipFlag);
     }
 }

@@ -2,11 +2,13 @@ package com.lexovian.currentsoftrade.entity;
 
 import com.lexovian.currentsoftrade.CurrentsofTrade;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -20,8 +22,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
@@ -30,10 +36,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 public class WanderingSailorEntity extends WanderingTrader {
 
-    public static final int LEAGUE_COUNT = 6;
+    public static final int LEAGUE_COUNT = 12;
     private static final EntityDataAccessor<Integer> DATA_TRADE_LEAGUE =
             SynchedEntityData.defineId(WanderingSailorEntity.class, EntityDataSerializers.INT);
 
@@ -96,77 +103,282 @@ public class WanderingSailorEntity extends WanderingTrader {
         MerchantOffers offers = this.getOffers();
         offers.clear();
 
-        // ── Fixed trades: always shown, every sailor, every visit ────────────────
-        // Currency exchange — xp=0 prevents XP-exploit loop, trades still fully functional
-        offers.add(new MerchantOffer(new ItemStack(Items.EMERALD, 2),                      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), 10, 0, 0.0F));
-        offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),     new ItemStack(Items.EMERALD, 2),                  10, 0, 0.0F));
+        long baseSeed = this.getUUID().getLeastSignificantBits() ^ ((long) this.getId() * 0x9E3779B97F4A7C15L);
 
-        // ── Maritime Trade League Signature Deals (2 guaranteed specialty offers per league) ──
+        // ── Fixed trades: currency swap (xp=0) + Wandering Sailor's exclusive caged livestock ──
+        offers.add(new MerchantOffer(new ItemStack(Items.EMERALD, 2),                  new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), 12, 0, 0.0F));
+        offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(Items.EMERALD, 2),                  12, 0, 0.0F));
+
+        ItemStack primaryCage = com.lexovian.currentsoftrade.item.AnimalCageItem.createDeterministicCage(baseSeed ^ 7919L);
+        offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), primaryCage, 2, 12, 0.05F));
+
+        // ── Pool A & B: Visiting Maritime Trade League Cargo (5 Signature Imports + 3 Foreign Buybacks) ──
+        // Every one of the 12 Leagues carries 9 themed trade goods/crates (priced >= home stall export cost)
+        // and 6 foreign demand buybacks so every visiting flagship feels like a rich ocean caravan.
+        List<MerchantOffer> leagueImports = new ArrayList<>();
+        List<MerchantOffer> leagueBuybacks = new ArrayList<>();
+
         switch (this.getTradeLeague()) {
-            case 0 -> { // Golden Levant Company
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2), 8, 8, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1),      6, 12, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), 6, 8, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2), 6, 8, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), 6, 8, 0.05F));
+            case 0 -> { // Golden Levant Company (Arid spices, silk, crates & desert relics; buys Cold/Temperate goods)
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2),     5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1),          4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), 5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2),        5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get(), 1),       4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1),   4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2),    4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), new ItemStack(CurrentsofTrade.SPICE_CRATE.get(), 1),        3, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.SALT_CRATE.get(), 1),         4, 10, 0.05F));
+
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.FISH_CRATE.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.WOOL_BALE.get(), 1),      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1),    new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 4, 12, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 2),      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
             }
-            case 1 -> { // Boreal Amber Hanse
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1),    6, 10, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1), 5, 14, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1),   5, 12, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), 5, 12, 0.05F));
+            case 1 -> { // Boreal Amber Hanse (Arctic amber, pelts, fish & ivory; buys Arid/Tropical goods)
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1),        5, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1),     3, 16, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1),       4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), 4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get(), 1),   4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.MALACHITE_BOX.get(), 1),     4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.FISH_CRATE.get(), 1),        4, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1),   4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.WOOL_BALE.get(), 1),         4, 10, 0.05F));
+
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SALT_CRATE.get(), 1),      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.COCOA_CRATE.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2),  new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 4, 12, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.CACAO_ELIXIR.get(), 1),    new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 4, 12, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1),       new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
             }
-            case 2 -> { // Emerald Archipelago Guild
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 1),   6, 8, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.CACAO_ELIXIR.get(), 1), 6, 8, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), 6, 10, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), 6, 8, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), 6, 8, 0.05F));
+            case 2 -> { // Emerald Archipelago Guild (Tropical spices, resins, coral & carvings; buys Cold/Temperate/Arid goods)
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 2),          5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.CACAO_ELIXIR.get(), 1),        4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), 4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2),     5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2),           5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.EBONY_CARVING.get(), 1),       4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.COCOA_CRATE.get(), 1),         4, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.VANILLA_BUNDLE.get(), 3),      5, 8,  0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1),    4, 12, 0.05F));
+
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.FISH_CRATE.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SALT_CRATE.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.WOOL_BALE.get(), 1),      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1),    new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
             }
-            case 3 -> { // Imperial Jade Flotilla
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), 6, 10, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1),  5, 14, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1),    5, 12, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), 5, 12, 0.05F));
+            case 3 -> { // Imperial Jade Flotilla (Porcelain, jade, silk, tea & royal silver; buys Spices & Rare Relics)
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), 4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1),  3, 16, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1),    4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), 4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1),  4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 2),      5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1),      4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1),  4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), new ItemStack(CurrentsofTrade.LUMINOUS_PEARL.get(), 1), 2, 18, 0.05F));
+
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SPICE_CRATE.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 9), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SUGAR_CRATE.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1),  new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), 3, 16, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 2),      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
             }
-            case 4 -> { // Crimson Privateer Syndicate
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1),      5, 14, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get(), 1), 6, 8, 0.05F));
+            case 4 -> { // Crimson Privateer Syndicate (Contraband exotics, arms, repair, salvage; buys Plunder & Cargo)
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1),      4, 16, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get(), 1), 5, 8,  0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.CANNONBALL_ITEM.get(), 6),     6, 8,  0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.SHIP_REPAIR_KIT.get(), 2),     4, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.CAPTAINS_PIPE.get(), 1),       2, 16, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SALVAGE_DREDGE.get(), 1),      2, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1),           3, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), 4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.MALACHITE_BOX.get(), 1),       3, 14, 0.05F));
+
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1),       new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 4, 12, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1),    new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 3, 12, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(Items.COOKED_SALMON, 12),                   new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), 6, 6,  0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SPICE_CRATE.get(), 1),      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 9), 3, 14, 0.05F));
             }
-            default -> { // Azure Thalassocracy
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.BRASS_ASTROLABE.get(), 1), 4, 14, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.STORM_GLASS.get(), 1),     4, 14, 0.05F));
-                offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1),    5, 12, 0.05F));
+            case 5 -> { // Azure Thalassocracy (Deep-sea instruments, dyes & reef relics; buys Ocean Salvage & Goods)
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.BRASS_ASTROLABE.get(), 1),   3, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.STORM_GLASS.get(), 1),       3, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1),     4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1),  4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), new ItemStack(CurrentsofTrade.LUMINOUS_PEARL.get(), 1),    3, 18, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1),   4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get(), 1),   4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), 4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1),    4, 14, 0.05F));
+
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(Items.NAUTILUS_SHELL, 1),                      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(Items.PRISMARINE_CRYSTALS, 12),                new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), 5, 8,  0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 3, 12, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), 4, 8,  0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SALT_CRATE.get(), 1),          new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1),       new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), 3, 16, 0.05F));
+            }
+            case 6 -> { // Tyrian Merchant Republic (Royal dyes, glass, velvet, silk & silverware; buys Wool, Salt & Relics)
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1),      4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1),     4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1),        4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1),      4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2),    5, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1),          4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1),     4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), 5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2),     4, 10, 0.05F));
+
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.WOOL_BALE.get(), 1),        new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SALT_CRATE.get(), 1),       new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 3, 12, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.EBONY_CARVING.get(), 1),    new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1),    new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), 3, 16, 0.05F));
+            }
+            case 7 -> { // Ivory Coast Chartered Fleet (Ebony, bullion, cocoa, vanilla & desert gems; buys Sugar, Spices & Porcelain)
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.EBONY_CARVING.get(), 1),      4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.COIN_BUNDLE.get(), 1),        4, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.COCOA_CRATE.get(), 1),        4, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.VANILLA_BUNDLE.get(), 3),     5, 8,  0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2),     4, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1),   4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get(), 1),       4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.CACAO_ELIXIR.get(), 1),       4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 2),         4, 10, 0.05F));
+
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SUGAR_CRATE.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SPICE_SACK.get(), 4),      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), 4, 8,  0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1),  new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.BRASS_ASTROLABE.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1),      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 4, 12, 0.05F));
+            }
+            case 8 -> { // Sunda Spice Armada (Bulk spice crates, cloves, cinnamon, sandalwood & aromatics; buys Fish, Silk & Silver)
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), new ItemStack(CurrentsofTrade.SPICE_CRATE.get(), 1),         4, 16, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2),           5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2),     5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 2),          5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), 4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 2),           5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.SPICE_SACK.get(), 3),          5, 8,  0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.SUGAR_CRATE.get(), 1),         4, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2),         4, 10, 0.05F));
+
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.FISH_CRATE.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1),      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1),  new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.MALACHITE_BOX.get(), 1),  new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.WOOL_BALE.get(), 1),      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+            }
+            case 9 -> { // Sunstone Reef Syndicate (Coral divers, pearls, sponges, fossils & tropical elixirs; buys Repairs & Resins)
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1),  5, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), new ItemStack(CurrentsofTrade.LUMINOUS_PEARL.get(), 1),    3, 18, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1),   4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(Items.SEA_LANTERN, 6),                       4, 8,  0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(Items.SPONGE, 2),                            3, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.CACAO_ELIXIR.get(), 1),      4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1),  4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1),     3, 16, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.SALT_CRATE.get(), 1),        4, 10, 0.05F));
+
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SHIP_REPAIR_KIT.get(), 1),    new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), 4, 8,  0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.TRAWL_NET.get(), 1),          new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 2, 12, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2),        new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1),        new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.WOOL_BALE.get(), 1),          new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+            }
+            case 10 -> { // Ironfjord Whalers' Union (Bulk fish, ambergris, scrimshaw, ivory, pelts & harpoons; buys Tropical Cargo)
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.FISH_CRATE.get(), 1),        5, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get(), 1),   4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), 4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1),     3, 16, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), new ItemStack(CurrentsofTrade.SWIVEL_HARPOON.get(), 1),    2, 18, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), new ItemStack(CurrentsofTrade.TRAWL_NET.get(), 1),         2, 16, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1),       4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1),        4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.MALACHITE_BOX.get(), 1),     4, 14, 0.05F));
+
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.COCOA_CRATE.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SUGAR_CRATE.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2),       new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SALT_CRATE.get(), 1),      new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 4, 10, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2),  new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), 4, 12, 0.05F));
+            }
+            default -> { // 11: Alabaster Cartographic Society (Charts, journals, instruments & scholar exotics; buys Relics)
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.NAUTICAL_CHART.get(), 1),      4, 8,  0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.ROUTE_JOURNAL.get(), 1),       3, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), new ItemStack(CurrentsofTrade.CAPTAINS_SPYGLASS.get(), 1),   2, 16, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.BRASS_ASTROLABE.get(), 1),     3, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.STORM_GLASS.get(), 1),         3, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get(), 2), 4, 10, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1),     4, 12, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1),      4, 14, 0.05F));
+                leagueImports.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 2),           5, 10, 0.05F));
+
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get(), 1),     new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1),    new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), 3, 16, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.EBONY_CARVING.get(), 1),    new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.MALACHITE_BOX.get(), 1),    new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
+                leagueBuybacks.add(new MerchantOffer(new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1),    new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), 3, 14, 0.05F));
             }
         }
 
-        // Small vanilla food provision (secondary role — keeps sailor flavour)
-        offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),     new ItemStack(Items.COOKED_SALMON, 2),             8,  1, 0.05F));
-        // Reverse: sailor buys cooked fish from the player
-        offers.add(new MerchantOffer(new ItemStack(Items.COOKED_COD, 8),                   new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),  8,  3, 0.05F));
-        // Exotic Livestock Trade: Wandering Sailors are the sole supplier of caged animals (#currents_of_trade:cageable_animals)
-        ItemStack primaryCage = com.lexovian.currentsoftrade.item.AnimalCageItem.createDeterministicCage((long) this.getId() * 7919L + 17L);
-        offers.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5),     primaryCage,                                       2, 12, 0.05F));
+        // ── Pool C: Cross-Sea Trade Goods & Bulk Cargo Crates (picks 3 extra trade items!) ──
+        // Ensures every visiting flagship always brings a rich variety of actual regional trade goods & crates.
+        List<MerchantOffer> crossSeaGoods = new ArrayList<>();
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.FISH_CRATE.get(), 1),          4, 10, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.SALT_CRATE.get(), 1),          4, 10, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.COCOA_CRATE.get(), 1),         4, 10, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.SUGAR_CRATE.get(), 1),         4, 10, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.WOOL_BALE.get(), 1),           4, 10, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), new ItemStack(CurrentsofTrade.SPICE_CRATE.get(), 1),         3, 14, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.SALT_POUCH.get(), 4),          5, 6,  0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.SPICE_SACK.get(), 3),          5, 8,  0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(CurrentsofTrade.VANILLA_BUNDLE.get(), 3),      5, 8,  0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 2),           5, 8,  0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2),  4, 10, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2),     4, 10, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2),           4, 10, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 2),          4, 10, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2),      4, 12, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2),     4, 12, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2),         4, 12, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1),    4, 12, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1),           3, 14, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1),      3, 14, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1),         3, 14, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1),         3, 14, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get(), 1),        3, 14, 0.05F));
+        crossSeaGoods.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1),       3, 14, 0.05F));
 
-        // ── Pool 1: Maritime Provisions & Historical Vanilla Trade Goods (picks 4) ──
-        List<MerchantOffer> pool1 = new ArrayList<>();
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),  new ItemStack(CurrentsofTrade.SALT_POUCH.get(), 2),      8, 2, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(CurrentsofTrade.SPICE_SACK.get(), 2),      6, 5, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 2),       6, 5, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(CurrentsofTrade.VANILLA_BUNDLE.get(), 2),  6, 5, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),  new ItemStack(Items.SUGAR, 12),                          8, 2, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),  new ItemStack(Items.COCOA_BEANS, 8),                     8, 3, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(Items.HONEY_BOTTLE, 3),                    6, 4, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),  new ItemStack(Items.WHITE_WOOL, 8),                      8, 2, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),  new ItemStack(Items.LEATHER, 6),                         8, 3, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),  new ItemStack(Items.GLASS, 12),                          8, 2, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),  new ItemStack(Items.PAPER, 12),                          8, 2, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),  new ItemStack(Items.COPPER_INGOT, 8),                    8, 3, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(Items.IRON_INGOT, 4),                      6, 4, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(Items.LAPIS_LAZULI, 6),                    6, 5, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),  new ItemStack(Items.DRIED_KELP_BLOCK, 4),                8, 2, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(Items.NAUTILUS_SHELL, 1),            new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3),        4, 10, 0.05F));
-        pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1),  new ItemStack(Items.INK_SAC, 8),                         8, 2, 0.05F));
+        // ── Pool D: Ocean Provisions & Hard-to-Find Maritime Materials (picks 2) ──
+        List<MerchantOffer> oceanProvisions = new ArrayList<>();
+        oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), new ItemStack(Items.SPONGE, 1),           4, 8, 0.05F));
+        oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(Items.SEA_LANTERN, 4),      4, 6, 0.05F));
+        oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(Items.PRISMARINE_SHARD, 8), 6, 5, 0.05F));
+        oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(Items.GLOW_INK_SAC, 6),     6, 5, 0.05F));
+        oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(Items.BLUE_ICE, 4),         6, 5, 0.05F));
+        oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(Items.SEA_PICKLE, 6),       6, 4, 0.05F));
+        oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(Items.NAUTILUS_SHELL, 1),   3, 8, 0.05F));
+        oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(Items.NAME_TAG, 1),         3, 8, 0.05F));
+        oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(Items.LEAD, 2),             4, 5, 0.05F));
+        oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(Items.COOKED_SALMON, 4),    6, 2, 0.05F));
+        oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(Items.TUBE_CORAL_BLOCK, 4), 6, 4, 0.05F));
+        oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), new ItemStack(Items.FIRE_CORAL_BLOCK, 4), 6, 4, 0.05F));
 
         // Optional Farmer's Delight soft-compat maritime provisions (zero hard dependency)
         for (String fdId : new String[]{"fish_stew", "grilled_salmon", "squid_ink_pasta"}) {
@@ -174,71 +386,66 @@ public class WanderingSailorEntity extends WanderingTrader {
             if (net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(rl)) {
                 net.minecraft.world.item.Item fdItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(rl);
                 if (fdItem != Items.AIR) {
-                    pool1.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(fdItem, 2), 6, 4, 0.05F));
+                    oceanProvisions.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), new ItemStack(fdItem, 2), 6, 4, 0.05F));
                 }
             }
         }
 
-        // ── Pool 2: Regional Exotic Commodities, Bulk Crates & Navigation (picks 4) ─
-        List<MerchantOffer> pool2 = new ArrayList<>();
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), 5, 8,  0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2),    5, 8,  0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2),    5, 8,  0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2),     5, 8,  0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.CACAO_ELIXIR.get(), 1),       5, 8,  0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 1),         5, 8,  0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4),  new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1),     4, 10, 0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1),      3, 15, 0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), 3, 15, 0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1),        3, 15, 0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1),        3, 15, 0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2),        5, 8,  0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2),          5, 8,  0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1),  3, 15, 0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1),     3, 15, 0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7),  new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1),          3, 15, 0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get(), 1), 5, 8,  0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2),  new ItemStack(CurrentsofTrade.NAUTICAL_CHART.get(), 1),     4, 5,  0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.BOSUNS_WHISTLE.get(), 1),     3, 8,  0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.COIN_BUNDLE.get(), 1),        4, 8,  0.05F));
-        pool2.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4),  new ItemStack(CurrentsofTrade.TRADE_CHARTER.get(), 1),      4, 12, 0.05F));
-
-        // ── Pool 3: Rare Relics, Shipwright Gear & Extra Exotic Livestock (picks 3) ─
-        List<MerchantOffer> pool3 = new ArrayList<>();
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4),  new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1),         4, 12, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1),    3, 15, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.STORM_GLASS.get(), 1),        3, 15, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6),  new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1),      3, 18, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6),  new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1),      3, 18, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6),  new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1),     3, 18, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6),  new ItemStack(CurrentsofTrade.BRASS_ASTROLABE.get(), 1),    3, 18, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6),  new ItemStack(CurrentsofTrade.CAPTAINS_PIPE.get(), 1),      2, 20, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7),  new ItemStack(CurrentsofTrade.CAPTAINS_SPYGLASS.get(), 1),  2, 20, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 9),  new ItemStack(CurrentsofTrade.SWIVEL_HARPOON.get(), 1),     2, 22, 0.05F));
-        ItemStack secondaryCage = com.lexovian.currentsoftrade.item.AnimalCageItem.createDeterministicCage((long) this.getId() * 104729L + 31L);
+        // ── Pool E: Rare Sea Curios, Figureheads, Maritime Enchanted Books & Fleet Charters (picks 3) ──
+        List<MerchantOffer> seaCurios = new ArrayList<>();
+        ItemStack secondaryCage = com.lexovian.currentsoftrade.item.AnimalCageItem.createDeterministicCage(baseSeed ^ 104729L);
         EntityType<?> primaryType = com.lexovian.currentsoftrade.item.AnimalCageItem.getStoredAnimalType(primaryCage);
         for (int attempt = 1; attempt <= 12 && primaryType != null && primaryType == com.lexovian.currentsoftrade.item.AnimalCageItem.getStoredAnimalType(secondaryCage); attempt++) {
-            secondaryCage = com.lexovian.currentsoftrade.item.AnimalCageItem.createDeterministicCage((long) this.getId() * 104729L + 31L + attempt * 997L);
+            secondaryCage = com.lexovian.currentsoftrade.item.AnimalCageItem.createDeterministicCage((baseSeed ^ 104729L) + attempt * 997L);
         }
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6),  secondaryCage, 2, 14, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1), new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5),    3, 15, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1),   new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6),    3, 18, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), new ItemStack(Items.EMERALD, 4),  new ItemStack(CurrentsofTrade.LUMINOUS_PEARL.get(), 1),  2, 25, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 26), new ItemStack(Items.EMERALD, 6),  new ItemStack(CurrentsofTrade.SLOOP_ITEM.get(), 1),       1, 30, 0.05F));
-        pool3.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 18), new ItemStack(Items.EMERALD, 8),  new ItemStack(Items.HEART_OF_THE_SEA, 1),                 1, 30, 0.05F));
+        seaCurios.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6),  secondaryCage, 2, 14, 0.05F));
+        seaCurios.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3),  new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get(), 1), 4, 10, 0.05F));
+        seaCurios.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6),  new ItemStack(CurrentsofTrade.CAPTAINS_PIPE.get(), 1),       2, 18, 0.05F));
+        seaCurios.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4),  new ItemStack(CurrentsofTrade.TRADE_CHARTER.get(), 1),       3, 12, 0.05F));
+        seaCurios.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5),  new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1),     2, 15, 0.05F));
+        seaCurios.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6),  new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1),       2, 18, 0.05F));
+        seaCurios.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7),  new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1),       2, 18, 0.05F));
+        seaCurios.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 9),  new ItemStack(Items.EMERALD, 3), new ItemStack(CurrentsofTrade.LUMINOUS_PEARL.get(), 1), 2, 22, 0.05F));
+        seaCurios.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 16), new ItemStack(Items.EMERALD, 6), new ItemStack(Items.HEART_OF_THE_SEA, 1),                 1, 30, 0.05F));
+        seaCurios.add(new MerchantOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 42), new ItemStack(Items.EMERALD, 8), new ItemStack(CurrentsofTrade.BRIG_ITEM.get(), 1),        1, 30, 0.05F));
 
-        // ── Shuffle all 3 pools with deterministic seeds derived from this sailor's ID ─
-        java.util.Random rng = new java.util.Random((long) this.getId() * 2654435761L);
-        Collections.shuffle(pool1, rng);
-        rng.setSeed((long) this.getId() * 2246822519L);
-        Collections.shuffle(pool2, rng);
-        rng.setSeed((long) this.getId() * 3266489917L);
-        Collections.shuffle(pool3, rng);
+        // Maritime-themed Enchanted Books (at most 1 rolled per sailor thanks to conflictsWithExisting)
+        addEnchantedBookOffer(seaCurios, Enchantments.DEPTH_STRIDER,   3, 8);
+        addEnchantedBookOffer(seaCurios, Enchantments.RESPIRATION,     3, 8);
+        addEnchantedBookOffer(seaCurios, Enchantments.FISHING_LUCK, 3, 7);
+        addEnchantedBookOffer(seaCurios, Enchantments.FISHING_SPEED,            3, 7);
+        addEnchantedBookOffer(seaCurios, Enchantments.RIPTIDE,         3, 10);
 
-        // Add up to 4 from Pool 1, 4 from Pool 2, and 3 from Pool 3 — strictly preventing duplicates & same-sailor buy/sell loops
-        addFilteredFromPool(offers, pool1, 4);
-        addFilteredFromPool(offers, pool2, 4);
-        addFilteredFromPool(offers, pool3, 3);
+        // ── Deterministic shuffle per sailor entity ──
+        java.util.Random rng = new java.util.Random(baseSeed ^ 2654435761L);
+        Collections.shuffle(leagueImports, rng);
+        rng.setSeed(baseSeed ^ 1597334677L);
+        Collections.shuffle(crossSeaGoods, rng);
+        rng.setSeed(baseSeed ^ 2246822519L);
+        Collections.shuffle(leagueBuybacks, rng);
+        rng.setSeed(baseSeed ^ 3266489917L);
+        Collections.shuffle(oceanProvisions, rng);
+        rng.setSeed(baseSeed ^ 668265263L);
+        Collections.shuffle(seaCurios, rng);
+
+        // Rich 19-offer merchant roster: 2 swaps + 1 cage + 5 league cargo + 3 cross-sea goods + 3 league buybacks + 2 provisions + 3 rare curios
+        addFilteredFromPool(offers, leagueImports, 5);
+        addFilteredFromPool(offers, crossSeaGoods, 3);
+        addFilteredFromPool(offers, leagueBuybacks, 3);
+        addFilteredFromPool(offers, oceanProvisions, 2);
+        addFilteredFromPool(offers, seaCurios, 3);
+    }
+
+    private void addEnchantedBookOffer(List<MerchantOffer> pool, Enchantment ench, int enchLevel, int doubloonCost) {
+        ItemStack book = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(ench, enchLevel));
+        pool.add(new MerchantOffer(
+                new ItemStack(CurrentsofTrade.DOUBLOON.get(), doubloonCost),
+                new ItemStack(Items.BOOK, 1),
+                book,
+                1,
+                20,
+                0.05F
+        ));
     }
 
     private static void addFilteredFromPool(MerchantOffers offers, List<MerchantOffer> pool, int limit) {

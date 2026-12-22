@@ -1317,6 +1317,14 @@ public class AnchorPointBlockEntity extends BlockEntity {
         }
     }
 
+    public void clearTravelCooldown() {
+        if (this.level != null) {
+            this.lastTravelTime = 0L;
+            setChanged();
+            this.level.updateNeighbourForOutputSignal(this.worldPosition, getBlockState().getBlock());
+        }
+    }
+
     // --- NBT Persistence ---
 
     @Override

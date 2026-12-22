@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -201,20 +202,27 @@ public class DriftingFlotsamEntity extends Entity {
 
     private static ItemStack rollFlotsamCargo(RandomSource rng) {
         int roll = rng.nextInt(100);
-        if (roll < 10) return new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get());
-        if (roll < 18) return new ItemStack(CurrentsofTrade.LUMINOUS_PEARL.get());
-        if (roll < 26) return new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get());
-        if (roll < 34) return new ItemStack(CurrentsofTrade.JADE_FIGURINE.get());
-        if (roll < 42) return new ItemStack(CurrentsofTrade.ERMINE_PELT.get());
-        if (roll < 50) return new ItemStack(CurrentsofTrade.VELVET_BOLT.get());
-        if (roll < 56) return new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 1 + rng.nextInt(2));
-        if (roll < 62) return new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 1 + rng.nextInt(2));
-        if (roll < 68) return new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 1 + rng.nextInt(2));
-        if (roll < 74) return new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 1 + rng.nextInt(2));
-        if (roll < 80) return new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get());
-        if (roll < 86) return new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get());
-        if (roll < 92) return new ItemStack(CurrentsofTrade.SALT_POUCH.get(), 1 + rng.nextInt(3));
-        if (roll < 96) return new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1 + rng.nextInt(2));
+        if (roll < 8) return new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get());
+        if (roll < 14) return new ItemStack(CurrentsofTrade.LUMINOUS_PEARL.get());
+        if (roll < 20) return new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get());
+        if (roll < 26) return new ItemStack(CurrentsofTrade.JADE_FIGURINE.get());
+        if (roll < 32) return new ItemStack(CurrentsofTrade.ERMINE_PELT.get());
+        if (roll < 38) return new ItemStack(CurrentsofTrade.VELVET_BOLT.get());
+        if (roll < 44) return new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 1 + rng.nextInt(2));
+        if (roll < 50) return new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 1 + rng.nextInt(2));
+        if (roll < 55) return new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 1 + rng.nextInt(2));
+        if (roll < 60) return new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 1 + rng.nextInt(2));
+        if (roll < 65) return new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get());
+        if (roll < 70) return new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get());
+        if (roll < 72) return new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get());
+        if (roll < 76) return new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get());
+        if (roll < 80) return new ItemStack(CurrentsofTrade.EBONY_CARVING.get());
+        if (roll < 84) return new ItemStack(CurrentsofTrade.SILVER_GOBLET.get());
+        if (roll < 88) return new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get());
+        if (roll < 91) return new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get());
+        if (roll < 94) return new ItemStack(CurrentsofTrade.MALACHITE_BOX.get());
+        if (roll < 96) return new ItemStack(CurrentsofTrade.SALT_POUCH.get(), 1 + rng.nextInt(3));
+        if (roll < 98) return new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1 + rng.nextInt(2));
         return new ItemStack(Items.NAUTILUS_SHELL);
     }
 
@@ -233,7 +241,6 @@ public class DriftingFlotsamEntity extends Entity {
         ServerPlayer target = players.get(rng.nextInt(players.size()));
         if (target.isSpectator()) return;
 
-        // Cap flotsam density around player so server stays effortlessly light
         AABB localBox = target.getBoundingBox().inflate(150.0D);
         if (level.getEntitiesOfClass(DriftingFlotsamEntity.class, localBox).size() >= 3) {
             return;

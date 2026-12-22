@@ -21,11 +21,12 @@
       "conditions": {
         "items": [
           {
-            "items": ["currents_of_trade:storm_glass"]
+            "items": [
+              "currents_of_trade:storm_glass"
+            ]
           }
         ]
       }
     }
   }
 }
-

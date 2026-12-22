@@ -1,0 +1,22 @@
+{
+  "name": "İskele Blokları",
+  "icon": "currents_of_trade:lighthouse",
+  "category": "currents_of_trade:harbors",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(item)Deniz Feneri:$() Yakındaki gemileri hızlandırır ve kıyıyı aydınlatır.$(br)$(li)$(item)Liman Çanı:$() Gemi geldiğinde kızıltaş sinyali verir; sağ tıkla filo durumunu gösterir.$(br)$(li)$(item)Şamandıra:$() Su üzerinde yüzer, geçitleri işaretler.$(br)$(li)$(item)Palamar Babası:$() 12 blok içindeki en yakın gemiyi halatla bağlar veya çözer."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:lighthouse",
+      "recipe2": "currents_of_trade:harbor_bell"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:navigation_buoy",
+      "recipe2": "currents_of_trade:mooring_bollard"
+    }
+  ]
+}

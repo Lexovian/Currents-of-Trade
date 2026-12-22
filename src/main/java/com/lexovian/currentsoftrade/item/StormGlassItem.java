@@ -64,11 +64,11 @@ public class StormGlassItem extends Item {
 
     public static int updateForecastState(ItemStack stack, ServerLevel serverLevel) {
         int state = calculateWeatherState(serverLevel);
-        CustomData customData = CustomData.get(stack);
+        CustomData customData = com.lexovian.currentsoftrade.compat.CustomData.get(stack);
         CompoundTag tag = customData.copyTag();
         if (!tag.contains(TAG_WEATHER_STATE) || tag.getInt(TAG_WEATHER_STATE) != state) {
             tag.putInt(TAG_WEATHER_STATE, state);
-            CustomData.set(stack, CustomData.of(tag));
+            com.lexovian.currentsoftrade.compat.CustomData.set(stack, CustomData.of(tag));
         }
         return state;
     }
@@ -112,10 +112,8 @@ public class StormGlassItem extends Item {
     // --- Tooltip ---
 
     @Override
-    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level context, List<Component> tooltip, TooltipFlag tooltipFlag) {
-        tooltip.add(Component.translatable("tooltip.currents_of_trade.storm_glass.desc"));
-        tooltip.add(Component.translatable("tooltip.currents_of_trade.storm_glass.lore"));
+    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level level, List<Component> tooltip, TooltipFlag tooltipFlag) {
         tooltip.add(Component.translatable("tooltip.currents_of_trade.storm_glass_use_hint"));
-        super.appendHoverText(stack, context, tooltip, tooltipFlag);
+        super.appendHoverText(stack, level, tooltip, tooltipFlag);
     }
 }

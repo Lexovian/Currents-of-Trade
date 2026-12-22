@@ -1,5 +1,7 @@
 package com.lexovian.currentsoftrade.item;
 
+
+import net.minecraft.world.level.Level;
 import com.lexovian.currentsoftrade.CurrentsofTrade;
 import com.lexovian.currentsoftrade.entity.DriftingFlotsamEntity;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,9 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.WeakHashMap;
@@ -112,9 +112,13 @@ public class TrawlNetItem extends Item {
         }
 
         float yawRad = ship.getYRot() * Mth.DEG_TO_RAD;
-        double sternX = ship.getX() + Mth.sin(yawRad) * 3.4D;
+        double sternDist = (ship instanceof com.lexovian.currentsoftrade.entity.GalleonEntity) ? 4.25D
+                : (ship instanceof com.lexovian.currentsoftrade.entity.CargoBoatEntity) ? 3.95D
+                : (ship instanceof com.lexovian.currentsoftrade.entity.BrigEntity || ship instanceof com.lexovian.currentsoftrade.entity.TradeBoatEntity) ? 3.65D
+                : 3.00D;
+        double sternX = ship.getX() + Mth.sin(yawRad) * sternDist;
         double sternY = ship.getY() + 0.35D;
-        double sternZ = ship.getZ() - Mth.cos(yawRad) * 3.4D;
+        double sternZ = ship.getZ() - Mth.cos(yawRad) * sternDist;
 
         serverLevel.playSound(null, sternX, sternY, sternZ, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.PLAYERS, 0.75F, 1.05F);
         serverLevel.sendParticles(ParticleTypes.SPLASH, sternX, sternY, sternZ, 12, 0.5, 0.15, 0.5, 0.05);
@@ -180,8 +184,7 @@ public class TrawlNetItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag flag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.trawl_net.desc"));
+    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level level, List<Component> tooltipComponents, TooltipFlag flag) {
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.trawl_net.mount"));
         super.appendHoverText(stack, level, tooltipComponents, flag);
     }

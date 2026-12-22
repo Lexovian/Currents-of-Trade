@@ -509,7 +509,7 @@ public class WanderingSailorSpawner {
 
             ship = new SloopEntity(level, boatX, boatY, boatZ);
             ship.setMerchantShip(true);
-            applyTradeLeagueIdentity(ship, leagueId);
+            applyTradeLeagueIdentity(level, ship, leagueId);
             ship.setYRot(spot.yaw());
             ship.yRotO = spot.yaw();
             ship.setDeltaMovement(0, 0, 0);
@@ -584,83 +584,182 @@ public class WanderingSailorSpawner {
      * Outfits a naturally spawned Merchant Ship with its Maritime Trade League's flagship name,
      * dyed sail colors, heraldic stern banner, bow lantern, and copper hull trim.
      */
-    private static void applyTradeLeagueIdentity(SloopEntity ship, int leagueId) {
+    private static void applyTradeLeagueIdentity(ServerLevel level, SloopEntity ship, int leagueId) {
         ship.setCustomName(Component.translatable("ship.currents_of_trade.league_" + leagueId));
         ship.setCustomNameVisible(true);
+
+        // 1.20.1 banner patterns use BlockEntityTag.Patterns NBT via BannerPattern.Builder
 
         switch (leagueId) {
             case 0 -> { // Golden Levant Company — Orange sails, Gold/Orange Sun & Border Banner
                 ship.setSailColor(net.minecraft.world.item.DyeColor.ORANGE.getId());
                 ship.setBowLanternType(1);
                 ship.setCopperHull(true);
-                ship.setBannerStack(createPatternedBanner(
-                        net.minecraft.world.item.Items.ORANGE_BANNER,
-                        net.minecraft.world.level.block.entity.BannerPatterns.RHOMBUS_MIDDLE, net.minecraft.world.item.DyeColor.YELLOW,
-                        net.minecraft.world.level.block.entity.BannerPatterns.CURLY_BORDER, net.minecraft.world.item.DyeColor.YELLOW));
+                net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ORANGE_BANNER);
+                {
+                    net.minecraft.nbt.ListTag pats = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.RHOMBUS_MIDDLE, net.minecraft.world.item.DyeColor.YELLOW)
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.CURLY_BORDER, net.minecraft.world.item.DyeColor.YELLOW)
+                            .toListTag();
+                    banner.getOrCreateTagElement("BlockEntityTag").put("Patterns", pats);
+                }
+                ship.setBannerStack(banner);
             }
             case 1 -> { // Boreal Amber Hanse — Light Blue sails, Hanseatic Cross Banner
                 ship.setSailColor(net.minecraft.world.item.DyeColor.LIGHT_BLUE.getId());
                 ship.setBowLanternType(2);
                 ship.setCopperHull(true);
-                ship.setBannerStack(createPatternedBanner(
-                        net.minecraft.world.item.Items.LIGHT_BLUE_BANNER,
-                        net.minecraft.world.level.block.entity.BannerPatterns.STRAIGHT_CROSS, net.minecraft.world.item.DyeColor.WHITE,
-                        net.minecraft.world.level.block.entity.BannerPatterns.BORDER, net.minecraft.world.item.DyeColor.BLUE));
+                net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LIGHT_BLUE_BANNER);
+                {
+                    net.minecraft.nbt.ListTag pats = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.STRAIGHT_CROSS, net.minecraft.world.item.DyeColor.WHITE)
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.BORDER, net.minecraft.world.item.DyeColor.BLUE)
+                            .toListTag();
+                    banner.getOrCreateTagElement("BlockEntityTag").put("Patterns", pats);
+                }
+                ship.setBannerStack(banner);
             }
             case 2 -> { // Emerald Archipelago Guild — Lime sails, Green/Gold Diamond Banner
                 ship.setSailColor(net.minecraft.world.item.DyeColor.LIME.getId());
                 ship.setBowLanternType(1);
                 ship.setCopperHull(false);
-                ship.setBannerStack(createPatternedBanner(
-                        net.minecraft.world.item.Items.GREEN_BANNER,
-                        net.minecraft.world.level.block.entity.BannerPatterns.RHOMBUS_MIDDLE, net.minecraft.world.item.DyeColor.LIME,
-                        net.minecraft.world.level.block.entity.BannerPatterns.FLOWER, net.minecraft.world.item.DyeColor.YELLOW));
+                net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GREEN_BANNER);
+                {
+                    net.minecraft.nbt.ListTag pats = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.RHOMBUS_MIDDLE, net.minecraft.world.item.DyeColor.LIME)
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.FLOWER, net.minecraft.world.item.DyeColor.YELLOW)
+                            .toListTag();
+                    banner.getOrCreateTagElement("BlockEntityTag").put("Patterns", pats);
+                }
+                ship.setBannerStack(banner);
             }
             case 3 -> { // Imperial Jade Flotilla — Red sails, Imperial Gold Circle & Border Banner
                 ship.setSailColor(net.minecraft.world.item.DyeColor.RED.getId());
                 ship.setBowLanternType(1);
                 ship.setCopperHull(true);
-                ship.setBannerStack(createPatternedBanner(
-                        net.minecraft.world.item.Items.RED_BANNER,
-                        net.minecraft.world.level.block.entity.BannerPatterns.CIRCLE_MIDDLE, net.minecraft.world.item.DyeColor.YELLOW,
-                        net.minecraft.world.level.block.entity.BannerPatterns.BORDER, net.minecraft.world.item.DyeColor.YELLOW));
+                net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RED_BANNER);
+                {
+                    net.minecraft.nbt.ListTag pats = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.CIRCLE_MIDDLE, net.minecraft.world.item.DyeColor.YELLOW)
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.BORDER, net.minecraft.world.item.DyeColor.YELLOW)
+                            .toListTag();
+                    banner.getOrCreateTagElement("BlockEntityTag").put("Patterns", pats);
+                }
+                ship.setBannerStack(banner);
             }
             case 4 -> { // Crimson Privateer Syndicate — Black sails, Black/Red Saltire & Skull Banner
                 ship.setSailColor(net.minecraft.world.item.DyeColor.BLACK.getId());
                 ship.setBowLanternType(2);
                 ship.setCopperHull(true);
-                ship.setBannerStack(createPatternedBanner(
-                        net.minecraft.world.item.Items.BLACK_BANNER,
-                        net.minecraft.world.level.block.entity.BannerPatterns.CROSS, net.minecraft.world.item.DyeColor.RED,
-                        net.minecraft.world.level.block.entity.BannerPatterns.SKULL, net.minecraft.world.item.DyeColor.WHITE));
+                net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLACK_BANNER);
+                {
+                    net.minecraft.nbt.ListTag pats = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.CROSS, net.minecraft.world.item.DyeColor.RED)
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.SKULL, net.minecraft.world.item.DyeColor.WHITE)
+                            .toListTag();
+                    banner.getOrCreateTagElement("BlockEntityTag").put("Patterns", pats);
+                }
+                ship.setBannerStack(banner);
             }
-            default -> { // Azure Thalassocracy — Blue sails, Cyan Saltire & Gold Compass Banner
+            case 5 -> { // Azure Thalassocracy — Blue sails, Cyan Saltire & Gold Compass Banner
                 ship.setSailColor(net.minecraft.world.item.DyeColor.BLUE.getId());
                 ship.setBowLanternType(2);
                 ship.setCopperHull(true);
-                ship.setBannerStack(createPatternedBanner(
-                        net.minecraft.world.item.Items.BLUE_BANNER,
-                        net.minecraft.world.level.block.entity.BannerPatterns.CROSS, net.minecraft.world.item.DyeColor.LIGHT_BLUE,
-                        net.minecraft.world.level.block.entity.BannerPatterns.RHOMBUS_MIDDLE, net.minecraft.world.item.DyeColor.YELLOW));
+                net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BLUE_BANNER);
+                {
+                    net.minecraft.nbt.ListTag pats = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.CROSS, net.minecraft.world.item.DyeColor.LIGHT_BLUE)
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.RHOMBUS_MIDDLE, net.minecraft.world.item.DyeColor.YELLOW)
+                            .toListTag();
+                    banner.getOrCreateTagElement("BlockEntityTag").put("Patterns", pats);
+                }
+                ship.setBannerStack(banner);
+            }
+            case 6 -> { // Tyrian Merchant Republic — Purple sails, Royal Purple & Gold Stripe/Border Banner
+                ship.setSailColor(net.minecraft.world.item.DyeColor.PURPLE.getId());
+                ship.setBowLanternType(1);
+                ship.setCopperHull(true);
+                net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PURPLE_BANNER);
+                {
+                    net.minecraft.nbt.ListTag pats = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.STRIPE_DOWNRIGHT, net.minecraft.world.item.DyeColor.YELLOW)
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.CURLY_BORDER, net.minecraft.world.item.DyeColor.YELLOW)
+                            .toListTag();
+                    banner.getOrCreateTagElement("BlockEntityTag").put("Patterns", pats);
+                }
+                ship.setBannerStack(banner);
+            }
+            case 7 -> { // Ivory Coast Chartered Fleet — Yellow sails, Gold & Brown Chevron Banner
+                ship.setSailColor(net.minecraft.world.item.DyeColor.YELLOW.getId());
+                ship.setBowLanternType(1);
+                ship.setCopperHull(true);
+                net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.YELLOW_BANNER);
+                {
+                    net.minecraft.nbt.ListTag pats = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.TRIANGLE_BOTTOM, net.minecraft.world.item.DyeColor.BROWN)
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.CIRCLE_MIDDLE, net.minecraft.world.item.DyeColor.WHITE)
+                            .toListTag();
+                    banner.getOrCreateTagElement("BlockEntityTag").put("Patterns", pats);
+                }
+                ship.setBannerStack(banner);
+            }
+            case 8 -> { // Sunda Spice Armada — Green sails, Deep Green & Orange Sunburst Banner
+                ship.setSailColor(net.minecraft.world.item.DyeColor.GREEN.getId());
+                ship.setBowLanternType(1);
+                ship.setCopperHull(true);
+                net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GREEN_BANNER);
+                {
+                    net.minecraft.nbt.ListTag pats = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.STRIPE_MIDDLE, net.minecraft.world.item.DyeColor.ORANGE)
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.BORDER, net.minecraft.world.item.DyeColor.YELLOW)
+                            .toListTag();
+                    banner.getOrCreateTagElement("BlockEntityTag").put("Patterns", pats);
+                }
+                ship.setBannerStack(banner);
+            }
+            case 9 -> { // Sunstone Reef Syndicate — Magenta sails, Coral/Pearl Flower Banner
+                ship.setSailColor(net.minecraft.world.item.DyeColor.MAGENTA.getId());
+                ship.setBowLanternType(2);
+                ship.setCopperHull(false);
+                net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MAGENTA_BANNER);
+                {
+                    net.minecraft.nbt.ListTag pats = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.FLOWER, net.minecraft.world.item.DyeColor.WHITE)
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.CIRCLE_MIDDLE, net.minecraft.world.item.DyeColor.PINK)
+                            .toListTag();
+                    banner.getOrCreateTagElement("BlockEntityTag").put("Patterns", pats);
+                }
+                ship.setBannerStack(banner);
+            }
+            case 10 -> { // Ironfjord Whalers' Union — Light Gray sails, Steel & Cyan Nordic Cross Banner
+                ship.setSailColor(net.minecraft.world.item.DyeColor.LIGHT_GRAY.getId());
+                ship.setBowLanternType(2);
+                ship.setCopperHull(true);
+                net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GRAY_BANNER);
+                {
+                    net.minecraft.nbt.ListTag pats = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.STRAIGHT_CROSS, net.minecraft.world.item.DyeColor.CYAN)
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.BORDER, net.minecraft.world.item.DyeColor.LIGHT_GRAY)
+                            .toListTag();
+                    banner.getOrCreateTagElement("BlockEntityTag").put("Patterns", pats);
+                }
+                ship.setBannerStack(banner);
+            }
+            default -> { // 11: Alabaster Cartographic Society — White sails, White & Navy Compass Rose Banner
+                ship.setSailColor(net.minecraft.world.item.DyeColor.WHITE.getId());
+                ship.setBowLanternType(2);
+                ship.setCopperHull(false);
+                net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WHITE_BANNER);
+                {
+                    net.minecraft.nbt.ListTag pats = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.RHOMBUS_MIDDLE, net.minecraft.world.item.DyeColor.BLUE)
+                            .addPattern(net.minecraft.world.level.block.entity.BannerPatterns.GLOBE, net.minecraft.world.item.DyeColor.LIGHT_BLUE)
+                            .toListTag();
+                    banner.getOrCreateTagElement("BlockEntityTag").put("Patterns", pats);
+                }
+                ship.setBannerStack(banner);
             }
         }
-    }
-
-    private static net.minecraft.world.item.ItemStack createPatternedBanner(
-            net.minecraft.world.item.Item bannerItem,
-            net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.entity.BannerPattern> p1,
-            net.minecraft.world.item.DyeColor c1,
-            net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.entity.BannerPattern> p2,
-            net.minecraft.world.item.DyeColor c2) {
-        net.minecraft.world.item.ItemStack banner = new net.minecraft.world.item.ItemStack(bannerItem);
-        net.minecraft.nbt.ListTag patterns = new net.minecraft.world.level.block.entity.BannerPattern.Builder()
-                .addPattern(p1, c1)
-                .addPattern(p2, c2)
-                .toListTag();
-        net.minecraft.nbt.CompoundTag beTag = new net.minecraft.nbt.CompoundTag();
-        beTag.put("Patterns", patterns);
-        net.minecraft.world.item.BlockItem.setBlockEntityData(banner, net.minecraft.world.level.block.entity.BlockEntityType.BANNER, beTag);
-        return banner;
     }
 
     private static String resolveHarborName(ServerLevel level, BlockPos pos) {

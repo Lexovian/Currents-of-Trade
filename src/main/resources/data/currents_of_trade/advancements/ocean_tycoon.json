@@ -21,7 +21,9 @@
       "conditions": {
         "items": [
           {
-            "items": ["currents_of_trade:doubloon"],
+            "items": [
+              "currents_of_trade:doubloon"
+            ],
             "count": {
               "min": 64
             }

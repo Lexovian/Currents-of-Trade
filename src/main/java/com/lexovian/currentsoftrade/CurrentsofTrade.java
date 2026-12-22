@@ -443,6 +443,56 @@ public class CurrentsofTrade {
     public static final RegistryObject<com.lexovian.currentsoftrade.item.ShipRepairKitItem> SHIP_REPAIR_KIT =
             ITEMS.register("ship_repair_kit", () -> new com.lexovian.currentsoftrade.item.ShipRepairKitItem(new Item.Properties()));
 
+    // --- v1.1.0 Harbor Customs House, Market Stalls, Warships, Cannonball & 7 New Exotics ---
+    public static final RegistryObject<com.lexovian.currentsoftrade.block.PortExchangeBlock> PORT_EXCHANGE = BLOCKS.register(
+            "harbor_customs_house", () -> new com.lexovian.currentsoftrade.block.PortExchangeBlock(
+                    BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f, 4.0f).sound(SoundType.WOOD)));
+    public static final RegistryObject<BlockItem> PORT_EXCHANGE_ITEM =
+            ITEMS.register("harbor_customs_house", () -> new BlockItem(PORT_EXCHANGE.get(), new Item.Properties()));
+
+    public static final RegistryObject<com.lexovian.currentsoftrade.block.MarketStallBlock> SPICE_STALL = BLOCKS.register(
+            "spice_stall", () -> new com.lexovian.currentsoftrade.block.MarketStallBlock(
+                    com.lexovian.currentsoftrade.world.market.PortExchangeCatalog.StallCategory.SPICE,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.2f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistryObject<BlockItem> SPICE_STALL_ITEM =
+            ITEMS.register("spice_stall", () -> new BlockItem(SPICE_STALL.get(), new Item.Properties()));
+
+    public static final RegistryObject<com.lexovian.currentsoftrade.block.MarketStallBlock> LUXURY_STALL = BLOCKS.register(
+            "luxury_stall", () -> new com.lexovian.currentsoftrade.block.MarketStallBlock(
+                    com.lexovian.currentsoftrade.world.market.PortExchangeCatalog.StallCategory.LUXURY,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.2f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistryObject<BlockItem> LUXURY_STALL_ITEM =
+            ITEMS.register("luxury_stall", () -> new BlockItem(LUXURY_STALL.get(), new Item.Properties()));
+
+    public static final RegistryObject<com.lexovian.currentsoftrade.block.MarketStallBlock> RELIC_STALL = BLOCKS.register(
+            "relic_stall", () -> new com.lexovian.currentsoftrade.block.MarketStallBlock(
+                    com.lexovian.currentsoftrade.world.market.PortExchangeCatalog.StallCategory.RELIC,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.2f, 3.5f).sound(SoundType.WOOD)));
+    public static final RegistryObject<BlockItem> RELIC_STALL_ITEM =
+            ITEMS.register("relic_stall", () -> new BlockItem(RELIC_STALL.get(), new Item.Properties()));
+
+    public static final RegistryObject<com.lexovian.currentsoftrade.item.BrigItem> BRIG_ITEM =
+            ITEMS.register("brig", () -> new com.lexovian.currentsoftrade.item.BrigItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<com.lexovian.currentsoftrade.item.GalleonItem> GALLEON_ITEM =
+            ITEMS.register("galleon", () -> new com.lexovian.currentsoftrade.item.GalleonItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<com.lexovian.currentsoftrade.item.CannonballItem> CANNONBALL_ITEM =
+            ITEMS.register("cannonball", () -> new com.lexovian.currentsoftrade.item.CannonballItem(new Item.Properties().stacksTo(64)));
+
+    public static final RegistryObject<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> LAPIS_SCARAB =
+            ITEMS.register("lapis_scarab", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("lapis_scarab", new Item.Properties()));
+    public static final RegistryObject<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> AMBERGRIS_CHUNK =
+            ITEMS.register("ambergris_chunk", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("ambergris_chunk", new Item.Properties()));
+    public static final RegistryObject<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> EBONY_CARVING =
+            ITEMS.register("ebony_carving", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("ebony_carving", new Item.Properties()));
+    public static final RegistryObject<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> SILVER_GOBLET =
+            ITEMS.register("silver_goblet", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("silver_goblet", new Item.Properties()));
+    public static final RegistryObject<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> RED_CORAL_BRANCH =
+            ITEMS.register("red_coral_branch", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("red_coral_branch", new Item.Properties()));
+    public static final RegistryObject<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> TURQUOISE_AMULET =
+            ITEMS.register("turquoise_amulet", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("turquoise_amulet", new Item.Properties()));
+    public static final RegistryObject<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> MALACHITE_BOX =
+            ITEMS.register("malachite_box", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("malachite_box", new Item.Properties()));
+
     // --- Menu Types ---
     public static final RegistryObject<MenuType<AnchorPointMenu>> ANCHOR_POINT_MENU =
             MENUS.register("anchor_point", () -> IForgeMenuType.create(AnchorPointMenu::new));
@@ -455,6 +505,9 @@ public class CurrentsofTrade {
 
     public static final RegistryObject<MenuType<RequestTradeMenu>> REQUEST_TRADE_MENU =
             MENUS.register("request_trade", () -> new MenuType<>(RequestTradeMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final RegistryObject<MenuType<com.lexovian.currentsoftrade.world.inventory.PortExchangeMenu>> PORT_EXCHANGE_MENU =
+            MENUS.register("harbor_customs_house", () -> IForgeMenuType.create(com.lexovian.currentsoftrade.world.inventory.PortExchangeMenu::new));
 
     // --- Entity Types ---
     public static final RegistryObject<EntityType<TradeBoatEntity>> TRADE_BOAT =
@@ -479,6 +532,31 @@ public class CurrentsofTrade {
                             .sized(2.45F, 0.82F)
                             .clientTrackingRange(12)
                             .build("sloop")
+            );
+
+    public static final RegistryObject<EntityType<com.lexovian.currentsoftrade.entity.BrigEntity>> BRIG =
+            ENTITY_TYPES.register("brig", () ->
+                    EntityType.Builder.<com.lexovian.currentsoftrade.entity.BrigEntity>of(com.lexovian.currentsoftrade.entity.BrigEntity::new, MobCategory.MISC)
+                            .sized(2.65F, 0.85F)
+                            .clientTrackingRange(14)
+                            .build("brig")
+            );
+
+    public static final RegistryObject<EntityType<com.lexovian.currentsoftrade.entity.GalleonEntity>> GALLEON =
+            ENTITY_TYPES.register("galleon", () ->
+                    EntityType.Builder.<com.lexovian.currentsoftrade.entity.GalleonEntity>of(com.lexovian.currentsoftrade.entity.GalleonEntity::new, MobCategory.MISC)
+                            .sized(3.15F, 0.90F)
+                            .clientTrackingRange(16)
+                            .build("galleon")
+            );
+
+    public static final RegistryObject<EntityType<com.lexovian.currentsoftrade.entity.CannonballEntity>> CANNONBALL =
+            ENTITY_TYPES.register("cannonball", () ->
+                    EntityType.Builder.<com.lexovian.currentsoftrade.entity.CannonballEntity>of(com.lexovian.currentsoftrade.entity.CannonballEntity::new, MobCategory.MISC)
+                            .sized(0.42F, 0.42F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build("cannonball")
             );
 
     public static final RegistryObject<EntityType<WanderingSailorEntity>> WANDERING_SAILOR =
@@ -527,6 +605,10 @@ public class CurrentsofTrade {
                             .icon(() -> ANCHOR_POINT_ITEM.get().getDefaultInstance())
                             .displayItems((parameters, output) -> {
                                 output.accept(ANCHOR_POINT_ITEM.get());
+                                output.accept(PORT_EXCHANGE_ITEM.get());
+                                output.accept(SPICE_STALL_ITEM.get());
+                                output.accept(LUXURY_STALL_ITEM.get());
+                                output.accept(RELIC_STALL_ITEM.get());
                                 output.accept(LIGHTHOUSE_ITEM.get());
                                 output.accept(NAVIGATION_BUOY_ITEM.get());
                                 output.accept(HARBOR_BELL_ITEM.get());
@@ -563,6 +645,13 @@ public class CurrentsofTrade {
                                 output.accept(SCRIMSHAW_CARVING.get());
                                 output.accept(CLOVE_JAR.get());
                                 output.accept(VENETIAN_GLASS.get());
+                                output.accept(LAPIS_SCARAB.get());
+                                output.accept(AMBERGRIS_CHUNK.get());
+                                output.accept(EBONY_CARVING.get());
+                                output.accept(SILVER_GOBLET.get());
+                                output.accept(RED_CORAL_BRANCH.get());
+                                output.accept(TURQUOISE_AMULET.get());
+                                output.accept(MALACHITE_BOX.get());
                                 output.accept(ANIMAL_CAGE.get());
                                 output.accept(FISH_CRATE.get());
                                 output.accept(SALT_CRATE.get());
@@ -580,11 +669,14 @@ public class CurrentsofTrade {
                                 output.accept(CAPTAINS_SPYGLASS.get());
                                 output.accept(BOSUNS_WHISTLE.get());
                                 output.accept(SWIVEL_HARPOON.get());
+                                output.accept(CANNONBALL_ITEM.get());
                                 output.accept(TRADE_CHARTER.get());
                                 output.accept(GUILD_STRONGBOX.get());
                                 output.accept(TRADE_LEDGER.get());
                                 output.accept(SLOOP_ITEM.get());
+                                output.accept(BRIG_ITEM.get());
                                 output.accept(CARGO_BOAT_ITEM.get());
+                                output.accept(GALLEON_ITEM.get());
                                 output.accept(TRADE_BOAT_ITEM.get());
                             })
                             .build()

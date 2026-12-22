@@ -22,21 +22,23 @@ public class VillagePoolInjection {
 
     private static final String DOCK_STRUCTURE = "currents_of_trade:village/dock";
     private static final String DOCK_STREET_STRUCTURE = "currents_of_trade:village/dock_street";
-    private static final int DOCK_WEIGHT_HOUSES = 5;
-    private static final int DOCK_WEIGHT_TERMINATORS = 3;
+    private static final int DOCK_WEIGHT_HOUSES = 10;
+    private static final int DOCK_WEIGHT_TERMINATORS = 8;
 
     private static final String[] TARGET_VILLAGE_HOUSES_POOLS = {
             "minecraft:village/plains/houses",
             "minecraft:village/savanna/houses",
             "minecraft:village/taiga/houses",
-            "minecraft:village/desert/houses"
+            "minecraft:village/desert/houses",
+            "minecraft:village/snowy/houses"
     };
 
     private static final String[] TARGET_VILLAGE_TERMINATOR_POOLS = {
             "minecraft:village/plains/terminators",
             "minecraft:village/savanna/terminators",
             "minecraft:village/taiga/terminators",
-            "minecraft:village/desert/terminators"
+            "minecraft:village/desert/terminators",
+            "minecraft:village/snowy/terminators"
     };
 
     private static Field rawTemplatesField;
@@ -52,7 +54,7 @@ public class VillagePoolInjection {
         } catch (NoSuchFieldException e) {
             // Obfuscated / fallback names if ever needed
             for (Field f : StructureTemplatePool.class.getDeclaredFields()) {
-                if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) && List.class.isAssignableFrom(f.getType()) && f.getGenericType().getTypeName().contains("Pair")) {
+                if (List.class.isAssignableFrom(f.getType()) && f.getGenericType().getTypeName().contains("Pair")) {
                     rawTemplatesField = f;
                     rawTemplatesField.setAccessible(true);
                     break;
@@ -65,7 +67,7 @@ public class VillagePoolInjection {
             templatesField.setAccessible(true);
         } catch (NoSuchFieldException e) {
             for (Field f : StructureTemplatePool.class.getDeclaredFields()) {
-                if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) && ObjectArrayList.class.isAssignableFrom(f.getType())) {
+                if (ObjectArrayList.class.isAssignableFrom(f.getType())) {
                     templatesField = f;
                     templatesField.setAccessible(true);
                     break;
@@ -78,7 +80,7 @@ public class VillagePoolInjection {
             maxSizeField.setAccessible(true);
         } catch (NoSuchFieldException e) {
             for (Field f : StructureTemplatePool.class.getDeclaredFields()) {
-                if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) && f.getType() == int.class) {
+                if (f.getType() == int.class) {
                     maxSizeField = f;
                     maxSizeField.setAccessible(true);
                     break;
@@ -96,35 +98,32 @@ public class VillagePoolInjection {
         }
 
         Registry<StructureTemplatePool> poolRegistry = server.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
-        Holder<StructureProcessorList> processorList = Holder.direct(new StructureProcessorList(List.of(new CoastalWaterCheckProcessor())));
-        StructurePoolElement dockHousePiece = CoastalDockPoolElement.create(DOCK_STRUCTURE, processorList);
-        StructurePoolElement dockStreetPiece = CoastalDockPoolElement.create(DOCK_STREET_STRUCTURE, processorList);
 
-        int cfgWeight = (com.lexovian.currentsoftrade.Config.VILLAGE_DOCK_SPAWN_WEIGHT != null)
+        int configuredWeight = (com.lexovian.currentsoftrade.Config.VILLAGE_DOCK_SPAWN_WEIGHT != null)
                 ? com.lexovian.currentsoftrade.Config.VILLAGE_DOCK_SPAWN_WEIGHT.get() : DOCK_WEIGHT_HOUSES;
-        int houseWeight = Math.max(1, cfgWeight);
-        int terminatorWeight = Math.max(1, (houseWeight * 3) / 5);
+        int houseWeight = Math.max(1, configuredWeight);
+        int terminatorWeight = Math.max(4, (houseWeight * 4) / 5);
 
+        String[] villageTypes = { "plains", "savanna", "taiga", "desert", "snowy" };
         int injectedCount = 0;
-        for (String poolName : TARGET_VILLAGE_HOUSES_POOLS) {
-            StructureTemplatePool pool = poolRegistry.get(new ResourceLocation(poolName));
-            if (pool != null) {
-                if (injectPieceIntoPool(pool, dockHousePiece, DOCK_STRUCTURE, houseWeight)) {
-                    injectedCount++;
-                }
+        for (String villageType : villageTypes) {
+            Holder<StructureProcessorList> processorList = Holder.direct(
+                    new StructureProcessorList(List.of(new CoastalWaterCheckProcessor(villageType))));
+            StructurePoolElement dockHousePiece = CoastalDockPoolElement.create(DOCK_STRUCTURE, processorList);
+            StructurePoolElement dockStreetPiece = CoastalDockPoolElement.create(DOCK_STREET_STRUCTURE, processorList);
+
+            StructureTemplatePool housesPool = poolRegistry.get(new ResourceLocation("minecraft:village/" + villageType + "/houses"));
+            if (housesPool != null && injectPieceIntoPool(housesPool, dockHousePiece, DOCK_STRUCTURE, houseWeight)) {
+                injectedCount++;
+            }
+
+            StructureTemplatePool termPool = poolRegistry.get(new ResourceLocation("minecraft:village/" + villageType + "/terminators"));
+            if (termPool != null && injectPieceIntoPool(termPool, dockStreetPiece, DOCK_STREET_STRUCTURE, terminatorWeight)) {
+                injectedCount++;
             }
         }
 
-        for (String poolName : TARGET_VILLAGE_TERMINATOR_POOLS) {
-            StructureTemplatePool pool = poolRegistry.get(new ResourceLocation(poolName));
-            if (pool != null) {
-                if (injectPieceIntoPool(pool, dockStreetPiece, DOCK_STREET_STRUCTURE, terminatorWeight)) {
-                    injectedCount++;
-                }
-            }
-        }
-
-        LOGGER.info("[Currents of Trade] Injected village dock into {} village template pools (houses & terminators).", injectedCount);
+        LOGGER.info("[Currents of Trade] Injected biome-matched village docks into {} village template pools (houses & terminators).", injectedCount);
     }
 
     @SuppressWarnings("unchecked")

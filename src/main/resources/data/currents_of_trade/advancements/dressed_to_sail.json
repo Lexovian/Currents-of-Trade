@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "item": "currents_of_trade:captains_tricorne"
+      "item": "currents_of_trade:captains_pipe"
     },
     "title": {
       "translate": "advancement.currents_of_trade.dressed_to_sail.title"
@@ -21,7 +21,9 @@
       "conditions": {
         "items": [
           {
-            "items": ["currents_of_trade:captains_tricorne"]
+            "items": [
+              "currents_of_trade:captains_tricorne"
+            ]
           }
         ]
       }
@@ -31,15 +33,12 @@
       "conditions": {
         "items": [
           {
-            "items": ["currents_of_trade:captains_pipe"]
+            "items": [
+              "currents_of_trade:captains_pipe"
+            ]
           }
         ]
       }
     }
-  },
-  "requirements": [
-    ["has_tricorne"],
-    ["has_pipe"]
-  ]
+  }
 }
-

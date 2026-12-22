@@ -1,0 +1,21 @@
+{
+  "name": "Zıpkın, Trol Ağı ve Onarım",
+  "icon": "currents_of_trade:trawl_net",
+  "category": "currents_of_trade:shipwright",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(item)Döner Zıpkın:$() Deniz canavarlarına ve korsanlara otomatik ateş eder.$(br)$(li)$(item)Trol Ağı:$() Seyirde balık/ganimet toplar ve sudaki enkazı çeker.$(br)$(li)$(item)Gemi Onarım Kiti:$() Gövdeyi onarır ve 5 dk zift koruması (-%40 hasar) verir.$(br2)Zıpkın veya Trol Ağını sökmek için $(thing)Eğil + Makas$() kullanın."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:swivel_harpoon",
+      "recipe2": "currents_of_trade:trawl_net"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:ship_repair_kit"
+    }
+  ]
+}

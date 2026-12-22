@@ -4,7 +4,12 @@ import com.lexovian.currentsoftrade.client.gui.AnchorPointScreen;
 import com.lexovian.currentsoftrade.client.gui.RequestTradeScreen;
 import com.lexovian.currentsoftrade.client.gui.SendItemsScreen;
 import com.lexovian.currentsoftrade.client.gui.TravelScreen;
+import com.lexovian.currentsoftrade.client.gui.PortExchangeScreen;
+import com.lexovian.currentsoftrade.client.model.BrigModel;
+import com.lexovian.currentsoftrade.client.model.CargoBoatModel;
+import com.lexovian.currentsoftrade.client.model.GalleonModel;
 import com.lexovian.currentsoftrade.client.model.SloopModel;
+import com.lexovian.currentsoftrade.client.model.TradeBoatModel;
 import com.lexovian.currentsoftrade.client.renderer.SloopRenderer;
 import com.lexovian.currentsoftrade.compat.CustomData;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -60,6 +65,7 @@ public class CurrentsofTradeClient {
             MenuScreens.register(CurrentsofTrade.TRAVEL_MENU.get(), TravelScreen::new);
             MenuScreens.register(CurrentsofTrade.SEND_ITEMS_MENU.get(), SendItemsScreen::new);
             MenuScreens.register(CurrentsofTrade.REQUEST_TRADE_MENU.get(), RequestTradeScreen::new);
+            MenuScreens.register(CurrentsofTrade.PORT_EXCHANGE_MENU.get(), PortExchangeScreen::new);
         });
         CurrentsofTrade.LOGGER.info("Currents of Trade client setup completed.");
     }
@@ -69,6 +75,10 @@ public class CurrentsofTradeClient {
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(SloopModel.LAYER_LOCATION, SloopModel::createBodyLayer);
+        event.registerLayerDefinition(CargoBoatModel.LAYER_LOCATION, CargoBoatModel::createBodyLayer);
+        event.registerLayerDefinition(TradeBoatModel.LAYER_LOCATION, TradeBoatModel::createBodyLayer);
+        event.registerLayerDefinition(BrigModel.LAYER_LOCATION, BrigModel::createBodyLayer);
+        event.registerLayerDefinition(GalleonModel.LAYER_LOCATION, GalleonModel::createBodyLayer);
     }
 
     @SubscribeEvent
@@ -76,6 +86,10 @@ public class CurrentsofTradeClient {
         event.registerEntityRenderer(CurrentsofTrade.SLOOP.get(), SloopRenderer::new);
         event.registerEntityRenderer(CurrentsofTrade.TRADE_BOAT.get(), SloopRenderer::new);
         event.registerEntityRenderer(CurrentsofTrade.CARGO_BOAT.get(), SloopRenderer::new);
+        event.registerEntityRenderer(CurrentsofTrade.BRIG.get(), SloopRenderer::new);
+        event.registerEntityRenderer(CurrentsofTrade.GALLEON.get(), SloopRenderer::new);
+        event.registerEntityRenderer(CurrentsofTrade.CANNONBALL.get(),
+                net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(CurrentsofTrade.WANDERING_SAILOR.get(),
                 com.lexovian.currentsoftrade.client.renderer.WanderingSailorRenderer::new);
         event.registerEntityRenderer(CurrentsofTrade.DRIFTING_FLOTSAM.get(),

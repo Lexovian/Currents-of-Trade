@@ -31,6 +31,14 @@ public class SloopItem extends Item {
         super(properties);
     }
 
+    protected SloopEntity createShipEntity(Level level, double x, double y, double z) {
+        return new SloopEntity(level, x, y, z);
+    }
+
+    protected String getDescTranslationKey() {
+        return "item.currents_of_trade.sloop.desc";
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
@@ -93,7 +101,7 @@ public class SloopItem extends Item {
             }
 
             // Spawn the sloop at the water surface (offset up slightly so it floats cleanly)
-            SloopEntity sloop = new SloopEntity(level, spawnX, clickLoc.y + 0.1, spawnZ);
+            SloopEntity sloop = this.createShipEntity(level, spawnX, clickLoc.y + 0.1, spawnZ);
             sloop.setYRot(player.getYRot());
             sloop.loadUpgradesFromStack(itemstack);
 
@@ -121,9 +129,8 @@ public class SloopItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level context,
-                                List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("item.currents_of_trade.sloop.desc"));
+    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        tooltipComponents.add(Component.translatable(this.getDescTranslationKey()));
         com.lexovian.currentsoftrade.compat.CustomData customData =
                 com.lexovian.currentsoftrade.compat.CustomData.getOrNull(stack);
         if (customData != null) {
@@ -156,6 +163,6 @@ public class SloopItem extends Item {
             }
         }
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_customize_hint"));
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, level, tooltipComponents, tooltipFlag);
     }
 }

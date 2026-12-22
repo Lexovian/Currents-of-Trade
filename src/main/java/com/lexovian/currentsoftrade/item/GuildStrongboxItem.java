@@ -16,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -103,7 +102,14 @@ public class GuildStrongboxItem extends Item {
                 CurrentsofTrade.MYRRH_RESIN.get(),
                 CurrentsofTrade.SCRIMSHAW_CARVING.get(),
                 CurrentsofTrade.CLOVE_JAR.get(),
-                CurrentsofTrade.VENETIAN_GLASS.get()
+                CurrentsofTrade.VENETIAN_GLASS.get(),
+                CurrentsofTrade.LAPIS_SCARAB.get(),
+                CurrentsofTrade.AMBERGRIS_CHUNK.get(),
+                CurrentsofTrade.EBONY_CARVING.get(),
+                CurrentsofTrade.SILVER_GOBLET.get(),
+                CurrentsofTrade.RED_CORAL_BRANCH.get(),
+                CurrentsofTrade.TURQUOISE_AMULET.get(),
+                CurrentsofTrade.MALACHITE_BOX.get()
         };
         Item luxury = luxuryPool[rng.nextInt(luxuryPool.length)];
         int luxuryCount = 1 + rng.nextInt(2);
@@ -129,8 +135,7 @@ public class GuildStrongboxItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.guild_strongbox.desc"));
+    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.guild_strongbox.use"));
         super.appendHoverText(stack, level, tooltipComponents, tooltipFlag);
     }

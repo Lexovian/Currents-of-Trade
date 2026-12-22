@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WGW",
+    "RBR",
+    "IDI"
+  ],
+  "key": {
+    "W": {
+      "item": "minecraft:white_wool"
+    },
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "R": {
+      "item": "minecraft:barrel"
+    },
+    "B": {
+      "item": "currents_of_trade:brig"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "D": {
+      "item": "currents_of_trade:doubloon"
+    }
+  },
+  "result": {
+    "item": "currents_of_trade:galleon",
+    "count": 1
+  }
+}

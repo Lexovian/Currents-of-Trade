@@ -82,14 +82,21 @@ public enum MaritimeMarketEvent {
                     || deliveredCostA.is(CurrentsofTrade.SAFFRON_BUNDLE.get())
                     || deliveredCostA.is(CurrentsofTrade.SPICE_CRATE.get())
                     || deliveredCostA.is(CurrentsofTrade.MYRRH_RESIN.get())
-                    || deliveredCostA.is(CurrentsofTrade.CLOVE_JAR.get()));
+                    || deliveredCostA.is(CurrentsofTrade.CLOVE_JAR.get())
+                    || deliveredCostA.is(CurrentsofTrade.AMBERGRIS_CHUNK.get()));
             case SILK_PORCELAIN_BOOM -> (targetRegion == null || targetRegion == MaritimeTradeRegion.ARID || targetRegion == MaritimeTradeRegion.TROPICAL)
                     && (deliveredCostA.is(CurrentsofTrade.SILK_BALE.get())
                     || deliveredCostA.is(CurrentsofTrade.FINE_PORCELAIN.get())
                     || deliveredCostA.is(CurrentsofTrade.VELVET_BOLT.get())
                     || deliveredCostA.is(CurrentsofTrade.TYRIAN_PURPLE.get())
                     || deliveredCostA.is(CurrentsofTrade.VENETIAN_GLASS.get())
-                    || deliveredCostA.is(CurrentsofTrade.SCRIMSHAW_CARVING.get()));
+                    || deliveredCostA.is(CurrentsofTrade.SCRIMSHAW_CARVING.get())
+                    || deliveredCostA.is(CurrentsofTrade.LAPIS_SCARAB.get())
+                    || deliveredCostA.is(CurrentsofTrade.EBONY_CARVING.get())
+                    || deliveredCostA.is(CurrentsofTrade.SILVER_GOBLET.get())
+                    || deliveredCostA.is(CurrentsofTrade.RED_CORAL_BRANCH.get())
+                    || deliveredCostA.is(CurrentsofTrade.TURQUOISE_AMULET.get())
+                    || deliveredCostA.is(CurrentsofTrade.MALACHITE_BOX.get()));
             case TEA_CACAO_CRAZE -> (targetRegion == null || targetRegion == MaritimeTradeRegion.COLD || targetRegion == MaritimeTradeRegion.TEMPERATE)
                     && (deliveredCostA.is(CurrentsofTrade.TEA_BRICK.get())
                     || deliveredCostA.is(CurrentsofTrade.VANILLA_BUNDLE.get())

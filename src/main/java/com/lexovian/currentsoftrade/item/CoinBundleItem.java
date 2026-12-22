@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.InteractionResultHolder;
-import org.jetbrains.annotations.Nullable;
+import com.lexovian.currentsoftrade.compat.CustomData;
 
 import java.util.List;
 
@@ -33,13 +33,15 @@ public class CoinBundleItem extends Item {
     }
 
     public static int getStoredCoins(ItemStack stack) {
-        if (stack.isEmpty() || !stack.hasTag()) return 0;
-        return Mth.clamp(stack.getTag().getInt(TAG_COINS), 0, MAX_COINS);
+        if (stack.isEmpty()) return 0;
+        CustomData cd = com.lexovian.currentsoftrade.compat.CustomData.getOrNull(stack);
+        if (cd == null) return 0;
+        return Mth.clamp(cd.copyTag().getInt(TAG_COINS), 0, MAX_COINS);
     }
 
     public static void setStoredCoins(ItemStack stack, int count) {
         int clamped = Mth.clamp(count, 0, MAX_COINS);
-        stack.getOrCreateTag().putInt(TAG_COINS, clamped);
+        CustomData.update(stack, tag -> tag.putInt(TAG_COINS, clamped));
     }
 
     @Override
@@ -101,7 +103,9 @@ public class CoinBundleItem extends Item {
 
     @Override
     public boolean overrideOtherStackedOnMe(ItemStack bundle, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess access) {
-        if (action != ClickAction.SECONDARY || bundle.getCount() != 1 || !slot.allowModification(player)) {
+        if (action != ClickAction.SECONDARY || bundle.getCount() != 1 || !slot.allowModification(player)
+                || slot instanceof net.minecraft.world.inventory.ResultSlot
+                || slot instanceof net.minecraft.world.inventory.MerchantResultSlot) {
             return false;
         }
         int stored = getStoredCoins(bundle);
@@ -185,7 +189,7 @@ public class CoinBundleItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         int coins = getStoredCoins(stack);
         tooltip.add(Component.translatable("tooltip.currents_of_trade.coin_bundle.stored", coins, MAX_COINS));
         tooltip.add(Component.translatable("tooltip.currents_of_trade.coin_bundle.usage"));

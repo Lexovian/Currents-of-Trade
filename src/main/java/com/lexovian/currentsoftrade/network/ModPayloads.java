@@ -99,19 +99,57 @@ public class ModPayloads {
 
     // --- Execute Travel ---
 
-    public record ExecuteTravelPayload(BlockPos pos) {
+    public record ExecuteTravelPayload(BlockPos pos, int shipClass) {
         public void handle(PayloadContext context) {
             context.enqueueWork(() -> {
                 if (context.player() instanceof ServerPlayer player) {
                     if (player.containerMenu instanceof TravelMenu travelMenu) {
-                        boolean success = travelMenu.executeTravel(player);
+                        boolean success = travelMenu.executeTravel(player, shipClass);
                         if (success) {
                             player.closeContainer();
-                            player.displayClientMessage(Component.translatable("message.currents_of_trade.travel_success"), true);
                         } else {
                             player.displayClientMessage(Component.translatable("message.currents_of_trade.travel_failed"), true);
                         }
                     }
+                }
+            });
+        }
+    }
+
+    // --- Start Fast-Travel Voyage Departure (Space key) ---
+
+    public record StartVoyageDeparturePayload(int shipId) {
+        public void handle(PayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    if (player.getVehicle() instanceof com.lexovian.currentsoftrade.entity.TradeBoatEntity boat
+                            && boat.getId() == shipId
+                            && boat.canPlayerStartDeparture(player)) {
+                        boat.departNow();
+                    }
+                }
+            });
+        }
+    }
+
+    // --- Port Exchange / Market Stall Actions & Sync ---
+
+    public record PortExchangeActionPayload(BlockPos exchangePos, int action, int paramA, int paramB) {
+        public void handle(PayloadContext context) {
+            context.enqueueWork(() -> {
+                if (context.player() instanceof ServerPlayer player) {
+                    com.lexovian.currentsoftrade.world.inventory.PortExchangeMenu.handleAction(
+                            player, exchangePos, action, paramA, paramB);
+                }
+            });
+        }
+    }
+
+    public record PortExchangeSyncPayload(com.lexovian.currentsoftrade.world.inventory.PortExchangeMenu.SyncSnapshot snapshot) {
+        public void handle(PayloadContext context) {
+            context.enqueueWork(() -> {
+                if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+                    com.lexovian.currentsoftrade.client.ClientPayloadHandler.handlePortExchangeSync(snapshot);
                 }
             });
         }
@@ -350,6 +388,16 @@ public class ModPayloads {
 
     // --- Unload Ship Cargo to Nearby Harbor Depot ---
 
+    private static boolean isUnloadablePlayerShip(net.minecraft.world.entity.Entity e) {
+        if (e instanceof com.lexovian.currentsoftrade.entity.SloopEntity sloop) {
+            return !sloop.isCorsairShip() && !sloop.isMerchantShip();
+        }
+        if (e instanceof com.lexovian.currentsoftrade.entity.TradeBoatEntity tb) {
+            return !tb.isOutboundTradeMission();
+        }
+        return false;
+    }
+
     public record UnloadShipToHarborPayload(int entityId) {
         public void handle(PayloadContext context) {
             context.enqueueWork(() -> {
@@ -360,23 +408,24 @@ public class ModPayloads {
 
                     if (entityId >= 0) {
                         net.minecraft.world.entity.Entity e = level.getEntity(entityId);
-                        if (e instanceof net.minecraft.world.Container c && player.distanceToSqr(e) <= 256.0) {
+                        if (isUnloadablePlayerShip(e) && e instanceof net.minecraft.world.Container c && player.distanceToSqr(e) <= 256.0) {
                             shipContainer = c;
                             shipEntity = e;
                         }
                     }
                     if (shipContainer == null && player.containerMenu instanceof net.minecraft.world.inventory.ChestMenu chestMenu) {
-                        if (chestMenu.getContainer() instanceof net.minecraft.world.entity.Entity e && player.distanceToSqr(e) <= 256.0) {
+                        if (chestMenu.getContainer() instanceof net.minecraft.world.entity.Entity e
+                                && isUnloadablePlayerShip(e) && player.distanceToSqr(e) <= 256.0) {
                             shipContainer = chestMenu.getContainer();
                             shipEntity = e;
                         }
                     }
-                    if (shipContainer == null && player.getVehicle() instanceof net.minecraft.world.Container c) {
+                    if (shipContainer == null && isUnloadablePlayerShip(player.getVehicle())
+                            && player.getVehicle() instanceof net.minecraft.world.Container c) {
                         shipContainer = c;
                         shipEntity = player.getVehicle();
                     }
                     if (shipContainer == null || shipEntity == null) return;
-                    if (shipEntity instanceof com.lexovian.currentsoftrade.entity.TradeBoatEntity tb && tb.isOutboundTradeMission()) return;
 
                     BlockPos center = shipEntity.blockPosition();
                     BlockPos nearestAnchor = null;
@@ -449,6 +498,10 @@ public class ModPayloads {
         CHANNEL.sendToServer(payload);
     }
 
+    public static void sendToPlayer(ServerPlayer player, Object payload) {
+        CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player), payload);
+    }
+
     private static int nextId = 0;
 
     private static <T> void playToServer(Class<T> type, BiConsumer<T, FriendlyByteBuf> encoder,
@@ -462,11 +515,25 @@ public class ModPayloads {
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
+    private static <T> void playToClient(Class<T> type, BiConsumer<T, FriendlyByteBuf> encoder,
+                                         Function<FriendlyByteBuf, T> decoder, BiConsumer<T, PayloadContext> handler) {
+        CHANNEL.registerMessage(nextId++, type, encoder, decoder,
+                (T msg, Supplier<NetworkEvent.Context> sup) -> {
+                    NetworkEvent.Context ctx = sup.get();
+                    handler.accept(msg, new PayloadContext(ctx));
+                    ctx.setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
     public static void register() {
         playToServer(OpenTravelPayload.class,
                 (m, b) -> b.writeBlockPos(m.pos()), b -> new OpenTravelPayload(b.readBlockPos()), OpenTravelPayload::handle);
         playToServer(ExecuteTravelPayload.class,
-                (m, b) -> b.writeBlockPos(m.pos()), b -> new ExecuteTravelPayload(b.readBlockPos()), ExecuteTravelPayload::handle);
+                (m, b) -> { b.writeBlockPos(m.pos()); b.writeVarInt(m.shipClass()); },
+                b -> new ExecuteTravelPayload(b.readBlockPos(), b.readVarInt()), ExecuteTravelPayload::handle);
+        playToServer(StartVoyageDeparturePayload.class,
+                (m, b) -> b.writeVarInt(m.shipId()), b -> new StartVoyageDeparturePayload(b.readVarInt()), StartVoyageDeparturePayload::handle);
         playToServer(OpenSendItemsPayload.class,
                 (m, b) -> b.writeBlockPos(m.pos()), b -> new OpenSendItemsPayload(b.readBlockPos()), OpenSendItemsPayload::handle);
         playToServer(ExecuteSendCargoPayload.class,
@@ -507,6 +574,12 @@ public class ModPayloads {
         playToServer(ToggleAutoConvoyPayload.class,
                 (m, b) -> b.writeBlockPos(m.pos()),
                 b -> new ToggleAutoConvoyPayload(b.readBlockPos()), ToggleAutoConvoyPayload::handle);
+        playToServer(PortExchangeActionPayload.class,
+                (m, b) -> { b.writeBlockPos(m.exchangePos()); b.writeVarInt(m.action()); b.writeVarInt(m.paramA()); b.writeVarInt(m.paramB()); },
+                b -> new PortExchangeActionPayload(b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt()), PortExchangeActionPayload::handle);
+        playToClient(PortExchangeSyncPayload.class,
+                (m, b) -> m.snapshot().write(b),
+                b -> new PortExchangeSyncPayload(com.lexovian.currentsoftrade.world.inventory.PortExchangeMenu.SyncSnapshot.read(b)), PortExchangeSyncPayload::handle);
     }
 
     // --- Toggle Lv.4+ Scheduled Auto-Dispatch Convoy ---

@@ -11,11 +11,11 @@ public class Config {
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
     // --- Harbor & Voyage ---
+    public static final ForgeConfigSpec.BooleanValue ENABLE_ANCHOR_TRAVEL;
     public static final ForgeConfigSpec.IntValue MAX_VOYAGE_DISTANCE;
     public static final ForgeConfigSpec.IntValue VOYAGE_COOLDOWN_SECONDS;
     public static final ForgeConfigSpec.IntValue MIN_HARBOR_WATER_BLOCKS;
     public static final ForgeConfigSpec.IntValue MAX_HARBOR_TRADES;
-    public static final ForgeConfigSpec.BooleanValue ENABLE_ANCHOR_TRAVEL;
 
     // --- Ships & Navigation ---
     public static final ForgeConfigSpec.DoubleValue FAST_TRAVEL_BOAT_SPEED;
@@ -38,6 +38,10 @@ public class Config {
     static {
         BUILDER.comment("Harbor and voyage mechanics configuration").push("harbor");
 
+        ENABLE_ANCHOR_TRAVEL = BUILDER
+                .comment("Enable the 'Travel' fast-travel ship feature on Anchor Points. Set to false to use Anchor Points purely for cargo & trade logistics (default: true)")
+                .define("enableAnchorTravel", true);
+
         MAX_VOYAGE_DISTANCE = BUILDER
                 .comment("Maximum distance in blocks allowed for single-stage sea voyages (default: 6400 blocks)")
                 .defineInRange("maxVoyageDistance", 6400, 100, 100000);
@@ -53,10 +57,6 @@ public class Config {
         MAX_HARBOR_TRADES = BUILDER
                 .comment("Maximum number of trade offers an Anchor Point harbor can store (default: 12)")
                 .defineInRange("maxHarborTrades", 12, 1, 64);
-
-        ENABLE_ANCHOR_TRAVEL = BUILDER
-                .comment("Whether players can use the 'Travel' fast-travel ship feature at Anchor Points. Set to false to restrict Anchor Points to automated Cargo/Trade logistics only (default: true)")
-                .define("enableAnchorTravel", true);
 
         BUILDER.pop();
 
@@ -83,16 +83,16 @@ public class Config {
                 .defineInRange("wanderingSailorSpawnChance", 0.35, 0.0, 1.0);
 
         VILLAGE_DOCK_SPAWN_WEIGHT = BUILDER
-                .comment("Structure pool weight for coastal village harbor dock generation (default: 5, yielding ~70-80% spawn chance in coastal villages)")
-                .defineInRange("villageDockSpawnWeight", 5, 0, 1000);
+                .comment("Structure pool weight for coastal village harbor dock generation (default: 10)")
+                .defineInRange("villageDockSpawnWeight", 10, 0, 1000);
 
         ENABLE_CORSAIR_RAIDS = BUILDER
                 .comment("Enable hostile Corsair Raider Sloops spawning in open oceans (disabled automatically on Peaceful difficulty, default: true)")
                 .define("enableCorsairRaids", true);
 
         CORSAIR_SPAWN_INTERVAL = BUILDER
-                .comment("Interval in game ticks between open-ocean Corsair Raider checks (default: 14400 ticks / 12 minutes)")
-                .defineInRange("corsairSpawnInterval", 14400, 1200, 72000);
+                .comment("Cooldown in game ticks between open-ocean Corsair Raider spawns (default: 6000 ticks / 5 minutes)")
+                .defineInRange("corsairSpawnInterval", 6000, 1200, 72000);
 
         ENABLE_AUTO_CONVOYS = BUILDER
                 .comment("Enable scheduled automatic trade ship dispatches on Lv.4+ Anchor Points (default: true)")

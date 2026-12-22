@@ -1,0 +1,12 @@
+{
+  "name": "Yelken, Flama ve Gövde",
+  "icon": "currents_of_trade:tyrian_purple",
+  "category": "currents_of_trade:shipwright",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "5 geminin hepsi sağ tıkla şu yükseltmeleri alır:$(br)$(li)$(thing)Boyalar / Sur Moru / Ejderha Kanı:$() Tüm yelkenleri boyar (Su Kovası veya Sünger ile yıkanır).$(br)$(li)$(thing)Flama:$() Kıça takılır ve direk flamasını boyar (Makasla çıkar).$(br)$(li)$(thing)Fener / Ruh Feneri:$() Yolculara Gece Görüşü verir; Ruh Feneri gece/fırtınada hız katar (Makasla çıkar).$(br)$(li)$(thing)Bakır Blok:$() +%15 hız, -%50 gövde hasarı."
+    }
+  ]
+}

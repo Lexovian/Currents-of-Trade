@@ -21,11 +21,12 @@
       "conditions": {
         "items": [
           {
-            "items": ["currents_of_trade:lighthouse"]
+            "items": [
+              "currents_of_trade:lighthouse"
+            ]
           }
         ]
       }
     }
   }
 }
-

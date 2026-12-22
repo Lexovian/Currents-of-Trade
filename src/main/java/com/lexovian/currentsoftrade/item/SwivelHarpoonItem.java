@@ -1,5 +1,7 @@
 package com.lexovian.currentsoftrade.item;
 
+
+import net.minecraft.world.level.Level;
 import com.lexovian.currentsoftrade.CurrentsofTrade;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -21,11 +23,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -40,7 +40,7 @@ public class SwivelHarpoonItem extends Item {
 
     public static final double HARPOON_RANGE = 14.0D;
     public static final float HARPOON_DAMAGE = 10.0F;
-    public static final int FIRE_INTERVAL_TICKS = 45;
+    public static final int FIRE_INTERVAL_TICKS = 68;
 
     public static final TagKey<EntityType<?>> HARPOON_TARGETS =
             TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(CurrentsofTrade.MODID, "harpoon_targets"));
@@ -78,25 +78,44 @@ public class SwivelHarpoonItem extends Item {
             }
         }
 
-        // 2. Every FIRE_INTERVAL_TICKS: target nearest tagged sea monster or aquatic hostile within HARPOON_RANGE
-        if (ship.tickCount % FIRE_INTERVAL_TICKS != 0) return;
+        // 2. Naval combat fire rate, range & damage scale on Brig & Galleon warships
+        int fireInterval = FIRE_INTERVAL_TICKS;
+        double range = HARPOON_RANGE;
+        if (ship instanceof com.lexovian.currentsoftrade.entity.GalleonEntity) {
+            fireInterval = 44;
+            range = 18.0D;
+        } else if (ship instanceof com.lexovian.currentsoftrade.entity.BrigEntity) {
+            fireInterval = 54;
+            range = 16.0D;
+        }
+        if (ship.tickCount % fireInterval != 0) return;
 
-        AABB searchBox = ship.getBoundingBox().inflate(HARPOON_RANGE, 7.0D, HARPOON_RANGE);
+        AABB searchBox = ship.getBoundingBox().inflate(range, 7.0D, range);
         List<LivingEntity> threats = serverLevel.getEntitiesOfClass(LivingEntity.class, searchBox, e ->
                 e.isAlive()
                         && !e.isSpectator()
                         && !(e instanceof Player)
                         && !ship.hasPassenger(e)
                         && !e.getType().is(HARPOON_IGNORED)
-                        && (e.getType().is(HARPOON_TARGETS) || (e instanceof Monster && e.isInWaterOrBubble()))
+                        && (e.getType().is(HARPOON_TARGETS)
+                                || (e instanceof Monster && (e.isInWaterOrBubble()
+                                        || (e.getVehicle() instanceof com.lexovian.currentsoftrade.entity.SloopEntity s && s.isCorsairShip()))))
         );
         if (threats.isEmpty()) return;
 
-        // Compute bow turret muzzle position in world space
+        // Compute bow turret muzzle position in world space matched per ship class
         float yawRad = ship.getYRot() * Mth.DEG_TO_RAD;
-        double muzzleX = ship.getX() - Mth.sin(yawRad) * 3.1D;
-        double muzzleY = ship.getY() + 1.35D;
-        double muzzleZ = ship.getZ() + Mth.cos(yawRad) * 3.1D;
+        double turretFwd = (ship instanceof com.lexovian.currentsoftrade.entity.GalleonEntity) ? 4.20D
+                : (ship instanceof com.lexovian.currentsoftrade.entity.CargoBoatEntity) ? 4.08D
+                : (ship instanceof com.lexovian.currentsoftrade.entity.BrigEntity || ship instanceof com.lexovian.currentsoftrade.entity.TradeBoatEntity) ? 3.78D
+                : 3.03D;
+        double turretY = (ship instanceof com.lexovian.currentsoftrade.entity.GalleonEntity) ? 2.35D
+                : (ship instanceof com.lexovian.currentsoftrade.entity.CargoBoatEntity) ? 2.10D
+                : (ship instanceof com.lexovian.currentsoftrade.entity.BrigEntity || ship instanceof com.lexovian.currentsoftrade.entity.TradeBoatEntity) ? 2.02D
+                : 1.80D;
+        double muzzleX = ship.getX() - Mth.sin(yawRad) * turretFwd;
+        double muzzleY = ship.getY() + turretY;
+        double muzzleZ = ship.getZ() + Mth.cos(yawRad) * turretFwd;
         Vec3 muzzlePos = new Vec3(muzzleX, muzzleY, muzzleZ);
 
         LivingEntity nearest = null;
@@ -154,8 +173,7 @@ public class SwivelHarpoonItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.swivel_harpoon.desc"));
+    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.swivel_harpoon.mount"));
         super.appendHoverText(stack, level, tooltipComponents, tooltipFlag);
     }

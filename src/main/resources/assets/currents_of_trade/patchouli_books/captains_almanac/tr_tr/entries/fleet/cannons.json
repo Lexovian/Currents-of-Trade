@@ -1,0 +1,16 @@
+{
+  "name": "Deniz Topu Güllesi",
+  "icon": "currents_of_trade:cannonball",
+  "category": "currents_of_trade:fleet",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Sloop$() (1 top/yan), $(item)Brig$() (3 top/yan) veya $(item)Kalyon$() (4 top/yan) sürerken ya da güvertesindeyken $(item)Deniz Topu Güllesi$() ile sağ tıklayın.$(br2)Nişangah yönünde geniş ±48° açıyla salvo ateşler, ateşlenen her namlu için 1 gülle harcar, blok kırmaz ve Korsan gemilerine 2.5x hasar verir."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:cannonball"
+    }
+  ]
+}

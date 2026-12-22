@@ -64,10 +64,9 @@ public class SpiceSackItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level level, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.spice_sack_effect"));
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.spice_sack_hint"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.commodity.spice_sack.market"));
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        super.appendHoverText(stack, level, tooltipComponents, tooltipFlag);
     }
 }

@@ -1,0 +1,17 @@
+{
+  "name": "Anchor Point",
+  "icon": "currents_of_trade:anchor_point",
+  "category": "currents_of_trade:harbors",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Place an $(item)Anchor Point$() beside open water to create a harbor. Nearby unemployed villagers can take the $(thing)Harbormaster$() job.$(br2)Put chests or barrels directly next to the block so arriving ships and the $(thing)Unload$() button can drop items straight into storage.$(br2)$(thing)Fast Travel:$() Choose a Sloop (3 seats), Brig (5 seats, fastest), or Galleon (7 seats). The vessel waits at the dock so friends can hop aboard—press $(thing)SPACE$() when ready to set sail!"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:anchor_point",
+      "text": "Upgrade harbors from Lv.1 to Lv.5 in the Anchor Point menu to expand cargo capacity up to 54 slots and unlock Lv.2+ specializations."
+    }
+  ]
+}

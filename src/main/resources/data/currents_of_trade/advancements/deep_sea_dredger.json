@@ -21,11 +21,12 @@
       "conditions": {
         "items": [
           {
-            "items": ["currents_of_trade:salvage_dredge"]
+            "items": [
+              "currents_of_trade:salvage_dredge"
+            ]
           }
         ]
       }
     }
   }
 }
-

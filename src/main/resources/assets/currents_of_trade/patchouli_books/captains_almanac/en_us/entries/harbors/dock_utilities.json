@@ -1,0 +1,22 @@
+{
+  "name": "Dock Blocks",
+  "icon": "currents_of_trade:lighthouse",
+  "category": "currents_of_trade:harbors",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(item)Lighthouse:$() Speeds up nearby ships and lights the coast.$(br)$(li)$(item)Harbor Bell:$() Emits redstone when a ship arrives; right-click for fleet status.$(br)$(li)$(item)Navigation Buoy:$() Floats on water to mark channels.$(br)$(li)$(item)Mooring Bollard:$() Right-click to tie up or release the nearest ship within 12 blocks."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:lighthouse",
+      "recipe2": "currents_of_trade:harbor_bell"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:navigation_buoy",
+      "recipe2": "currents_of_trade:mooring_bollard"
+    }
+  ]
+}

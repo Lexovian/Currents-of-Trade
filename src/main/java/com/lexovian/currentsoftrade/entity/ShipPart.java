@@ -2,6 +2,7 @@ package com.lexovian.currentsoftrade.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -28,8 +29,29 @@ import java.util.List;
  */
 public class ShipPart<T extends Entity> extends PartEntity<T> {
 
-    /** Spine offsets (blocks forward of ship origin; negative = aft toward stern, positive = forward toward bow). */
-    public static final double[] DECK_PART_OFFSETS = { -2.05D, -0.95D, 0.55D, 2.10D, 3.35D };
+    /** Default spine offsets (medium ships: Trade Ship & Brigantine). */
+    public static final double[] DECK_PART_OFFSETS = { -2.10D, -1.00D, 0.55D, 2.15D, 3.55D };
+    private static final double[] SLOOP_OFFSETS    = { -1.75D, -0.75D, 0.55D, 1.80D, 2.85D };
+    private static final double[] CARGO_OFFSETS    = { -2.45D, -1.15D, 0.60D, 2.35D, 3.85D };
+    private static final double[] GALLEON_OFFSETS  = { -2.75D, -1.25D, 0.65D, 2.55D, 4.15D };
+
+    private static double[] getOffsetsForShip(Entity parent) {
+        if (parent instanceof GalleonEntity) return GALLEON_OFFSETS;
+        if (parent instanceof CargoBoatEntity) return CARGO_OFFSETS;
+        if (parent instanceof BrigEntity) return DECK_PART_OFFSETS;
+        if (parent instanceof TradeBoatEntity t) {
+            if (t.isVoyageShip()) {
+                return switch (t.getVoyageShipClass()) {
+                    case 2 -> GALLEON_OFFSETS;
+                    case 1 -> DECK_PART_OFFSETS;
+                    default -> SLOOP_OFFSETS;
+                };
+            }
+            return DECK_PART_OFFSETS;
+        }
+        if (parent instanceof SloopEntity s && s.isMerchantShip()) return DECK_PART_OFFSETS;
+        return SLOOP_OFFSETS;
+    }
 
     private final EntityDimensions dimensions;
 
@@ -48,12 +70,30 @@ public class ShipPart<T extends Entity> extends PartEntity<T> {
 
     @SuppressWarnings("unchecked")
     public static <T extends Entity> ShipPart<T>[] createShipDeckParts(T parent) {
+        if (parent instanceof GalleonEntity) {
+            return new ShipPart[]{
+                    new ShipPart<>(parent, 2.85F, 1.82F), // 0: High Poop Deck & Royal Stern Castle
+                    new ShipPart<>(parent, 2.85F, 1.24F), // 1: Quarterdeck Helm
+                    new ShipPart<>(parent, 2.95F, 0.84F), // 2: Deep Midship Gun Waist
+                    new ShipPart<>(parent, 2.65F, 1.28F), // 3: Elevated Royal Forecastle
+                    new ShipPart<>(parent, 1.75F, 1.28F)  // 4: Tapered Beakhead Prow
+            };
+        }
+        if (parent instanceof CargoBoatEntity) {
+            return new ShipPart[]{
+                    new ShipPart<>(parent, 2.65F, 1.20F), // 0: Aft Poop Cabin
+                    new ShipPart<>(parent, 2.70F, 1.20F), // 1: Quarterdeck
+                    new ShipPart<>(parent, 2.80F, 0.84F), // 2: Wide Cargo Well
+                    new ShipPart<>(parent, 2.45F, 1.05F), // 3: Foredeck
+                    new ShipPart<>(parent, 1.60F, 1.05F)  // 4: Heavy Bow Stem
+            };
+        }
         return new ShipPart[]{
-                new ShipPart<>(parent, 2.30F, 1.18F), // 0: Aft Quarterdeck & Stern Helm
-                new ShipPart<>(parent, 2.35F, 1.18F), // 1: Forward Quarterdeck & Stairs
-                new ShipPart<>(parent, 2.45F, 0.82F), // 2: Main Midship Waist Deck
-                new ShipPart<>(parent, 2.20F, 0.82F), // 3: Foredeck
-                new ShipPart<>(parent, 1.45F, 0.82F)  // 4: Tapered Bow Stem
+                new ShipPart<>(parent, 2.25F, 1.22F), // 0: Aft Quarterdeck & Stern Helm
+                new ShipPart<>(parent, 2.30F, 1.20F), // 1: Forward Quarterdeck & Stairs
+                new ShipPart<>(parent, 2.40F, 0.82F), // 2: Main Midship Waist Deck
+                new ShipPart<>(parent, 2.15F, 0.86F), // 3: Foredeck
+                new ShipPart<>(parent, 1.40F, 0.90F)  // 4: Tapered Bow Stem
         };
     }
 
@@ -61,9 +101,10 @@ public class ShipPart<T extends Entity> extends PartEntity<T> {
         double yawRad = Math.toRadians(parent.getYRot());
         double sin = Math.sin(yawRad);
         double cos = Math.cos(yawRad);
-        int count = Math.min(parts.length, DECK_PART_OFFSETS.length);
+        double[] offsets = getOffsetsForShip(parent);
+        int count = Math.min(parts.length, offsets.length);
         for (int i = 0; i < count; i++) {
-            double forward = DECK_PART_OFFSETS[i];
+            double forward = offsets[i];
             double px = parent.getX() - forward * sin;
             double pz = parent.getZ() + forward * cos;
             parts[i].moveTo(px, parent.getY(), pz);
@@ -79,8 +120,8 @@ public class ShipPart<T extends Entity> extends PartEntity<T> {
         if (ship.isRemoved()) return;
 
         AABB searchBox = new AABB(
-                ship.getX() - 4.6D, ship.getY() + 0.30D, ship.getZ() - 4.6D,
-                ship.getX() + 4.6D, ship.getY() + 3.40D, ship.getZ() + 4.6D
+                ship.getX() - 6.5D, ship.getY() + 0.30D, ship.getZ() - 6.5D,
+                ship.getX() + 6.5D, ship.getY() + 4.40D, ship.getZ() + 6.5D
         );
         List<Entity> candidates = ship.level().getEntities(ship, searchBox,
                 e -> !(e instanceof ShipPart<?>)
@@ -192,26 +233,31 @@ public class ShipPart<T extends Entity> extends PartEntity<T> {
         double cos = Math.cos(yawRad);
 
         double preferredForward = -(passenger.getX() - ship.getX()) * sin + (passenger.getZ() - ship.getZ()) * cos;
+        boolean isGalleon = ship instanceof GalleonEntity;
+        double qDeckY = isGalleon ? 1.26D : 1.24D;
+        double wDeckY = 0.86D;
+        double fDeckY = isGalleon ? 1.30D : (ship instanceof CargoBoatEntity ? 1.10D : 0.88D);
+        double fSpotFwd = isGalleon ? 3.55D : 2.05D;
 
         double[][] deckCandidates;
         if (preferredForward < -0.5D) {
             deckCandidates = new double[][]{
-                    { -1.85D, 0.0D, 1.19D },
-                    { -1.15D, 0.0D, 1.19D },
-                    {  0.55D, 0.0D, 0.83D },
-                    {  1.95D, 0.0D, 0.83D }
+                    { -1.85D, 0.0D, qDeckY },
+                    { -1.15D, 0.0D, qDeckY },
+                    {  0.55D, 0.0D, wDeckY },
+                    { fSpotFwd, 0.0D, fDeckY }
             };
-        } else if (preferredForward < 1.4D) {
+        } else if (preferredForward < 2.2D) {
             deckCandidates = new double[][]{
-                    {  0.60D, 0.0D, 0.83D },
-                    {  1.95D, 0.0D, 0.83D },
-                    { -1.85D, 0.0D, 1.19D }
+                    {  0.60D, 0.0D, wDeckY },
+                    { fSpotFwd, 0.0D, fDeckY },
+                    { -1.85D, 0.0D, qDeckY }
             };
         } else {
             deckCandidates = new double[][]{
-                    {  2.05D, 0.0D, 0.83D },
-                    {  0.60D, 0.0D, 0.83D },
-                    { -1.85D, 0.0D, 1.19D }
+                    { fSpotFwd, 0.0D, fDeckY },
+                    {  0.60D, 0.0D, wDeckY },
+                    { -1.85D, 0.0D, qDeckY }
             };
         }
 

@@ -43,6 +43,24 @@ import java.util.Optional;
 @EventBusSubscriber(modid = CurrentsofTrade.MODID, value = Dist.CLIENT)
 public class ModClientEvents {
 
+    private static boolean wasJumpKeyDown = false;
+
+    @SubscribeEvent
+    public static void onClientTick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+        boolean jumpDown = mc.options != null && mc.options.keyJump.isDown();
+        if (jumpDown && !wasJumpKeyDown && mc.screen == null && mc.player != null) {
+            if (mc.player.getVehicle() instanceof TradeBoatEntity boat
+                    && boat.isVoyageShip()
+                    && boat.isAwaitingDeparture()) {
+                com.lexovian.currentsoftrade.network.ModPayloads.sendToServer(
+                        new com.lexovian.currentsoftrade.network.ModPayloads.StartVoyageDeparturePayload(boat.getId()));
+            }
+        }
+        wasJumpKeyDown = jumpDown;
+    }
+
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
@@ -154,8 +172,10 @@ public class ModClientEvents {
         if (bestTarget != null && bestTarget != mc.player.getVehicle()) {
             int meters = Math.max(1, (int) Math.round(eye.distanceTo(bestTarget.position())));
             if (bestTarget instanceof SloopEntity sloop) {
-                accent = 0xFFD54F;
-                lines.add(Component.literal("⛵ ").append(sloop.getDisplayName()).append(Component.literal(" §7(" + meters + "m)")));
+                boolean hostileCorsair = sloop.isCorsairShip();
+                accent = hostileCorsair ? 0xE53935 : 0xFFD54F;
+                String prefix = hostileCorsair ? "☠ " : "⛵ ";
+                lines.add(Component.literal(prefix).append(sloop.getDisplayName()).append(Component.literal(" §7(" + meters + "m)")));
                 int maxHp = 40;
                 int curHp = Math.max(1, Math.round(maxHp - sloop.getDamage()));
                 lines.add(Component.translatable("hud.currents_of_trade.recon.ship_status",

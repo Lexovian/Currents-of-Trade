@@ -1,0 +1,21 @@
+{
+  "name": "Harpoon, Trawl & Repair",
+  "icon": "currents_of_trade:trawl_net",
+  "category": "currents_of_trade:shipwright",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(item)Swivel Harpoon:$() Auto-fires at hostile water mobs and Corsair crew.$(br)$(li)$(item)Trawl Net:$() Collects fish/loot while sailing and pulls in nearby water flotsam.$(br)$(li)$(item)Ship Repair Kit:$() Restores hull HP and applies 5 min of caulking (-40% damage).$(br2)Use $(thing)Sneak + Shears$() to detach Harpoons or Trawl Nets."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:swivel_harpoon",
+      "recipe2": "currents_of_trade:trawl_net"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:ship_repair_kit"
+    }
+  ]
+}

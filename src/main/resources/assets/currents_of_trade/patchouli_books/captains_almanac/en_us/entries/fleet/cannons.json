@@ -1,0 +1,16 @@
+{
+  "name": "Naval Cannonball",
+  "icon": "currents_of_trade:cannonball",
+  "category": "currents_of_trade:fleet",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Right-click with a $(item)Naval Cannonball$() while steering or standing on a $(item)Sloop$() (1/side), $(item)Brig$() (3/side), or $(item)Galleon$() (4/side).$(br2)Aims across a wide ±48° arc toward your crosshair, uses 1 cannonball per barrel fired, never breaks blocks, and deals 2.5x damage to Corsair ships."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:cannonball"
+    }
+  ]
+}

@@ -24,7 +24,7 @@
     }
   },
   "result": {
-    "count": 1,
-    "item": "currents_of_trade:route_journal"
+    "item": "currents_of_trade:route_journal",
+    "count": 1
   }
 }
