@@ -125,10 +125,13 @@ public class CoastalDockPoolElement extends LegacySinglePoolElement {
         if (placed) {
             try {
                 StructurePlaceSettings settings = this.getSettings(rotation, box, liquidSettings, keepJigsaws);
-                BlockPos anchorWorldPos = StructureTemplate.calculateRelativePosition(settings, new BlockPos(3, 2, 2)).offset(offset);
-                if (level.hasChunk(anchorWorldPos.getX() >> 4, anchorWorldPos.getZ() >> 4)
+                BlockPos villagerPos = StructureTemplate.calculateRelativePosition(settings, new BlockPos(3, 2, 4)).offset(offset);
+                BlockPos anchorWorldPos = StructureTemplate.calculateRelativePosition(settings, new BlockPos(7, 2, 6)).offset(offset);
+                // Strictly spawn the Harbormaster ONCE — only during the single chunk pass that owns villagerPos
+                if (box.isInside(villagerPos)
+                        && level.hasChunk(villagerPos.getX() >> 4, villagerPos.getZ() >> 4)
+                        && level.hasChunk(anchorWorldPos.getX() >> 4, anchorWorldPos.getZ() >> 4)
                         && level.getBlockState(anchorWorldPos).is(CurrentsofTrade.ANCHOR_POINT.get())) {
-                    BlockPos villagerPos = StructureTemplate.calculateRelativePosition(settings, new BlockPos(4, 2, 5)).offset(offset);
                     Villager villager = EntityType.VILLAGER.create(level.getLevel());
                     if (villager != null) {
                         villager.moveTo(villagerPos.getX() + 0.5, villagerPos.getY(), villagerPos.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);

@@ -61,7 +61,6 @@ public class TyrianPurpleItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.tyrian_purple_desc"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.tyrian_purple_hint"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.commodity.tyrian_purple.market"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);

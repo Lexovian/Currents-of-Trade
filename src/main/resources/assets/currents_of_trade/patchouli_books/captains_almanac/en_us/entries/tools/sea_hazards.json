@@ -1,0 +1,12 @@
+{
+  "name": "Corsairs & Sea Loot",
+  "icon": "currents_of_trade:message_in_a_bottle",
+  "category": "currents_of_trade:tools",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(thing)Corsair Sloops$() (3 crew), $(thing)Brigs$() (5 crew), and $(thing)Dreadnought Galleons$() (7 crew) patrol oceans on non-Peaceful difficulties, firing broadside cannons and flaming arrow volleys. Sinking them drops Doubloons, exotic goods, cannonballs, and Guild Reputation.$(br2)$(thing)Drifting Flotsam$() floats in oceans and can be broken or scooped by a Trawl Net.$(br2)Craft a $(item)Message in a Bottle$() with Paper and a Compass to decode a buried treasure map."
+    }
+  ]
+}

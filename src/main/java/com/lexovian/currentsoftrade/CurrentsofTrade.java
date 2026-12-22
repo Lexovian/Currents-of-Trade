@@ -200,6 +200,46 @@ public class CurrentsofTrade {
                     BlockEntityType.Builder.of(com.lexovian.currentsoftrade.block.entity.LighthouseBlockEntity::new, LIGHTHOUSE.get()).build(null)
             );
 
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.PortExchangeBlock> PORT_EXCHANGE = BLOCKS.registerBlock(
+            "harbor_customs_house",
+            com.lexovian.currentsoftrade.block.PortExchangeBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5f, 4.0f)
+                    .sound(SoundType.WOOD)
+    );
+    public static final DeferredItem<BlockItem> PORT_EXCHANGE_ITEM = ITEMS.registerSimpleBlockItem("harbor_customs_house", PORT_EXCHANGE);
+
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.MarketStallBlock> SPICE_STALL = BLOCKS.registerBlock(
+            "spice_stall",
+            props -> new com.lexovian.currentsoftrade.block.MarketStallBlock(com.lexovian.currentsoftrade.world.market.PortExchangeCatalog.StallCategory.SPICE, props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.2f, 3.5f)
+                    .sound(SoundType.WOOD)
+    );
+    public static final DeferredItem<BlockItem> SPICE_STALL_ITEM = ITEMS.registerSimpleBlockItem("spice_stall", SPICE_STALL);
+
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.MarketStallBlock> LUXURY_STALL = BLOCKS.registerBlock(
+            "luxury_stall",
+            props -> new com.lexovian.currentsoftrade.block.MarketStallBlock(com.lexovian.currentsoftrade.world.market.PortExchangeCatalog.StallCategory.LUXURY, props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.2f, 3.5f)
+                    .sound(SoundType.WOOD)
+    );
+    public static final DeferredItem<BlockItem> LUXURY_STALL_ITEM = ITEMS.registerSimpleBlockItem("luxury_stall", LUXURY_STALL);
+
+    public static final DeferredBlock<com.lexovian.currentsoftrade.block.MarketStallBlock> RELIC_STALL = BLOCKS.registerBlock(
+            "relic_stall",
+            props -> new com.lexovian.currentsoftrade.block.MarketStallBlock(com.lexovian.currentsoftrade.world.market.PortExchangeCatalog.StallCategory.RELIC, props),
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.2f, 3.5f)
+                    .sound(SoundType.WOOD)
+    );
+    public static final DeferredItem<BlockItem> RELIC_STALL_ITEM = ITEMS.registerSimpleBlockItem("relic_stall", RELIC_STALL);
+
     // --- Core Navigation & Vessels ---
     public static final DeferredItem<NauticalChartItem> NAUTICAL_CHART =
             ITEMS.registerItem("nautical_chart", NauticalChartItem::new, new Item.Properties().stacksTo(1));
@@ -215,6 +255,12 @@ public class CurrentsofTrade {
 
     public static final DeferredItem<SloopItem> SLOOP_ITEM =
             ITEMS.registerItem("sloop", SloopItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.BrigItem> BRIG_ITEM =
+            ITEMS.registerItem("brig", com.lexovian.currentsoftrade.item.BrigItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.GalleonItem> GALLEON_ITEM =
+            ITEMS.registerItem("galleon", com.lexovian.currentsoftrade.item.GalleonItem::new, new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<CargoBoatItem> CARGO_BOAT_ITEM =
             ITEMS.registerItem("cargo_boat", CargoBoatItem::new, new Item.Properties().stacksTo(1));
@@ -370,6 +416,10 @@ public class CurrentsofTrade {
     public static final DeferredItem<com.lexovian.currentsoftrade.item.TrawlNetItem> TRAWL_NET =
             ITEMS.registerItem("trawl_net", com.lexovian.currentsoftrade.item.TrawlNetItem::new, new Item.Properties().stacksTo(16));
 
+    /** Cast-Iron Naval Cannonball — right-click aboard a Brig or Galleon to unleash a broadside volley! */
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.CannonballItem> CANNONBALL_ITEM =
+            ITEMS.registerItem("cannonball", com.lexovian.currentsoftrade.item.CannonballItem::new, new Item.Properties().stacksTo(64));
+
     // --- Exotic Regional Trade Commodities (v1.0.8) ---
     public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> INDIGO_DYE_CAKE =
             ITEMS.register("indigo_dye_cake", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("indigo_dye_cake", new Item.Properties()));
@@ -387,6 +437,21 @@ public class CurrentsofTrade {
             ITEMS.register("clove_jar", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("clove_jar", new Item.Properties()));
     public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> VENETIAN_GLASS =
             ITEMS.register("venetian_glass", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("venetian_glass", new Item.Properties()));
+    // --- Exotic Regional Trade Commodities (v1.1.0) ---
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> LAPIS_SCARAB =
+            ITEMS.register("lapis_scarab", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("lapis_scarab", new Item.Properties()));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> AMBERGRIS_CHUNK =
+            ITEMS.register("ambergris_chunk", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("ambergris_chunk", new Item.Properties()));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> EBONY_CARVING =
+            ITEMS.register("ebony_carving", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("ebony_carving", new Item.Properties()));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> SILVER_GOBLET =
+            ITEMS.register("silver_goblet", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("silver_goblet", new Item.Properties()));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> RED_CORAL_BRANCH =
+            ITEMS.register("red_coral_branch", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("red_coral_branch", new Item.Properties()));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> TURQUOISE_AMULET =
+            ITEMS.register("turquoise_amulet", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("turquoise_amulet", new Item.Properties()));
+    public static final DeferredItem<com.lexovian.currentsoftrade.item.ExoticTradeGoodItem> MALACHITE_BOX =
+            ITEMS.register("malachite_box", () -> new com.lexovian.currentsoftrade.item.ExoticTradeGoodItem("malachite_box", new Item.Properties()));
     public static final DeferredItem<com.lexovian.currentsoftrade.item.AnimalCageItem> ANIMAL_CAGE =
             ITEMS.register("animal_cage", () -> new com.lexovian.currentsoftrade.item.AnimalCageItem(new Item.Properties()));
     // --- Placeable Bulk Trade Crates & Dock Utilities (v1.0.9) ---
@@ -442,6 +507,10 @@ public class CurrentsofTrade {
     public static final DeferredHolder<MenuType<?>, MenuType<RequestTradeMenu>> REQUEST_TRADE_MENU =
             MENUS.register("request_trade", () -> new MenuType<>(RequestTradeMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.lexovian.currentsoftrade.world.inventory.PortExchangeMenu>> PORT_EXCHANGE_MENU =
+            MENUS.register("harbor_customs_house", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(
+                    com.lexovian.currentsoftrade.world.inventory.PortExchangeMenu::new));
+
     // --- Entity Types ---
     public static final DeferredHolder<EntityType<?>, EntityType<TradeBoatEntity>> TRADE_BOAT =
             ENTITY_TYPES.register("trade_boat", () ->
@@ -465,6 +534,31 @@ public class CurrentsofTrade {
                             .sized(2.45F, 0.82F)
                             .clientTrackingRange(12)
                             .build("sloop")
+            );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.lexovian.currentsoftrade.entity.BrigEntity>> BRIG =
+            ENTITY_TYPES.register("brig", () ->
+                    EntityType.Builder.<com.lexovian.currentsoftrade.entity.BrigEntity>of(com.lexovian.currentsoftrade.entity.BrigEntity::new, MobCategory.MISC)
+                            .sized(2.45F, 0.82F)
+                            .clientTrackingRange(12)
+                            .build("brig")
+            );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.lexovian.currentsoftrade.entity.GalleonEntity>> GALLEON =
+            ENTITY_TYPES.register("galleon", () ->
+                    EntityType.Builder.<com.lexovian.currentsoftrade.entity.GalleonEntity>of(com.lexovian.currentsoftrade.entity.GalleonEntity::new, MobCategory.MISC)
+                            .sized(2.45F, 0.82F)
+                            .clientTrackingRange(14)
+                            .build("galleon")
+            );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.lexovian.currentsoftrade.entity.CannonballEntity>> CANNONBALL =
+            ENTITY_TYPES.register("cannonball", () ->
+                    EntityType.Builder.<com.lexovian.currentsoftrade.entity.CannonballEntity>of(com.lexovian.currentsoftrade.entity.CannonballEntity::new, MobCategory.MISC)
+                            .sized(0.42F, 0.42F)
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build("cannonball")
             );
 
     public static final DeferredHolder<EntityType<?>, EntityType<WanderingSailorEntity>> WANDERING_SAILOR =
@@ -513,6 +607,10 @@ public class CurrentsofTrade {
                             .icon(() -> ANCHOR_POINT_ITEM.get().getDefaultInstance())
                             .displayItems((parameters, output) -> {
                                 output.accept(ANCHOR_POINT_ITEM.get());
+                                output.accept(PORT_EXCHANGE_ITEM.get());
+                                output.accept(SPICE_STALL_ITEM.get());
+                                output.accept(LUXURY_STALL_ITEM.get());
+                                output.accept(RELIC_STALL_ITEM.get());
                                 output.accept(LIGHTHOUSE_ITEM.get());
                                 output.accept(NAVIGATION_BUOY_ITEM.get());
                                 output.accept(HARBOR_BELL_ITEM.get());
@@ -549,6 +647,13 @@ public class CurrentsofTrade {
                                 output.accept(SCRIMSHAW_CARVING.get());
                                 output.accept(CLOVE_JAR.get());
                                 output.accept(VENETIAN_GLASS.get());
+                                output.accept(LAPIS_SCARAB.get());
+                                output.accept(AMBERGRIS_CHUNK.get());
+                                output.accept(EBONY_CARVING.get());
+                                output.accept(SILVER_GOBLET.get());
+                                output.accept(RED_CORAL_BRANCH.get());
+                                output.accept(TURQUOISE_AMULET.get());
+                                output.accept(MALACHITE_BOX.get());
                                 output.accept(ANIMAL_CAGE.get());
                                 output.accept(FISH_CRATE.get());
                                 output.accept(SALT_CRATE.get());
@@ -566,11 +671,14 @@ public class CurrentsofTrade {
                                 output.accept(CAPTAINS_SPYGLASS.get());
                                 output.accept(BOSUNS_WHISTLE.get());
                                 output.accept(SWIVEL_HARPOON.get());
+                                output.accept(CANNONBALL_ITEM.get());
                                 output.accept(TRADE_CHARTER.get());
                                 output.accept(GUILD_STRONGBOX.get());
                                 output.accept(TRADE_LEDGER.get());
                                 output.accept(SLOOP_ITEM.get());
+                                output.accept(BRIG_ITEM.get());
                                 output.accept(CARGO_BOAT_ITEM.get());
+                                output.accept(GALLEON_ITEM.get());
                                 output.accept(TRADE_BOAT_ITEM.get());
                             })
                             .build()

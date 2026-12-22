@@ -1,0 +1,12 @@
+{
+  "name": "Bow Figureheads",
+  "icon": "currents_of_trade:jade_figurine",
+  "category": "currents_of_trade:shipwright",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Right-click any ship with one of three relics to mount it on the bow (detach with $(thing)Sneak + Shears$()):$(br2)$(li)$(item)Jade Figurine:$() Luck effect for riders + better Trawl Net loot.$(br)$(li)$(item)Narwhal Ivory:$() +10% speed & -25% hull damage.$(br)$(li)$(item)Ammonite Fossil:$() 35% faster Trawl Net catches.$(br2)Breaking a ship saves all installed upgrades on the dropped item."
+    }
+  ]
+}

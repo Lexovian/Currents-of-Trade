@@ -98,27 +98,7 @@ public class CargoBoatItem extends Item {
             CargoBoatEntity cargoBoat = new CargoBoatEntity(level, spawnX, clickLoc.y + 0.1, spawnZ);
             cargoBoat.setYRot(player.getYRot());
             cargoBoat.setPlayerControlled(true);
-
-            if (itemstack.has(DataComponents.CUSTOM_NAME)) {
-                cargoBoat.setCustomName(itemstack.getHoverName());
-            }
-
-            CustomData customData = itemstack.get(DataComponents.CUSTOM_DATA);
-            if (customData != null) {
-                CompoundTag tag = customData.copyTag();
-                if (tag.contains("SailColor")) {
-                    cargoBoat.setSailColor(tag.getInt("SailColor"));
-                }
-                if (tag.contains("BannerItem")) {
-                    cargoBoat.setBannerStack(ItemStack.parseOptional(level.registryAccess(), tag.getCompound("BannerItem")));
-                }
-                if (tag.getBoolean("SwivelHarpoon")) {
-                    cargoBoat.setSwivelHarpoon(true);
-                }
-                if (tag.getBoolean("TrawlNet")) {
-                    cargoBoat.setTrawlNet(true);
-                }
-            }
+            cargoBoat.loadUpgradesFromStack(itemstack);
 
             level.addFreshEntity(cargoBoat);
             level.gameEvent(player, GameEvent.ENTITY_PLACE, new Vec3(spawnX, clickLoc.y, spawnZ));
@@ -149,11 +129,23 @@ public class CargoBoatItem extends Item {
             if (tag.contains("BannerItem")) {
                 tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_banner"));
             }
+            if (tag.contains("BowLanternType") && tag.getInt("BowLanternType") > 0) {
+                int lType = tag.getInt("BowLanternType");
+                Component lName = Component.translatable(lType == 2 ? "block.minecraft.soul_lantern" : "block.minecraft.lantern");
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_lantern", lName));
+            }
+            if (tag.getBoolean("CopperHull")) {
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_copper_hull"));
+            }
             if (tag.getBoolean("SwivelHarpoon")) {
                 tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ship_swivel_harpoon"));
             }
             if (tag.getBoolean("TrawlNet")) {
                 tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ship_trawl_net"));
+            }
+            int fig = tag.getInt("FigureheadType");
+            if (fig > 0) {
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ship_figurehead_" + fig));
             }
         }
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_customize_hint"));

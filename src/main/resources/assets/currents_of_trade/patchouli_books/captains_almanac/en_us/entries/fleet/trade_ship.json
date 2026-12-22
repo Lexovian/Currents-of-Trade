@@ -1,0 +1,16 @@
+{
+  "name": "Trade Ship",
+  "icon": "currents_of_trade:trade_boat",
+  "category": "currents_of_trade:fleet",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Two-masted merchant caravel with a striped deck canopy.$(br)$(li)Seats: 4 (1 captain + 3 players/mobs)$(li)Hold: 54 slots (Sneak + Right-click)$(li)Hull HP: 180$(br2)Faster and nimbler than the Cargo Ship while carrying the same 54-slot hold."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:trade_boat"
+    }
+  ]
+}

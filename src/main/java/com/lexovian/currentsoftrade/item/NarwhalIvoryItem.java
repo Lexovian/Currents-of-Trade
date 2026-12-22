@@ -18,8 +18,6 @@ public class NarwhalIvoryItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.narwhal_ivory_desc"));
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.narwhal_ivory_hint"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.commodity.narwhal_ivory.market"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }

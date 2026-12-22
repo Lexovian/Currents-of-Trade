@@ -62,7 +62,7 @@ import java.util.Set;
 public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, ContainerEntity {
 
     public static final int CARGO_SLOTS = 54;
-    public static final float MAX_SHIP_HEALTH = 100.0F;
+    public static final float MAX_SHIP_HEALTH = 180.0F;
     private static final double CARGO_MAX_SPEED = 1.35;
     private static final int[] DETOUR_OFFSETS_DEG = { 20, 32, 45, 60, 75, 90, 105, 120, 135, 150, 165 };
 
@@ -144,9 +144,17 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
 
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> IS_WANDERING_TRADER_SHIP =
             net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
-    // Synced so the client renders travel ships with the plain sloop look instead of the striped trade-ship look
+    // Synced so the client renders travel ships with the chosen vessel class (0=Sloop, 1=Brig, 2=Galleon)
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> IS_VOYAGE_SHIP =
             net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> VOYAGE_SHIP_CLASS =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> VOYAGE_AWAITING_DEPARTURE =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    @Nullable private java.util.UUID voyageCaptainUUID = null;
+    private int voyageFeePaid = 0;
+    private boolean voyageBoardingCancelled = false;
+    @Nullable private ServerPlayer cancelledCaptain = null;
     private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> HAS_SWIVEL_HARPOON =
             net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
     private static final net.minecraft.network.syncher.EntityDataAccessor<String> SYNCED_DEST_HARBOR =
@@ -157,6 +165,26 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
             net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> SYNCED_CARGO_STACKS =
             net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> SAIL_COLOR =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<ItemStack> BANNER_STACK =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.ITEM_STACK);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> BOW_LANTERN_TYPE =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> COPPER_HULL =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> HAS_TRAWL_NET =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> FIGUREHEAD_TYPE =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<java.util.Optional<BlockPos>> MOORED_POS =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> IS_PLAYER_CONTROLLED =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TradeBoatEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+
+    protected int caulkedTicks = 0;
+    @Nullable private Vec3 summonTarget = null;
+    private int summonTicks = 0;
 
     /** Ticks a travel ship may go without any progress before it is treated as blocked (2 minutes). */
     private static final int VOYAGE_GIVE_UP_TICKS = 2400;
@@ -190,11 +218,277 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
         super.defineSynchedData(builder);
         builder.define(IS_WANDERING_TRADER_SHIP, false);
         builder.define(IS_VOYAGE_SHIP, false);
+        builder.define(VOYAGE_SHIP_CLASS, 0);
+        builder.define(VOYAGE_AWAITING_DEPARTURE, false);
         builder.define(HAS_SWIVEL_HARPOON, false);
         builder.define(SYNCED_DEST_HARBOR, "");
         builder.define(SYNCED_SHIP_HEALTH, MAX_SHIP_HEALTH);
         builder.define(SYNCED_DRYDOCK_REINFORCED, false);
         builder.define(SYNCED_CARGO_STACKS, 0);
+        builder.define(SAIL_COLOR, -1);
+        builder.define(BANNER_STACK, ItemStack.EMPTY);
+        builder.define(BOW_LANTERN_TYPE, 0);
+        builder.define(COPPER_HULL, false);
+        builder.define(HAS_TRAWL_NET, false);
+        builder.define(FIGUREHEAD_TYPE, 0);
+        builder.define(MOORED_POS, java.util.Optional.empty());
+        builder.define(IS_PLAYER_CONTROLLED, false);
+    }
+
+    public boolean isPlayerControlled() {
+        return this.entityData.get(IS_PLAYER_CONTROLLED);
+    }
+
+    public void setPlayerControlled(boolean playerControlled) {
+        this.entityData.set(IS_PLAYER_CONTROLLED, playerControlled);
+    }
+
+    public void summonToward(Vec3 target) {
+        if (!this.isPlayerControlled()) return;
+        this.summonTarget = target;
+        this.summonTicks = 120;
+    }
+
+    protected void tickSummonGlide() {
+        if (this.summonTicks <= 0 || this.summonTarget == null) return;
+        if (this.isVehicle() || !this.isPlayerControlled()) {
+            this.summonTicks = 0;
+            this.summonTarget = null;
+            return;
+        }
+        this.summonTicks--;
+        double dx = this.summonTarget.x - this.getX();
+        double dz = this.summonTarget.z - this.getZ();
+        double dist = Math.hypot(dx, dz);
+        if (dist <= 2.3D || this.summonTicks <= 0) {
+            Vec3 cur = this.getDeltaMovement();
+            this.setDeltaMovement(cur.x * 0.25D, cur.y, cur.z * 0.25D);
+            this.summonTicks = 0;
+            this.summonTarget = null;
+            return;
+        }
+        double nx = dx / dist;
+        double nz = dz / dist;
+        BlockPos ahead = BlockPos.containing(this.getX() + nx * 1.5D, this.getY(), this.getZ() + nz * 1.5D);
+        if (!this.level().getFluidState(ahead).is(FluidTags.WATER)
+                && !this.level().getFluidState(ahead.below()).is(FluidTags.WATER)) {
+            this.summonTicks = 0;
+            this.summonTarget = null;
+            return;
+        }
+        float desiredYaw = (float) (Mth.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+        float diff = Mth.wrapDegrees(desiredYaw - this.getYRot());
+        this.setYRot(this.getYRot() + Mth.clamp(diff, -7.0F, 7.0F));
+        double speed = Math.min(0.22D, Math.max(0.08D, dist * 0.05D));
+        Vec3 cur = this.getDeltaMovement();
+        this.setDeltaMovement(nx * speed, cur.y, nz * speed);
+        this.hasImpulse = true;
+    }
+
+    public int getSailColor() {
+        return this.entityData.get(SAIL_COLOR);
+    }
+
+    public void setSailColor(int colorId) {
+        this.entityData.set(SAIL_COLOR, colorId);
+    }
+
+    public ItemStack getBannerStack() {
+        return this.entityData.get(BANNER_STACK);
+    }
+
+    public void setBannerStack(ItemStack stack) {
+        this.entityData.set(BANNER_STACK, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+    }
+
+    /** 0 = none, 1 = Lantern, 2 = Soul Lantern */
+    public int getBowLanternType() {
+        return this.entityData.get(BOW_LANTERN_TYPE);
+    }
+
+    public void setBowLanternType(int lanternType) {
+        this.entityData.set(BOW_LANTERN_TYPE, Mth.clamp(lanternType, 0, 2));
+    }
+
+    public boolean hasCopperHull() {
+        return this.entityData.get(COPPER_HULL);
+    }
+
+    public void setCopperHull(boolean copperHull) {
+        this.entityData.set(COPPER_HULL, copperHull);
+    }
+
+    public boolean hasTrawlNet() {
+        return this.entityData.get(HAS_TRAWL_NET);
+    }
+
+    public void setTrawlNet(boolean trawlNet) {
+        this.entityData.set(HAS_TRAWL_NET, trawlNet);
+    }
+
+    /** 0 = none, 1 = Jade Figurine, 2 = Narwhal Ivory, 3 = Ammonite Fossil */
+    public int getFigureheadType() {
+        return this.entityData.get(FIGUREHEAD_TYPE);
+    }
+
+    public void setFigureheadType(int type) {
+        this.entityData.set(FIGUREHEAD_TYPE, Mth.clamp(type, 0, 3));
+    }
+
+    @Nullable
+    public BlockPos getMooredPos() {
+        return this.entityData.get(MOORED_POS).orElse(null);
+    }
+
+    public void setMooredPos(@Nullable BlockPos pos) {
+        this.entityData.set(MOORED_POS, java.util.Optional.ofNullable(pos));
+    }
+
+    public int getCaulkedTicks() {
+        return this.caulkedTicks;
+    }
+
+    public void applyHullCaulking(int ticks) {
+        this.caulkedTicks = Math.max(this.caulkedTicks, ticks);
+    }
+
+    public boolean isPlayerPlacedIdle() {
+        return !this.isTradeMission && !this.voyageShip && !this.isWanderingTraderShip()
+                && this.targetPos == null && !this.cargoDelivered;
+    }
+
+    protected double getBowLanternForwardOffset() {
+        return 5.80D;
+    }
+
+    protected double getBowLanternYOffset() {
+        return 2.62D;
+    }
+
+    protected void tickMooringTether() {
+        BlockPos mp = this.getMooredPos();
+        if (mp == null) return;
+        if (!this.level().isLoaded(mp)) return;
+        if (!(this.level().getBlockState(mp).getBlock() instanceof com.lexovian.currentsoftrade.block.MooringBollardBlock)) {
+            this.setMooredPos(null);
+            return;
+        }
+        if (this.getControllingPassenger() instanceof Player captain && this.getDeltaMovement().horizontalDistanceSqr() > 0.015D) {
+            this.setMooredPos(null);
+            this.level().playSound(null, mp, SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 0.9F, 1.0F);
+            if (captain instanceof ServerPlayer sp) {
+                sp.displayClientMessage(Component.translatable("message.currents_of_trade.bollard_cast_off"), true);
+            }
+            return;
+        }
+        double dx = (mp.getX() + 0.5D) - this.getX();
+        double dz = (mp.getZ() + 0.5D) - this.getZ();
+        double dist = Math.hypot(dx, dz);
+        if (dist > 16.0D) {
+            this.setMooredPos(null);
+            return;
+        }
+        if (!this.isVehicle()) {
+            Vec3 cur = this.getDeltaMovement();
+            double vx = cur.x * 0.72D;
+            double vz = cur.z * 0.72D;
+            if (dist > 5.5D) {
+                vx += (dx / dist) * 0.035D;
+                vz += (dz / dist) * 0.035D;
+            }
+            this.setDeltaMovement(vx, cur.y, vz);
+        }
+    }
+
+    protected void tickCustomUpgrades() {
+        if (!this.level().isClientSide && this.caulkedTicks > 0) {
+            this.caulkedTicks--;
+        }
+        int lanternType = this.getBowLanternType();
+        boolean isNightOrStorm = !this.level().isDay() || this.level().isRaining();
+        if (lanternType > 0) {
+            if (this.level().isClientSide && this.random.nextFloat() < 0.25F) {
+                double yawRad = Math.toRadians(this.getYRot());
+                double fwd = this.getBowLanternForwardOffset();
+                double lx = this.getX() - fwd * Math.sin(yawRad) + (this.random.nextDouble() - 0.5) * 0.15;
+                double lz = this.getZ() + fwd * Math.cos(yawRad) + (this.random.nextDouble() - 0.5) * 0.15;
+                this.level().addParticle(
+                        lanternType == 2 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
+                        lx, this.getY() + this.getBowLanternYOffset(), lz, 0.0, 0.01, 0.0
+                );
+            }
+            if (!this.level().isClientSide && isNightOrStorm && this.tickCount % 20 == 0) {
+                for (Entity passenger : this.getPassengers()) {
+                    if (passenger instanceof Player rider) {
+                        rider.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                                net.minecraft.world.effect.MobEffects.NIGHT_VISION, 300, 0, true, false, true));
+                    }
+                }
+            }
+        }
+        int fig = this.getFigureheadType();
+        if (!this.level().isClientSide && fig == 1 && this.tickCount % 40 == 0) {
+            for (Entity passenger : this.getPassengers()) {
+                if (passenger instanceof Player rider) {
+                    rider.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.LUCK, 120, 0, true, false, true));
+                }
+            }
+        }
+        if (!this.level().isClientSide && this.hasTrawlNet() && !this.isWanderingTraderShip() && !this.voyageShip) {
+            com.lexovian.currentsoftrade.item.TrawlNetItem.tickShipTrawlNet(this, this, fig);
+        }
+    }
+
+    public ItemStack createDropStack() {
+        ItemStack stack = new ItemStack(this.getDropItem());
+        if (this.hasCustomName()
+                && !this.getCustomName().equals(Component.translatable("entity.currents_of_trade.cargo_boat"))
+                && !this.getCustomName().equals(Component.translatable("entity.currents_of_trade.trade_boat"))
+                && !this.getCustomName().getString().equals("Cargo Ship")
+                && !this.getCustomName().getString().equals("Trade Ship")) {
+            stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, this.getCustomName());
+        }
+        if (this.getSailColor() >= 0 || !this.getBannerStack().isEmpty()
+                || this.getBowLanternType() > 0 || this.hasCopperHull()
+                || this.hasSwivelHarpoon() || this.hasTrawlNet() || this.getFigureheadType() > 0) {
+            net.minecraft.world.item.component.CustomData existing = stack.getOrDefault(
+                    net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    net.minecraft.world.item.component.CustomData.EMPTY);
+            CompoundTag tag = existing.copyTag();
+            if (this.getSailColor() >= 0) tag.putInt("SailColor", this.getSailColor());
+            if (!this.getBannerStack().isEmpty()) {
+                tag.put("BannerItem", this.getBannerStack().saveOptional(this.registryAccess()));
+            }
+            if (this.getBowLanternType() > 0) tag.putInt("BowLanternType", this.getBowLanternType());
+            if (this.hasCopperHull()) tag.putBoolean("CopperHull", true);
+            if (this.hasSwivelHarpoon()) tag.putBoolean("SwivelHarpoon", true);
+            if (this.hasTrawlNet()) tag.putBoolean("TrawlNet", true);
+            if (this.getFigureheadType() > 0) tag.putInt("FigureheadType", this.getFigureheadType());
+            stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    net.minecraft.world.item.component.CustomData.of(tag));
+        }
+        return stack;
+    }
+
+    public void loadUpgradesFromStack(ItemStack stack) {
+        if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+            this.setCustomName(stack.getHoverName());
+        }
+        net.minecraft.world.item.component.CustomData customData = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        if (customData != null) {
+            CompoundTag tag = customData.copyTag();
+            if (tag.contains("SailColor")) this.setSailColor(tag.getInt("SailColor"));
+            if (tag.contains("BannerItem")) {
+                this.setBannerStack(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("BannerItem")));
+            }
+            if (tag.contains("BowLanternType")) this.setBowLanternType(tag.getInt("BowLanternType"));
+            if (tag.contains("CopperHull")) this.setCopperHull(tag.getBoolean("CopperHull"));
+            if (tag.contains("SwivelHarpoon")) this.setSwivelHarpoon(tag.getBoolean("SwivelHarpoon"));
+        if (tag.contains("PlayerControlled")) this.setPlayerControlled(tag.getBoolean("PlayerControlled"));
+            if (tag.contains("TrawlNet")) this.setTrawlNet(tag.getBoolean("TrawlNet"));
+            if (tag.contains("FigureheadType")) this.setFigureheadType(tag.getInt("FigureheadType"));
+        }
     }
 
     public String getSyncedDestHarbor() {
@@ -445,6 +739,14 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
         return this.shipHealth;
     }
 
+    public int getShipMaxHealth() {
+        return (int) MAX_SHIP_HEALTH;
+    }
+
+    protected void markHullHurt() {
+        this.lastHurtTick = this.tickCount;
+    }
+
     public boolean healShipHull(float amount) {
         if (amount <= 0.0F || this.shipHealth >= MAX_SHIP_HEALTH) return false;
         this.shipHealth = Math.min(MAX_SHIP_HEALTH, this.shipHealth + amount);
@@ -533,11 +835,158 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
         return this.cargoDelivered;
     }
 
+    public static int getVoyageMaxSeats(int shipClass) {
+        return switch (shipClass) {
+            case 1 -> 5; // Brig
+            case 2 -> 7; // Galleon
+            default -> 3; // Sloop
+        };
+    }
+
+    public static double getVoyageSpeedMultiplier(int shipClass) {
+        return switch (shipClass) {
+            case 1 -> 1.15D; // Brig: fastest express charter
+            case 2 -> 0.90D; // Galleon: heavy grand group flagship (still much faster than manual sailing!)
+            default -> 1.00D; // Sloop: nimble standard fast travel
+        };
+    }
+
+    public void setVoyageShipClass(int shipClass) {
+        int clamped = Math.max(0, Math.min(2, shipClass));
+        this.entityData.set(VOYAGE_SHIP_CLASS, clamped);
+        if (this.voyageShip) {
+            double base = (Config.FAST_TRAVEL_BOAT_SPEED != null) ? Config.FAST_TRAVEL_BOAT_SPEED.get() : 1.8;
+            this.cruiseSpeed = base * getVoyageSpeedMultiplier(clamped);
+        }
+    }
+
+    public int getVoyageShipClass() {
+        return this.entityData.get(VOYAGE_SHIP_CLASS);
+    }
+
+    public void setAwaitingDeparture(boolean awaiting) {
+        this.entityData.set(VOYAGE_AWAITING_DEPARTURE, awaiting);
+    }
+
+    public boolean isAwaitingDeparture() {
+        return this.entityData.get(VOYAGE_AWAITING_DEPARTURE);
+    }
+
+    public void setVoyageCaptain(@Nullable java.util.UUID captainUUID) {
+        this.voyageCaptainUUID = captainUUID;
+    }
+
+    public void setVoyageFeePaid(int fee) {
+        this.voyageFeePaid = Math.max(0, fee);
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!this.level().isClientSide
+                && this.voyageShip
+                && this.isAwaitingDeparture()
+                && !this.voyageBoardingCancelled
+                && passenger instanceof ServerPlayer sp
+                && this.voyageCaptainUUID != null
+                && this.voyageCaptainUUID.equals(sp.getUUID())) {
+            // Defer refund + return teleport by 1 tick so Vanilla's stopRiding() dismount teleport does not overwrite it!
+            this.voyageBoardingCancelled = true;
+            this.cancelledCaptain = sp;
+        }
+    }
+
+    private void cancelBoardingAndRefund() {
+        int refund = this.voyageFeePaid;
+        this.voyageFeePaid = 0;
+        this.setAwaitingDeparture(false);
+
+        BlockPos back = (this.homeHarborPos != null) ? this.homeHarborPos.above() : this.blockPosition();
+        if (this.homeHarborPos != null && this.level().getBlockEntity(this.homeHarborPos) instanceof AnchorPointBlockEntity anchor) {
+            anchor.clearTravelCooldown();
+        }
+
+        // Safely return any other players who had already boarded the waiting ship
+        for (Entity other : new ArrayList<>(this.getPassengers())) {
+            other.stopRiding();
+            other.fallDistance = 0.0F;
+            other.resetFallDistance();
+            if (other instanceof ServerPlayer sp) {
+                sp.teleportTo(back.getX() + 0.5, back.getY() + 0.1, back.getZ() + 0.5);
+                sp.displayClientMessage(Component.translatable("message.currents_of_trade.voyage_cancelled_passenger"), true);
+            } else {
+                other.teleportTo(back.getX() + 0.5, back.getY() + 0.1, back.getZ() + 0.5);
+            }
+        }
+
+        ServerPlayer cap = this.cancelledCaptain;
+        this.cancelledCaptain = null;
+        if (cap != null && cap.isAlive() && !cap.hasDisconnected()) {
+            int rem = refund;
+            while (rem > 0) {
+                int give = Math.min(64, rem);
+                ItemStack coins = new ItemStack(CurrentsofTrade.DOUBLOON.get(), give);
+                if (!cap.getInventory().add(coins)) {
+                    cap.drop(coins, false);
+                }
+                rem -= give;
+            }
+            cap.getInventory().setChanged();
+            cap.inventoryMenu.broadcastChanges();
+            cap.fallDistance = 0.0F;
+            cap.resetFallDistance();
+            cap.teleportTo(back.getX() + 0.5, back.getY() + 0.1, back.getZ() + 0.5);
+            cap.displayClientMessage(Component.translatable("message.currents_of_trade.voyage_cancelled_refund", refund), true);
+        } else if (refund > 0) {
+            int rem = refund;
+            while (rem > 0) {
+                int drop = Math.min(64, rem);
+                Containers.dropItemStack(this.level(), back.getX() + 0.5, back.getY() + 0.5, back.getZ() + 0.5,
+                        new ItemStack(CurrentsofTrade.DOUBLOON.get(), drop));
+                rem -= drop;
+            }
+        }
+
+        this.level().playSound(null, back, SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.7F, 1.0F);
+        this.discard();
+    }
+
+    public boolean canPlayerStartDeparture(ServerPlayer player) {
+        if (!this.voyageShip || !this.isAwaitingDeparture()) return false;
+        if (!this.hasPassenger(player)) return false;
+        if (this.voyageCaptainUUID == null || this.voyageCaptainUUID.equals(player.getUUID())) {
+            return true;
+        }
+        // Fallback: if the original charterer left the ship, the first player aboard may depart
+        for (Entity p : this.getPassengers()) {
+            if (p instanceof Player pl) {
+                return pl.getUUID().equals(player.getUUID());
+            }
+        }
+        return false;
+    }
+
+    public void departNow() {
+        if (!this.voyageShip || !this.isAwaitingDeparture()) return;
+        this.setAwaitingDeparture(false);
+        this.noProgressTicks = 0;
+        this.idleTicks = 0;
+        this.level().playSound(null, this.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.0F, 1.15F);
+        this.level().playSound(null, this.blockPosition(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 1.0F, 1.0F);
+        String dest = (this.harborName != null && !this.harborName.isEmpty()) ? this.harborName : "Port";
+        for (Entity p : this.getPassengers()) {
+            if (p instanceof ServerPlayer sp) {
+                sp.displayClientMessage(Component.translatable("message.currents_of_trade.voyage_departed", dest), true);
+            }
+        }
+    }
+
     public void setVoyageShip(boolean voyageShip) {
         this.voyageShip = voyageShip;
         this.entityData.set(IS_VOYAGE_SHIP, voyageShip);
         if (voyageShip) {
-            this.cruiseSpeed = (Config.FAST_TRAVEL_BOAT_SPEED != null) ? Config.FAST_TRAVEL_BOAT_SPEED.get() : 1.8;
+            double base = (Config.FAST_TRAVEL_BOAT_SPEED != null) ? Config.FAST_TRAVEL_BOAT_SPEED.get() : 1.8;
+            this.cruiseSpeed = base * getVoyageSpeedMultiplier(this.getVoyageShipClass());
         } else {
             this.cruiseSpeed = (Config.CARGO_BOAT_SPEED != null) ? Config.CARGO_BOAT_SPEED.get() : 0.9;
         }
@@ -555,14 +1004,105 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
         return this.voyageShip;
     }
 
+    @Override
+    protected int getMaxPassengers() {
+        if (this.isVoyageShip()) {
+            return getVoyageMaxSeats(this.getVoyageShipClass());
+        }
+        if (this.isPlayerControlled()) {
+            return 4;
+        }
+        return super.getMaxPassengers();
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        if (this.isVoyageShip()) {
+            if (this.getPassengers().size() >= this.getMaxPassengers() || this.canBoatInFluid(this.getEyeInFluidType())) {
+                return false;
+            }
+            // Allow players freely (up to vessel capacity), and mobs/pets only once a player is aboard
+            if (!(passenger instanceof Player) && this.getPassengers().isEmpty()) {
+                return false;
+            }
+            return true;
+        }
+        if (this.isPlayerControlled()) {
+            if (this.getPassengers().size() >= this.getMaxPassengers() || this.canBoatInFluid(this.getEyeInFluidType())) {
+                return false;
+            }
+            if (!(passenger instanceof Player)) {
+                if (this.getPassengers().isEmpty()) {
+                    return false;
+                }
+                int nonPlayerCount = 0;
+                for (Entity p : this.getPassengers()) {
+                    if (!(p instanceof Player)) nonPlayerCount++;
+                }
+                if (nonPlayerCount >= Math.max(1, this.getMaxPassengers() - 1)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return super.canAddPassenger(passenger);
+    }
+
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
+        if (this.isPlayerControlled()) {
+            for (Entity p : this.getPassengers()) {
+                if (p instanceof Player player) {
+                    return player;
+                }
+            }
+        }
         return null;
     }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (this.isPlayerControlled()) {
+            if (this.isInvulnerableTo(source)) return false;
+            if (this.level().isClientSide || this.isRemoved()) return true;
+            this.setHurtDir(-this.getHurtDir());
+            this.setHurtTime(10);
+            this.markHurt();
+            boolean instantBreak = source.getEntity() instanceof Player player && player.getAbilities().instabuild;
+            int maxHp = this.getShipMaxHealth();
+            float effectiveAmount = amount;
+            if (!instantBreak) {
+                if (source.getEntity() instanceof Player p && p.isSecondaryUseActive()) {
+                    effectiveAmount = maxHp * 0.55F;
+                } else {
+                    if (this.drydockReinforced || this.hasCopperHull()) effectiveAmount *= 0.5F;
+                    if (this.getFigureheadType() == 2) effectiveAmount *= 0.75F;
+                    if (this.caulkedTicks > 0) effectiveAmount *= 0.6F;
+                }
+            }
+            this.setDamage(this.getDamage() + (effectiveAmount / (float) maxHp) * 40.0F);
+            this.lastHurtTick = this.tickCount;
+            if (instantBreak || this.getDamage() >= 40.0F) {
+                if (!instantBreak && this.level() instanceof ServerLevel sl
+                        && com.lexovian.currentsoftrade.world.market.HarborEconomyData.isHostileCorsairLoss(source)) {
+                    com.lexovian.currentsoftrade.world.market.HarborEconomyData econ =
+                            com.lexovian.currentsoftrade.world.market.HarborEconomyData.get(sl);
+                    ServerPlayer insured = econ.findInsuredPlayer(sl, this);
+                    if (insured != null) {
+                        int lostCargoVal = com.lexovian.currentsoftrade.world.market.PortExchangeCatalog.estimateContainerValue(this);
+                        econ.claimCorsairLossInsurance(sl, insured, lostCargoVal);
+                    }
+                }
+                this.ejectPassengers();
+                Containers.dropContents(this.level(), this, this);
+                if (!instantBreak && this.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) {
+                    this.spawnAtLocation(this.createDropStack());
+                }
+                this.discard();
+            }
+            return true;
+        }
         if (this.isInvulnerableTo(source)) {
             return false;
         }
@@ -588,8 +1128,14 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
             if (player.getMainHandItem().getItem() instanceof net.minecraft.world.item.AxeItem) {
                 effectiveDmg *= 2.0F;
             }
-            if (this.drydockReinforced) {
+            if (this.drydockReinforced || this.hasCopperHull()) {
                 effectiveDmg *= 0.5F;
+            }
+            if (this.getFigureheadType() == 2) {
+                effectiveDmg *= 0.75F;
+            }
+            if (this.caulkedTicks > 0) {
+                effectiveDmg *= 0.6F;
             }
             this.shipHealth = Math.max(0.0F, this.shipHealth - effectiveDmg);
             this.lastHurtTick = this.tickCount;
@@ -619,6 +1165,17 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
     }
 
     public void destroy(DamageSource source) {
+        // Trigger Voyage Cargo Insurance payout if a hostile Corsair/mob sinks a player's Trade Ship or Cargo Ship
+        if (!this.isTradeMission && this.level() instanceof ServerLevel sl
+                && com.lexovian.currentsoftrade.world.market.HarborEconomyData.isHostileCorsairLoss(source)) {
+            com.lexovian.currentsoftrade.world.market.HarborEconomyData econ =
+                    com.lexovian.currentsoftrade.world.market.HarborEconomyData.get(sl);
+            ServerPlayer insured = econ.findInsuredPlayer(sl, this);
+            if (insured != null) {
+                int lostCargoVal = com.lexovian.currentsoftrade.world.market.PortExchangeCatalog.estimateContainerValue(this);
+                econ.claimCorsairLossInsurance(sl, insured, lostCargoVal);
+            }
+        }
         this.destroy(this.getDropItem());
     }
 
@@ -635,10 +1192,11 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
         }
         if (this.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOENTITYDROPS)) {
             if (dropItem != Items.AIR) {
-                this.spawnAtLocation(dropItem);
-            }
-            if (this.hasSwivelHarpoon() && !(this instanceof CargoBoatEntity cb && cb.isPlayerControlled())) {
-                this.spawnAtLocation(new ItemStack(CurrentsofTrade.SWIVEL_HARPOON.get()));
+                this.spawnAtLocation(this.createDropStack());
+            } else {
+                if (this.hasSwivelHarpoon() && !(this instanceof CargoBoatEntity cb && cb.isPlayerControlled())) {
+                    this.spawnAtLocation(new ItemStack(CurrentsofTrade.SWIVEL_HARPOON.get()));
+                }
             }
         }
         this.discard();
@@ -658,7 +1216,11 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
     @Override
     public Component getTypeName() {
         if (this.isVoyageShip()) {
-            return Component.translatable("entity.currents_of_trade.sloop");
+            return switch (this.getVoyageShipClass()) {
+                case 1 -> Component.translatable("entity.currents_of_trade.brig");
+                case 2 -> Component.translatable("entity.currents_of_trade.galleon");
+                default -> Component.translatable("entity.currents_of_trade.sloop");
+            };
         }
         return Component.translatable("entity.currents_of_trade.trade_boat");
     }
@@ -669,11 +1231,167 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
         return customName != null ? customName : this.getTypeName();
     }
 
-    public InteractionResult tryApplyHarpoonCustomization(Player player, InteractionHand hand) {
+    public InteractionResult tryApplyCustomization(Player player, InteractionHand hand) {
         if (this.isWanderingTraderShip() || this.voyageShip) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
         if (held.isEmpty()) return InteractionResult.PASS;
 
+        // 0. Ship Repair Kit
+        if (held.getItem() instanceof com.lexovian.currentsoftrade.item.ShipRepairKitItem) {
+            boolean repaired = this.isPlayerControlled()
+                    ? com.lexovian.currentsoftrade.item.ShipRepairKitItem.tryRepairShip(player, this, held)
+                    : com.lexovian.currentsoftrade.item.ShipRepairKitItem.tryRepairTradeBoat(player, this, held);
+            if (repaired) {
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+        }
+
+        // 1. Dye Sails (16 DyeColors, Royal Tyrian Purple, or Dragon's Blood Red)
+        if (held.getItem() instanceof net.minecraft.world.item.DyeItem
+                || held.is(CurrentsofTrade.TYRIAN_PURPLE.get())
+                || held.is(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get())) {
+            net.minecraft.world.item.DyeColor color;
+            Component colorName;
+            if (held.is(CurrentsofTrade.TYRIAN_PURPLE.get())) {
+                color = net.minecraft.world.item.DyeColor.PURPLE;
+                colorName = Component.translatable("color.currents_of_trade.tyrian_purple");
+            } else if (held.is(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get())) {
+                color = net.minecraft.world.item.DyeColor.RED;
+                colorName = Component.translatable("color.currents_of_trade.dragons_blood");
+            } else {
+                color = ((net.minecraft.world.item.DyeItem) held.getItem()).getDyeColor();
+                colorName = Component.translatable("color.minecraft." + color.getName());
+            }
+            if (this.getSailColor() != color.getId()) {
+                if (!this.level().isClientSide) {
+                    this.setSailColor(color.getId());
+                    if (!player.getAbilities().instabuild) {
+                        held.shrink(1);
+                    }
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    player.displayClientMessage(Component.translatable("message.currents_of_trade.cargo_dyed", colorName), true);
+                    SloopEntity.awardFlagshipAdvancement(player);
+                }
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+        }
+
+        // 2. Wash Dyed Sails
+        if ((held.is(Items.WATER_BUCKET) || held.is(Items.SPONGE) || held.is(Items.WET_SPONGE)) && this.getSailColor() >= 0) {
+            if (!this.level().isClientSide) {
+                this.setSailColor(-1);
+                this.level().playSound(null, this.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 1.0F, 1.1F);
+                player.displayClientMessage(Component.translatable("message.currents_of_trade.cargo_washed"), true);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
+        // 3. Mount Stern Banner / Masthead Pennant
+        if (held.getItem() instanceof net.minecraft.world.item.BannerItem) {
+            if (!this.level().isClientSide) {
+                if (!this.getBannerStack().isEmpty() && !player.getAbilities().instabuild) {
+                    player.getInventory().placeItemBackInInventory(this.getBannerStack().copy());
+                }
+                this.setBannerStack(held.copyWithCount(1));
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+                this.level().playSound(null, this.blockPosition(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.0F, 1.0F);
+                player.displayClientMessage(Component.translatable("message.currents_of_trade.cargo_banner_mounted"), true);
+                SloopEntity.awardFlagshipAdvancement(player);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
+        // 4. Remove Figurehead / Trawl Net / Swivel Harpoon (Sneak + Shears), Banner, or Bow Lantern with Shears
+        if (held.is(Items.SHEARS) && (((this.getFigureheadType() > 0 || this.hasTrawlNet() || this.hasSwivelHarpoon()) && player.isSecondaryUseActive())
+                || !this.getBannerStack().isEmpty() || this.getBowLanternType() > 0)) {
+            if (this.senderUUID != null && !player.getUUID().equals(this.senderUUID) && !player.getAbilities().instabuild) {
+                return InteractionResult.PASS;
+            }
+            if (!this.level().isClientSide) {
+                if (this.getFigureheadType() > 0 && player.isSecondaryUseActive()) {
+                    if (!player.getAbilities().instabuild) {
+                        Item figItem = this.getFigureheadType() == 1 ? CurrentsofTrade.JADE_FIGURINE.get()
+                                : this.getFigureheadType() == 2 ? CurrentsofTrade.NARWHAL_IVORY.get()
+                                : CurrentsofTrade.AMMONITE_FOSSIL.get();
+                        player.getInventory().placeItemBackInInventory(new ItemStack(figItem));
+                    }
+                    this.setFigureheadType(0);
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    player.displayClientMessage(Component.translatable("message.currents_of_trade.figurehead_removed"), true);
+                } else if (this.hasTrawlNet() && player.isSecondaryUseActive()) {
+                    if (!player.getAbilities().instabuild) {
+                        player.getInventory().placeItemBackInInventory(new ItemStack(CurrentsofTrade.TRAWL_NET.get()));
+                    }
+                    this.setTrawlNet(false);
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    player.displayClientMessage(Component.translatable("message.currents_of_trade.trawl_net_removed"), true);
+                } else if (this.hasSwivelHarpoon() && player.isSecondaryUseActive()) {
+                    if (!player.getAbilities().instabuild) {
+                        player.getInventory().placeItemBackInInventory(new ItemStack(CurrentsofTrade.SWIVEL_HARPOON.get()));
+                    }
+                    this.setSwivelHarpoon(false);
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    player.displayClientMessage(Component.translatable("message.currents_of_trade.harpoon_removed"), true);
+                } else if (!this.getBannerStack().isEmpty()) {
+                    if (!player.getAbilities().instabuild) {
+                        player.getInventory().placeItemBackInInventory(this.getBannerStack().copy());
+                    }
+                    this.setBannerStack(ItemStack.EMPTY);
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    player.displayClientMessage(Component.translatable("message.currents_of_trade.cargo_banner_removed"), true);
+                } else if (this.getBowLanternType() > 0) {
+                    if (!player.getAbilities().instabuild) {
+                        Item lanternItem = this.getBowLanternType() == 2 ? Items.SOUL_LANTERN : Items.LANTERN;
+                        player.getInventory().placeItemBackInInventory(new ItemStack(lanternItem));
+                    }
+                    this.setBowLanternType(0);
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.LANTERN_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    player.displayClientMessage(Component.translatable("message.currents_of_trade.sloop_lantern_removed"), true);
+                }
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
+        // 5. Mount Bow Lantern or Soul Lantern
+        if (held.is(Items.LANTERN) || held.is(Items.SOUL_LANTERN)) {
+            int newType = held.is(Items.SOUL_LANTERN) ? 2 : 1;
+            if (this.getBowLanternType() != newType) {
+                if (!this.level().isClientSide) {
+                    Component lanternName = held.getHoverName();
+                    if (this.getBowLanternType() > 0 && !player.getAbilities().instabuild) {
+                        Item prevLantern = this.getBowLanternType() == 2 ? Items.SOUL_LANTERN : Items.LANTERN;
+                        player.getInventory().placeItemBackInInventory(new ItemStack(prevLantern));
+                    }
+                    this.setBowLanternType(newType);
+                    if (!player.getAbilities().instabuild) {
+                        held.shrink(1);
+                    }
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.LANTERN_PLACE, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    player.displayClientMessage(Component.translatable("message.currents_of_trade.sloop_lantern_mounted", lanternName), true);
+                    SloopEntity.awardFlagshipAdvancement(player);
+                }
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+        }
+
+        // 6. Apply Copper-Sheathed Hull Upgrade
+        if ((held.is(Items.COPPER_BLOCK) || held.is(Items.WAXED_COPPER_BLOCK)) && !this.hasCopperHull()) {
+            if (!this.level().isClientSide) {
+                this.setCopperHull(true);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+                this.level().playSound(null, this.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.8F, 1.25F);
+                this.level().playSound(null, this.blockPosition(), SoundEvents.COPPER_PLACE, SoundSource.PLAYERS, 1.0F, 1.0F);
+                player.displayClientMessage(Component.translatable("message.currents_of_trade.sloop_copper_sheathed"), true);
+                SloopEntity.awardFlagshipAdvancement(player);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
+        // 7. Mount Brass Swivel Harpoon
         if (held.is(CurrentsofTrade.SWIVEL_HARPOON.get()) && !this.hasSwivelHarpoon()) {
             if (!this.level().isClientSide) {
                 this.setSwivelHarpoon(true);
@@ -688,22 +1406,49 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
 
-        if (held.is(Items.SHEARS) && this.hasSwivelHarpoon() && player.isSecondaryUseActive()) {
-            if (this.senderUUID != null && !player.getUUID().equals(this.senderUUID) && !player.getAbilities().instabuild) {
-                return InteractionResult.PASS;
-            }
+        // 8. Mount Shipboard Trawl Net
+        if (held.is(CurrentsofTrade.TRAWL_NET.get()) && !this.hasTrawlNet()) {
             if (!this.level().isClientSide) {
+                this.setTrawlNet(true);
                 if (!player.getAbilities().instabuild) {
-                    player.getInventory().placeItemBackInInventory(new ItemStack(CurrentsofTrade.SWIVEL_HARPOON.get()));
+                    held.shrink(1);
                 }
-                this.setSwivelHarpoon(false);
-                this.level().playSound(null, this.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
-                player.displayClientMessage(Component.translatable("message.currents_of_trade.harpoon_removed"), true);
+                this.level().playSound(null, this.blockPosition(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.0F, 0.9F);
+                player.displayClientMessage(Component.translatable("message.currents_of_trade.trawl_net_mounted"), true);
+                SloopEntity.awardFlagshipAdvancement(player);
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+
+        // 9. Mount Ship Figurehead (Jade Figurine = 1, Narwhal Ivory = 2, Ammonite Fossil = 3)
+        int newFig = held.is(CurrentsofTrade.JADE_FIGURINE.get()) ? 1
+                : held.is(CurrentsofTrade.NARWHAL_IVORY.get()) ? 2
+                : held.is(CurrentsofTrade.AMMONITE_FOSSIL.get()) ? 3 : 0;
+        if (newFig > 0 && this.getFigureheadType() != newFig) {
+            if (!this.level().isClientSide) {
+                Component figName = held.getHoverName();
+                if (this.getFigureheadType() > 0 && !player.getAbilities().instabuild) {
+                    Item prev = this.getFigureheadType() == 1 ? CurrentsofTrade.JADE_FIGURINE.get()
+                            : this.getFigureheadType() == 2 ? CurrentsofTrade.NARWHAL_IVORY.get()
+                            : CurrentsofTrade.AMMONITE_FOSSIL.get();
+                    player.getInventory().placeItemBackInInventory(new ItemStack(prev));
+                }
+                this.setFigureheadType(newFig);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+                this.level().playSound(null, this.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.7F, 1.35F);
+                player.displayClientMessage(Component.translatable("message.currents_of_trade.figurehead_mounted", figName), true);
+                SloopEntity.awardFlagshipAdvancement(player);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
 
         return InteractionResult.PASS;
+    }
+
+    public InteractionResult tryApplyHarpoonCustomization(Player player, InteractionHand hand) {
+        return this.tryApplyCustomization(player, hand);
     }
 
     public boolean isOutboundTradeMission() {
@@ -719,17 +1464,26 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
             return InteractionResult.PASS;
         }
         if (this.voyageShip) {
-            return super.interact(player, hand);
+            if (!this.level().isClientSide) {
+                return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
+            }
+            return InteractionResult.SUCCESS;
         }
-        InteractionResult harpoonRes = this.tryApplyHarpoonCustomization(player, hand);
-        if (harpoonRes.consumesAction()) {
-            return harpoonRes;
+        InteractionResult customRes = this.tryApplyCustomization(player, hand);
+        if (customRes.consumesAction()) {
+            return customRes;
         }
         if (this.isOutboundTradeMission()) {
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
         if (player.isSecondaryUseActive() || this.cargoDelivered) {
             return this.interactWithContainerVehicle(player);
+        }
+        if (this.isPlayerControlled()) {
+            if (!this.level().isClientSide) {
+                return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
+            }
+            return InteractionResult.SUCCESS;
         }
         return this.interactWithContainerVehicle(player);
     }
@@ -921,20 +1675,109 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
 
     // --- Rider & Hitbox Positioning ---
 
+    /** Returns {verticalOffset, forwardOffset} for the captain helm seat. */
+    protected float[] getCaptainSeatOffset() {
+        return new float[]{ 1.00F, -1.95F };
+    }
+
+    /** Returns {sideOffset, verticalOffset, forwardOffset} for non-captain passenger index (0-based). */
+    protected float[] getCrewSeatOffset(int nonCaptainIndex) {
+        return switch (nonCaptainIndex) {
+            case 0 -> new float[]{ -0.86F, 0.72F,  1.95F }; // Port waist flanking mainmast
+            case 1 -> new float[]{  0.86F, 0.72F,  1.95F }; // Starboard waist flanking mainmast
+            default -> new float[]{ -0.66F, 1.00F, -1.05F }; // Port quarterdeck under pavilion opposite ledger desk
+        };
+    }
+
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
-        if (this.hasPassenger(passenger)) {
-            float forwardOffset = -2.00F;
-            float verticalOffset = 0.98F;
+        if (!this.hasPassenger(passenger)) return;
+        float sideOffset = 0.0F;
+        float forwardOffset;
+        float verticalOffset;
 
-            float yawRad = (float) Math.toRadians(this.getYRot());
-            double sin = Math.sin(yawRad);
-            double cos = Math.cos(yawRad);
+        if (this.isPlayerControlled()) {
+            boolean isCaptain = (passenger instanceof Player) && this.getPassengers().indexOf(passenger) == 0;
+            if (isCaptain) {
+                float[] cap = this.getCaptainSeatOffset();
+                verticalOffset = cap[0];
+                forwardOffset = cap[1];
+            } else {
+                int nonCapIdx = 0;
+                for (Entity p : this.getPassengers()) {
+                    if (p == passenger) break;
+                    if (!((p instanceof Player) && this.getPassengers().indexOf(p) == 0)) {
+                        nonCapIdx++;
+                    }
+                }
+                float[] seat = this.getCrewSeatOffset(nonCapIdx);
+                sideOffset = seat[0];
+                verticalOffset = seat[1];
+                forwardOffset = seat[2];
+            }
+        } else {
+            // Voyage / automated boat (matches Sloop, Brig, or Galleon seat layout!)
+            int idx = this.getPassengers().indexOf(passenger);
+            int vClass = this.isVoyageShip() ? this.getVoyageShipClass() : 0;
+            if (vClass == 2) { // Galleon (7 seats)
+                if (idx <= 0) {
+                    verticalOffset = 1.04F;
+                    forwardOffset = -1.84F;
+                } else {
+                    float[] s = switch (idx - 1) {
+                        case 0 -> new float[]{ -1.00F, 0.84F, 0.12F };
+                        case 1 -> new float[]{  1.00F, 0.84F, 0.12F };
+                        case 2 -> new float[]{ -1.00F, 0.84F, 1.50F };
+                        case 3 -> new float[]{  1.00F, 0.84F, 1.50F };
+                        case 4 -> new float[]{ -0.64F, 1.16F, 3.90F };
+                        default -> new float[]{  0.64F, 1.16F, 3.90F };
+                    };
+                    sideOffset = s[0];
+                    verticalOffset = s[1];
+                    forwardOffset = s[2];
+                }
+            } else if (vClass == 1) { // Brig (5 seats)
+                if (idx <= 0) {
+                    verticalOffset = 0.98F;
+                    forwardOffset = -2.43F;
+                } else {
+                    float[] s = switch (idx - 1) {
+                        case 0 -> new float[]{ -0.69F, 0.84F, 0.33F };
+                        case 1 -> new float[]{  0.69F, 0.84F, 0.33F };
+                        case 2 -> new float[]{ -0.69F, 0.84F, 1.38F };
+                        default -> new float[]{  0.69F, 0.84F, 1.38F };
+                    };
+                    sideOffset = s[0];
+                    verticalOffset = s[1];
+                    forwardOffset = s[2];
+                }
+            } else { // Sloop (3 seats)
+                if (idx <= 0) {
+                    verticalOffset = 1.04F;
+                    forwardOffset = -1.88F;
+                } else {
+                    sideOffset = (idx % 2 == 1) ? -0.81F : 0.81F;
+                    verticalOffset = 0.72F;
+                    forwardOffset = 0.93F;
+                }
+            }
+        }
 
-            double worldX = -forwardOffset * sin;
-            double worldZ = forwardOffset * cos;
+        float yawRad = (float) Math.toRadians(this.getYRot());
+        double sin = Math.sin(yawRad);
+        double cos = Math.cos(yawRad);
 
-            callback.accept(passenger, this.getX() + worldX, this.getY() + verticalOffset, this.getZ() + worldZ);
+        double worldX = -forwardOffset * sin + sideOffset * cos;
+        double worldZ =  forwardOffset * cos + sideOffset * sin;
+
+        callback.accept(passenger, this.getX() + worldX, this.getY() + verticalOffset, this.getZ() + worldZ);
+        if (this.isPlayerControlled()) {
+            this.clampRotation(passenger);
+            if (passenger instanceof net.minecraft.world.entity.animal.Animal) {
+                int i = passenger.getId() % 2 == 0 ? 90 : 270;
+                passenger.setYBodyRot(((net.minecraft.world.entity.animal.Animal) passenger).yBodyRot + (float) i);
+                passenger.setYHeadRot(passenger.getYHeadRot() + (float) i);
+            }
         }
     }
 
@@ -966,13 +1809,29 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
 
     // --- Tick & Navigation Cycle ---
 
+    protected float getTurnDamping() {
+        return 0.13F; // Balanced Mediterranean Caravel rudder
+    }
+
+    protected double getBaseMaxSpeed() {
+        return 0.36D; // Fast ocean merchant cruiser (~7.2 blocks/s)
+    }
+
+    protected double getAccelerationScale() {
+        return 0.90D; // Steady merchant acceleration
+    }
+
+    protected double getWaterInertia() {
+        return 0.925D; // Smooth merchant glide
+    }
+
     @Override
     public void tick() {
         double prevShipX = this.getX();
         double prevShipY = this.getY();
         double prevShipZ = this.getZ();
         float prevShipYaw = this.getYRot();
-        boolean handleDeckHere = !(this instanceof CargoBoatEntity cb && cb.isPlayerControlled());
+        Vec3 prevShipMotion = this.getDeltaMovement();
 
         if (!this.isEmpty()) {
             this.hadInitialCargo = true;
@@ -984,6 +1843,11 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
 
         if (!this.level().isClientSide && this.hasSwivelHarpoon()) {
             com.lexovian.currentsoftrade.item.SwivelHarpoonItem.tickShipHarpoonDefense(this);
+        }
+
+        this.tickCustomUpgrades();
+        if (!this.level().isClientSide && this.getMooredPos() != null) {
+            this.tickMooringTether();
         }
 
         if (!this.level().isClientSide && this.tickCount % 10 == 0) {
@@ -1000,7 +1864,7 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
         // Despawn whenever all cargo is taken out (both after arrival AND if looted mid-voyage while stuck)
         boolean isAutonomousCargoOrTrade = !this.voyageShip
                 && !this.isWanderingTraderShip()
-                && !(this instanceof CargoBoatEntity cb && cb.isPlayerControlled());
+                && !this.isPlayerControlled();
 
         if (!this.level().isClientSide && isAutonomousCargoOrTrade && (this.cargoDelivered || this.hadInitialCargo)) {
             if (this.isEmpty()) {
@@ -1038,9 +1902,7 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
 
         if (this.cargoDelivered) {
             this.updateParts();
-            if (handleDeckHere) {
-                ShipPart.supportDeckEntities(this, this.subEntities, prevShipX, prevShipY, prevShipZ, prevShipYaw);
-            }
+            ShipPart.supportDeckEntities(this, this.subEntities, prevShipX, prevShipY, prevShipZ, prevShipYaw);
             if (this.level().isClientSide) return;
             this.setDeltaMovement(0.0, 0.0, 0.0);
             return;
@@ -1061,13 +1923,21 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
         double prevClientX = this.getX();
         double prevClientZ = this.getZ();
         float prevClientYaw = this.getYRot();
+        float prevHullDmg = this.getDamage();
 
         super.tick();
+        if (!this.level().isClientSide && this.isPlayerControlled() && prevHullDmg > 0.0F) {
+            if (this.tickCount - this.lastHurtTick > 300) {
+                this.setDamage(Math.max(0.0F, prevHullDmg - 0.025F));
+            } else {
+                this.setDamage(prevHullDmg);
+            }
+        }
 
         if (!this.level().isClientSide && this.targetPos != null && !this.cargoDelivered) {
             this.horizontalCollision = collidedLastMove;
         } else if (this.level().isClientSide && !this.cargoDelivered
-                && !(this instanceof CargoBoatEntity cb && cb.isPlayerControlled())) {
+                && !this.isPlayerControlled()) {
             double cdx = this.getX() - prevClientX;
             double cdz = this.getZ() - prevClientZ;
             if (cdx * cdx + cdz * cdz > 0.0004) {
@@ -1081,6 +1951,38 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
         }
         this.setBoundingBox(this.makeBoundingBox());
         this.updateParts();
+
+        // Player-sailing physics for Trade Ship & Cargo Ship (distinct rudder, acceleration, inertia & top speed)
+        if (this.isPlayerControlled()) {
+            LivingEntity captain = this.getControllingPassenger();
+            if (captain instanceof Player p) {
+                boolean hasTricorne = p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(CurrentsofTrade.CAPTAINS_TRICORNE.get());
+                boolean hasTradeWind = com.lexovian.currentsoftrade.world.market.TradeWinds.hasFavorableTradeWind(this.level(), this.getYRot());
+                boolean hasCopper = this.hasCopperHull();
+                boolean isNightOrStorm = !this.level().isDay() || this.level().isRaining();
+                boolean hasSoulLanternBoost = (this.getBowLanternType() == 2 && isNightOrStorm);
+                boolean hasIvoryBoost = (this.getFigureheadType() == 2);
+                double speedMult = (this.tailwindTicks > 0 ? 1.20D : 1.0D)
+                        * (hasTricorne ? 1.12D : 1.0D)
+                        * (hasTradeWind ? 1.15D : 1.0D)
+                        * (hasCopper ? 1.15D : 1.0D)
+                        * (hasSoulLanternBoost ? 1.10D : 1.0D)
+                        * (hasIvoryBoost ? 1.10D : 1.0D);
+                SloopEntity.applyShipSailingPhysics(
+                        this,
+                        prevShipYaw,
+                        prevShipMotion,
+                        this.getTurnDamping(),
+                        this.getBaseMaxSpeed(),
+                        this.getAccelerationScale(),
+                        this.getWaterInertia(),
+                        speedMult
+                );
+            }
+            if (this.level().isClientSide) {
+                ShipPart.supportDeckEntities(this, this.subEntities, prevShipX, prevShipY, prevShipZ, prevShipYaw);
+            }
+        }
 
         if (this.tailwindTicks > 0) {
             this.tailwindTicks--;
@@ -1096,12 +1998,50 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
         if (!this.level().isClientSide) {
             if (this.targetPos == null) {
                 this.setNoGravity(false);
-                if (handleDeckHere) {
-                    ShipPart.supportDeckEntities(this, this.subEntities, prevShipX, prevShipY, prevShipZ, prevShipYaw);
+                if (this.isPlayerControlled()) {
+                    this.tickSummonGlide();
                 }
+                ShipPart.supportDeckEntities(this, this.subEntities, prevShipX, prevShipY, prevShipZ, prevShipYaw);
                 return;
             }
             this.setNoGravity(true);
+
+            // Multiplayer boarding hold: wait at harbor dock until the Captain presses Space to depart!
+            if (this.voyageShip && this.isAwaitingDeparture()) {
+                if (this.voyageBoardingCancelled) {
+                    this.cancelBoardingAndRefund();
+                    return;
+                }
+                this.setDeltaMovement(Vec3.ZERO);
+                this.noProgressTicks = 0;
+                if (this.getPassengers().isEmpty()) {
+                    this.idleTicks++;
+                    if (this.idleTicks > 600) {
+                        this.discard();
+                    }
+                    ShipPart.supportDeckEntities(this, this.subEntities, prevShipX, prevShipY, prevShipZ, prevShipYaw);
+                    return;
+                }
+                this.idleTicks = 0;
+                int aboard = this.getPassengers().size();
+                int maxSeats = this.getMaxPassengers();
+                String dest = (this.harborName != null && !this.harborName.isEmpty()) ? this.harborName : "Port";
+                for (Entity p : this.getPassengers()) {
+                    p.fallDistance = 0.0F;
+                    p.resetFallDistance();
+                    if (this.tickCount % 20 == 0 && p instanceof ServerPlayer sp) {
+                        if (this.canPlayerStartDeparture(sp)) {
+                            sp.displayClientMessage(Component.translatable(
+                                    "message.currents_of_trade.voyage_awaiting_captain", dest, aboard, maxSeats), true);
+                        } else {
+                            sp.displayClientMessage(Component.translatable(
+                                    "message.currents_of_trade.voyage_awaiting_passenger", dest, aboard, maxSeats), true);
+                        }
+                    }
+                }
+                ShipPart.supportDeckEntities(this, this.subEntities, prevShipX, prevShipY, prevShipZ, prevShipYaw);
+                return;
+            }
 
             Entity passenger = this.getFirstPassenger();
             if (this.requiresPassenger()) {
@@ -1112,8 +2052,11 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
                     }
                     return;
                 }
-                passenger.fallDistance = 0.0F;
-                passenger.resetFallDistance();
+                this.idleTicks = 0;
+                for (Entity p : this.getPassengers()) {
+                    p.fallDistance = 0.0F;
+                    p.resetFallDistance();
+                }
             }
 
             double finalDx = (this.targetPos.getX() + 0.5) - this.getX();
@@ -1429,9 +2372,7 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
             }
         }
 
-        if (handleDeckHere) {
-            ShipPart.supportDeckEntities(this, this.subEntities, prevShipX, prevShipY, prevShipZ, prevShipYaw);
-        }
+        ShipPart.supportDeckEntities(this, this.subEntities, prevShipX, prevShipY, prevShipZ, prevShipYaw);
     }
 
     // --- Arrival Handling ---
@@ -1441,15 +2382,21 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
             if (this.arrived) return;
             this.arrived = true;
 
-            if (passenger != null) {
-                passenger.stopRiding();
-                BlockPos landing = this.targetPos.above();
-                if (passenger instanceof ServerPlayer serverPlayer) {
+            List<Entity> riders = new ArrayList<>(this.getPassengers());
+            if (riders.isEmpty() && passenger != null) {
+                riders.add(passenger);
+            }
+            BlockPos landing = this.targetPos != null ? this.targetPos.above() : this.blockPosition();
+            for (Entity rider : riders) {
+                rider.stopRiding();
+                if (rider instanceof ServerPlayer serverPlayer) {
                     serverPlayer.teleportTo(landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5);
                     serverPlayer.displayClientMessage(
                             Component.translatable("message.currents_of_trade.voyage_arrived", this.harborName),
                             true
                     );
+                } else {
+                    rider.teleportTo(landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5);
                 }
             }
 
@@ -2226,9 +3173,10 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
         this.targetPos = null;
         this.setDeltaMovement(Vec3.ZERO);
 
-        if (passenger != null) {
-            passenger.stopRiding();
-            if (passenger instanceof Player player) {
+        List<Entity> riders = new ArrayList<>(this.getPassengers());
+        for (Entity rider : riders) {
+            rider.stopRiding();
+            if (rider instanceof Player player) {
                 Component msg = Component.translatable("message.currents_of_trade.voyage_route_blocked_cancel", blockedName);
                 player.displayClientMessage(msg, false);
                 player.displayClientMessage(msg, true);
@@ -3676,7 +4624,29 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
         tag.putInt("AvoidanceSide", this.avoidanceSide);
         tag.putBoolean("IsWanderingTraderShip", this.isWanderingTraderShip());
         tag.putBoolean("VoyageShip", this.voyageShip);
+        tag.putInt("VoyageShipClass", this.getVoyageShipClass());
+        tag.putBoolean("VoyageAwaitingDeparture", this.isAwaitingDeparture());
+        if (this.voyageCaptainUUID != null) tag.putUUID("VoyageCaptainUUID", this.voyageCaptainUUID);
+        if (this.voyageFeePaid > 0) tag.putInt("VoyageFeePaid", this.voyageFeePaid);
+        tag.putBoolean("PlayerControlled", this.isPlayerControlled());
         tag.putBoolean("SwivelHarpoon", this.hasSwivelHarpoon());
+        tag.putInt("SailColor", this.getSailColor());
+        if (!this.getBannerStack().isEmpty()) {
+            tag.put("BannerItem", this.getBannerStack().saveOptional(this.registryAccess()));
+        }
+        tag.putInt("BowLanternType", this.getBowLanternType());
+        tag.putBoolean("CopperHull", this.hasCopperHull());
+        tag.putBoolean("TrawlNet", this.hasTrawlNet());
+        tag.putInt("FigureheadType", this.getFigureheadType());
+        if (this.caulkedTicks > 0) {
+            tag.putInt("CaulkedTicks", this.caulkedTicks);
+        }
+        BlockPos mp = this.getMooredPos();
+        if (mp != null) {
+            tag.putInt("MooredX", mp.getX());
+            tag.putInt("MooredY", mp.getY());
+            tag.putInt("MooredZ", mp.getZ());
+        }
         tag.putBoolean("DrydockReinforced", this.drydockReinforced);
         tag.putFloat("ShipHealth", this.shipHealth);
         tag.putBoolean("HadInitialCargo", this.hadInitialCargo);
@@ -3717,6 +4687,18 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
             this.voyageShip = tag.getBoolean("VoyageShip");
             this.entityData.set(IS_VOYAGE_SHIP, this.voyageShip);
         }
+        if (tag.contains("VoyageShipClass")) {
+            this.entityData.set(VOYAGE_SHIP_CLASS, Math.max(0, Math.min(2, tag.getInt("VoyageShipClass"))));
+        }
+        if (tag.contains("VoyageAwaitingDeparture")) {
+            this.entityData.set(VOYAGE_AWAITING_DEPARTURE, tag.getBoolean("VoyageAwaitingDeparture"));
+        }
+        if (tag.hasUUID("VoyageCaptainUUID")) {
+            this.voyageCaptainUUID = tag.getUUID("VoyageCaptainUUID");
+        }
+        if (tag.contains("VoyageFeePaid")) {
+            this.voyageFeePaid = Math.max(0, tag.getInt("VoyageFeePaid"));
+        }
 
         if (!this.voyageShip && (!tag.contains("CruiseSpeed") || tag.getDouble("CruiseSpeed") > CARGO_MAX_SPEED)) {
             this.cruiseSpeed = 0.9;
@@ -3746,7 +4728,36 @@ public class TradeBoatEntity extends Boat implements HasCustomInventoryScreen, C
             this.voyageShip = tag.getBoolean("VoyageShip");
             this.entityData.set(IS_VOYAGE_SHIP, this.voyageShip);
         }
+        if (tag.contains("VoyageShipClass")) {
+            this.entityData.set(VOYAGE_SHIP_CLASS, Math.max(0, Math.min(2, tag.getInt("VoyageShipClass"))));
+        }
+        if (tag.contains("VoyageAwaitingDeparture")) {
+            this.entityData.set(VOYAGE_AWAITING_DEPARTURE, tag.getBoolean("VoyageAwaitingDeparture"));
+        }
+        if (tag.hasUUID("VoyageCaptainUUID")) {
+            this.voyageCaptainUUID = tag.getUUID("VoyageCaptainUUID");
+        }
+        if (tag.contains("VoyageFeePaid")) {
+            this.voyageFeePaid = Math.max(0, tag.getInt("VoyageFeePaid"));
+        }
         if (tag.contains("SwivelHarpoon")) this.setSwivelHarpoon(tag.getBoolean("SwivelHarpoon"));
+        if (tag.contains("PlayerControlled")) this.setPlayerControlled(tag.getBoolean("PlayerControlled"));
+        if (tag.contains("SailColor")) this.setSailColor(tag.getInt("SailColor"));
+        if (tag.contains("BannerItem")) {
+            this.setBannerStack(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("BannerItem")));
+        } else {
+            this.setBannerStack(ItemStack.EMPTY);
+        }
+        if (tag.contains("BowLanternType")) this.setBowLanternType(tag.getInt("BowLanternType"));
+        if (tag.contains("CopperHull")) this.setCopperHull(tag.getBoolean("CopperHull"));
+        if (tag.contains("TrawlNet")) this.setTrawlNet(tag.getBoolean("TrawlNet"));
+        if (tag.contains("FigureheadType")) this.setFigureheadType(tag.getInt("FigureheadType"));
+        this.caulkedTicks = Math.max(0, tag.getInt("CaulkedTicks"));
+        if (tag.contains("MooredY")) {
+            this.setMooredPos(new BlockPos(tag.getInt("MooredX"), tag.getInt("MooredY"), tag.getInt("MooredZ")));
+        } else {
+            this.setMooredPos(null);
+        }
         if (tag.contains("DrydockReinforced")) this.drydockReinforced = tag.getBoolean("DrydockReinforced");
         if (tag.contains("ShipHealth")) this.shipHealth = tag.getFloat("ShipHealth");
         this.hadInitialCargo = tag.getBoolean("HadInitialCargo");

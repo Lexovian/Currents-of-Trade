@@ -64,7 +64,6 @@ public class DragonsBloodResinItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.dragons_blood_resin_desc"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.dragons_blood_resin_hint"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.commodity.dragons_blood_resin.market"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);

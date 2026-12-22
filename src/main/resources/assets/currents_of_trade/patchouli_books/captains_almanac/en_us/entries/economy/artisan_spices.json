@@ -1,0 +1,31 @@
+{
+  "name": "Artisan Food & Spices",
+  "icon": "currents_of_trade:spice_sack",
+  "category": "currents_of_trade:economy",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Craftable maritime trade goods and supplies. Combine $(item)Salt Pouch$() with cooked foods for extra saturation."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:artisan_salt_pouch",
+      "recipe2": "currents_of_trade:artisan_spice_sack"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:artisan_cacao_elixir",
+      "recipe2": "currents_of_trade:artisan_cinnamon_quills"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:artisan_saffron_bundle",
+      "recipe2": "currents_of_trade:artisan_tea_brick"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:artisan_vanilla_bundle"
+    }
+  ]
+}

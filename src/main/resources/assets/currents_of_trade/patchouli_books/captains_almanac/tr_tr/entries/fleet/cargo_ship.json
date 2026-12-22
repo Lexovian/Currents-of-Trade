@@ -1,0 +1,16 @@
+{
+  "name": "Kargo Gemisi",
+  "icon": "currents_of_trade:cargo_boat",
+  "category": "currents_of_trade:fleet",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Ağır taşımacılık için 3 direkli yük gemisi.$(br)$(li)Koltuk: 4 (1 kaptan + 3 yolcu)$(li)Ambar: 54 slot (Eğil + Sağ Tık)$(li)Gövde Canı: 240$(li)Ambar doldukça güvertedeki sandıklar 3 kademede görünür.$(br2)Liman yakınındayken ambar içindeki $(thing)Boşalt$() ile tüm yükü tek tıkla iskele sandıklarına aktarabilirsiniz."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:cargo_boat"
+    }
+  ]
+}

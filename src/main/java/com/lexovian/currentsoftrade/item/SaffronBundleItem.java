@@ -62,7 +62,6 @@ public class SaffronBundleItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.saffron_bundle_effect"));
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.saffron_bundle_hint"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.commodity.saffron_bundle.market"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }

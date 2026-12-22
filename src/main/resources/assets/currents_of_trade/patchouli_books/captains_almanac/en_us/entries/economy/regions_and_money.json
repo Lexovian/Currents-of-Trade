@@ -1,0 +1,17 @@
+{
+  "name": "Money & Trade Basins",
+  "icon": "currents_of_trade:doubloon",
+  "category": "currents_of_trade:economy",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Harbors belong to 4 biome basins: $(thing)Sunlit Tropics$(), $(thing)Frostbound North$(), $(thing)Emerald Jungle$(), and $(thing)Temperate Heartland$().$(br2)Buy local exports with $(item)Doubloons$(), ship them to another basin to sell for profit, or turn on $(thing)Auto-Convoy$() at Lv.4+ harbors once dock chests hold 18+ stacks."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:coin_bundle",
+      "recipe2": "currents_of_trade:trade_ledger"
+    }
+  ]
+}

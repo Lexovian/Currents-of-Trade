@@ -116,6 +116,41 @@
           "type": "minecraft:item",
           "name": "currents_of_trade:dragons_blood_resin",
           "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "currents_of_trade:lapis_scarab",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "currents_of_trade:ambergris_chunk",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "currents_of_trade:ebony_carving",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "currents_of_trade:silver_goblet",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "currents_of_trade:red_coral_branch",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "currents_of_trade:turquoise_amulet",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "currents_of_trade:malachite_box",
+          "weight": 10
         }
       ]
     }

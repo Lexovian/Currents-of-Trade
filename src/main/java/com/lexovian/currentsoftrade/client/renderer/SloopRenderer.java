@@ -1,8 +1,14 @@
 package com.lexovian.currentsoftrade.client.renderer;
 
 import com.lexovian.currentsoftrade.CurrentsofTrade;
+import com.lexovian.currentsoftrade.client.model.BrigModel;
+import com.lexovian.currentsoftrade.client.model.CargoBoatModel;
+import com.lexovian.currentsoftrade.client.model.GalleonModel;
 import com.lexovian.currentsoftrade.client.model.SloopModel;
+import com.lexovian.currentsoftrade.client.model.TradeBoatModel;
+import com.lexovian.currentsoftrade.entity.BrigEntity;
 import com.lexovian.currentsoftrade.entity.CargoBoatEntity;
+import com.lexovian.currentsoftrade.entity.GalleonEntity;
 import com.lexovian.currentsoftrade.entity.SloopEntity;
 import com.lexovian.currentsoftrade.entity.TradeBoatEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -10,34 +16,42 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BannerPatternLayers;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 
 public class SloopRenderer extends EntityRenderer<Boat> {
-    private static final ResourceLocation SLOOP_TEXTURE = ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "textures/entity/ship/sloop.png");
-    private static final ResourceLocation CARGO_TEXTURE = ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "textures/entity/ship/cargo_boat.png");
-    private static final ResourceLocation TRADE_TEXTURE = ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "textures/entity/ship/trade_boat.png");
+    private static final ResourceLocation SLOOP_TEXTURE   = ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "textures/entity/ship/sloop.png");
+    private static final ResourceLocation CORSAIR_TEXTURE = ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "textures/entity/ship/corsair_sloop.png");
+    private static final ResourceLocation CARGO_TEXTURE   = ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "textures/entity/ship/cargo_boat.png");
+    private static final ResourceLocation TRADE_TEXTURE   = ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "textures/entity/ship/trade_boat.png");
+    private static final ResourceLocation BRIG_TEXTURE    = ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "textures/entity/ship/brig.png");
+    private static final ResourceLocation GALLEON_TEXTURE = ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "textures/entity/ship/galleon.png");
     private static final ResourceLocation TRAWL_NET_TEXTURE = ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "textures/entity/ship/trawl_net.png");
+    private static final ResourceLocation COPPER_ARMOR_TEXTURE = ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "textures/entity/ship/copper_hull_armor.png");
 
-    private final SloopModel model;
+    private final SloopModel sloopModel;
+    private final CargoBoatModel cargoModel;
+    private final TradeBoatModel tradeModel;
+    private final BrigModel brigModel;
+    private final GalleonModel galleonModel;
     private final ModelPart bannerFlag;
     private final ModelPart trawlNetRoot;
     private final ModelPart trawlNetBag;
@@ -45,8 +59,11 @@ public class SloopRenderer extends EntityRenderer<Boat> {
     public SloopRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 1.2F;
-        this.model = new SloopModel(context.bakeLayer(SloopModel.LAYER_LOCATION));
-        // Bake ONLY the pure cloth "flag" child of the Banner model (excluding "pole" and "bar" so no stick ever shows)
+        this.sloopModel = new SloopModel(context.bakeLayer(SloopModel.LAYER_LOCATION));
+        this.cargoModel = new CargoBoatModel(context.bakeLayer(CargoBoatModel.LAYER_LOCATION));
+        this.tradeModel = new TradeBoatModel(context.bakeLayer(TradeBoatModel.LAYER_LOCATION));
+        this.brigModel = new BrigModel(context.bakeLayer(BrigModel.LAYER_LOCATION));
+        this.galleonModel = new GalleonModel(context.bakeLayer(GalleonModel.LAYER_LOCATION));
         this.bannerFlag = context.bakeLayer(ModelLayers.BANNER).getChild("flag");
         this.trawlNetRoot = createTrawlNetLayer().bakeRoot();
         this.trawlNetBag = this.trawlNetRoot.getChild("net_bag");
@@ -79,18 +96,40 @@ public class SloopRenderer extends EntityRenderer<Boat> {
         return net.minecraft.client.model.geom.builders.LayerDefinition.create(mesh, 64, 64);
     }
 
+    private static boolean isGalleonModel(Boat entity) {
+        return entity instanceof GalleonEntity
+                || (entity instanceof TradeBoatEntity t && t.isVoyageShip() && t.getVoyageShipClass() == 2);
+    }
+
+    private static boolean isBrigModel(Boat entity) {
+        return entity instanceof BrigEntity
+                || (entity instanceof TradeBoatEntity t && t.isVoyageShip() && t.getVoyageShipClass() == 1);
+    }
+
+    private static boolean isCargoModel(Boat entity) {
+        return entity instanceof CargoBoatEntity;
+    }
+
+    private static boolean isTradeModel(Boat entity) {
+        if (entity instanceof CargoBoatEntity || entity instanceof BrigEntity || entity instanceof GalleonEntity) return false;
+        if (entity instanceof TradeBoatEntity trade && !trade.isVoyageShip()) return true;
+        return entity instanceof SloopEntity sloop && sloop.isMerchantShip();
+    }
+
     @Override
     public boolean shouldRender(Boat entity, Frustum camera, double camX, double camY, double camZ) {
         if (!entity.shouldRender(camX, camY, camZ)) {
             return false;
         }
         double distSq = entity.distanceToSqr(camX, camY, camZ);
-        if (distSq < 1024.0) {
+        if (distSq < 1296.0) {
             return true;
         }
+        double horiz = isGalleonModel(entity) ? 14.5 : (isCargoModel(entity) ? 13.0 : (isBrigModel(entity) ? 12.0 : 10.0));
+        double top   = isGalleonModel(entity) ? 26.0 : (isCargoModel(entity) ? 24.0 : (isBrigModel(entity) ? 22.0 : 20.0));
         AABB cullingBox = new AABB(
-                entity.getX() - 10.0, entity.getY() - 3.0, entity.getZ() - 10.0,
-                entity.getX() + 10.0, entity.getY() + 20.0, entity.getZ() + 10.0
+                entity.getX() - horiz, entity.getY() - 3.0, entity.getZ() - horiz,
+                entity.getX() + horiz, entity.getY() + top, entity.getZ() + horiz
         );
         BlockPos mooredPos = getMooredPos(entity);
         if (mooredPos != null) {
@@ -102,11 +141,9 @@ public class SloopRenderer extends EntityRenderer<Boat> {
     @Override
     public void render(Boat entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
-        // Position boat realistically in the water with a proper keel draft
         poseStack.translate(0.0, 0.22, 0.0);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
 
-        // Hurt / damage shake animation
         float hurtTime = (float) entity.getHurtTime() - partialTicks;
         float damage = entity.getDamage() - partialTicks;
         if (damage < 0.0F) damage = 0.0F;
@@ -114,43 +151,89 @@ public class SloopRenderer extends EntityRenderer<Boat> {
             poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(hurtTime) * hurtTime * damage / 25.0F * (float) entity.getHurtDir()));
         }
 
-        // Gentle natural water ocean sway
+        boolean galleon = isGalleonModel(entity);
+        boolean brig = isBrigModel(entity);
+        boolean cargo = isCargoModel(entity);
+        boolean trade = isTradeModel(entity);
+
         float ageInTicks = (float) entity.tickCount + partialTicks;
-        float roll = Mth.sin(ageInTicks * 0.08F) * 1.5F;
-        float pitch = Mth.cos(ageInTicks * 0.06F) * 1.0F;
+        float swayScale = galleon ? 0.65F : (cargo ? 0.72F : (brig ? 0.90F : 1.0F));
+        float roll = Mth.sin(ageInTicks * 0.08F) * 1.5F * swayScale;
+        float pitch = Mth.cos(ageInTicks * 0.06F) * 1.0F * swayScale;
         poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
         poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
 
-        // Scale ship to grand sailing vessel proportions (2.4x scale)
         poseStack.scale(-2.4F, -2.4F, 2.4F);
 
-        // Setup model animation
-        this.model.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
-
-        VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(this.getTextureLocation(entity)));
-        this.model.renderCustomShip(entity, poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
-
-        // Render dedicated transparent open-weave Shipboard Trawl Net trailing off the stern
-        boolean hasTrawlNet = (entity instanceof SloopEntity s && s.hasTrawlNet())
-                || (entity instanceof CargoBoatEntity c && c.hasTrawlNet());
-        if (hasTrawlNet) {
-            this.trawlNetBag.xRot = 1.12F + Mth.sin(ageInTicks * 0.12F) * 0.06F;
-            VertexConsumer netBuf = buffer.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(TRAWL_NET_TEXTURE));
-            this.trawlNetRoot.render(poseStack, netBuf, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        ResourceLocation tex = this.getTextureLocation(entity);
+        if (galleon) {
+            this.galleonModel.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
+            VertexConsumer vc = buffer.getBuffer(this.galleonModel.renderType(tex));
+            this.galleonModel.renderCustomShip(entity, poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY);
+        } else if (brig) {
+            this.brigModel.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
+            VertexConsumer vc = buffer.getBuffer(this.brigModel.renderType(tex));
+            this.brigModel.renderCustomShip(entity, poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY);
+        } else if (cargo) {
+            this.cargoModel.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
+            VertexConsumer vc = buffer.getBuffer(this.cargoModel.renderType(tex));
+            this.cargoModel.renderCustomShip(entity, poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY);
+        } else if (trade) {
+            this.tradeModel.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
+            VertexConsumer vc = buffer.getBuffer(this.tradeModel.renderType(tex));
+            this.tradeModel.renderCustomShip(entity, poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY);
+        } else {
+            this.sloopModel.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
+            VertexConsumer vc = buffer.getBuffer(this.sloopModel.renderType(tex));
+            this.sloopModel.renderCustomShip(entity, poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY);
         }
 
-        // Render pure cloth Heraldic Banner on the back of the ship (stern crest & transom) with ZERO wooden pole/stick
+        // Visible 3D Cut-Copper Hull Plating overlay across ALL 5 sculpted ship classes!
+        boolean hasCopperArmor = (entity instanceof SloopEntity s && s.hasCopperHull())
+                || (entity instanceof TradeBoatEntity t && (t.hasCopperHull() || t.isSyncedDrydockReinforced()));
+        if (hasCopperArmor) {
+            VertexConsumer copperBuf = buffer.getBuffer(RenderType.entityCutoutNoCull(COPPER_ARMOR_TEXTURE));
+            com.lexovian.currentsoftrade.client.model.ShipMeshHelper.HullStation[] armorStations = galleon ? GalleonModel.HULL_STATIONS
+                    : (brig ? BrigModel.HULL_STATIONS
+                    : (cargo ? CargoBoatModel.HULL_STATIONS
+                    : (trade ? TradeBoatModel.HULL_STATIONS : SloopModel.HULL_STATIONS)));
+            com.lexovian.currentsoftrade.client.model.ShipMeshHelper.renderLoftedCopperArmor(
+                    poseStack, copperBuf, packedLight, OverlayTexture.NO_OVERLAY, armorStations);
+        }
+
+        // Dedicated transparent open-weave Shipboard Trawl Net trailing off the stern
+        boolean hasTrawlNet = (entity instanceof SloopEntity s && s.hasTrawlNet())
+                || (entity instanceof TradeBoatEntity t && t.hasTrawlNet());
+        if (hasTrawlNet) {
+            poseStack.pushPose();
+            if (galleon) {
+                poseStack.translate(0.0F, 0.0F, 4.8F / 16.0F);
+            } else if (cargo) {
+                poseStack.translate(0.0F, 0.0F, 3.2F / 16.0F);
+            } else if (brig || trade) {
+                poseStack.translate(0.0F, 0.0F, 1.2F / 16.0F);
+            } else {
+                poseStack.translate(0.0F, 0.0F, -3.2F / 16.0F);
+            }
+            this.trawlNetBag.xRot = 1.12F + Mth.sin(ageInTicks * 0.12F) * 0.06F;
+            VertexConsumer netBuf = buffer.getBuffer(RenderType.entityCutoutNoCull(TRAWL_NET_TEXTURE));
+            this.trawlNetRoot.render(poseStack, netBuf, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+            poseStack.popPose();
+        }
+
+        // Pure cloth Heraldic Banner mounted on the stern crest
         ItemStack bannerStack = ItemStack.EMPTY;
         if (entity instanceof SloopEntity sloop && !sloop.getBannerStack().isEmpty()) {
             bannerStack = sloop.getBannerStack();
-        } else if (entity instanceof CargoBoatEntity cargo && !cargo.getBannerStack().isEmpty()) {
-            bannerStack = cargo.getBannerStack();
+        } else if (entity instanceof TradeBoatEntity tradeEnt && !tradeEnt.getBannerStack().isEmpty()) {
+            bannerStack = tradeEnt.getBannerStack();
         }
 
         if (!bannerStack.isEmpty() && bannerStack.getItem() instanceof BannerItem bannerItem) {
             poseStack.pushPose();
-            // Position flush against the stern crest & taffrail at the back of the ship (Z = 22.30 / 16, Y = -14.5 / 16)
-            poseStack.translate(0.0F, -14.5F / 16.0F, 22.30F / 16.0F);
+            float bannerY = galleon ? (-23.6F / 16.0F) : (cargo || trade ? (-16.1F / 16.0F) : (brig ? (-14.8F / 16.0F) : (-14.0F / 16.0F)));
+            float bannerZ = galleon ? (29.15F / 16.0F) : (cargo ? (26.10F / 16.0F) : (brig || trade ? (24.05F / 16.0F) : (19.65F / 16.0F)));
+            poseStack.translate(0.0F, bannerY, bannerZ);
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             poseStack.scale(0.38F, 0.38F, 0.38F);
 
@@ -189,7 +272,7 @@ public class SloopRenderer extends EntityRenderer<Boat> {
     @org.jetbrains.annotations.Nullable
     private static BlockPos getMooredPos(Boat entity) {
         if (entity instanceof SloopEntity s) return s.getMooredPos();
-        if (entity instanceof CargoBoatEntity c) return c.getMooredPos();
+        if (entity instanceof TradeBoatEntity t) return t.getMooredPos();
         return null;
     }
 
@@ -203,14 +286,20 @@ public class SloopRenderer extends EntityRenderer<Boat> {
         double sin = Mth.sin(yawRad);
         double cos = Mth.cos(yawRad);
 
-        // Bow stempost cleat vs stern taffrail cleat — pick whichever end faces the pier so rope never clips the hull
-        double bowX = -sin * 4.15D;
-        double bowY = 1.18D;
-        double bowZ =  cos * 4.15D;
+        boolean galleon = isGalleonModel(entity);
+        boolean brig = isBrigModel(entity);
+        boolean cargo = isCargoModel(entity);
+        boolean trade = isTradeModel(entity);
+        double bowLen   = galleon ? 5.20D : (cargo ? 4.85D : (brig ? 4.55D : (trade ? 4.45D : 3.68D)));
+        double sternLen = galleon ? 4.00D : (cargo ? 3.80D : (brig || trade ? 3.45D : 2.78D));
 
-        double sternX =  sin * 3.45D;
-        double sternY = 1.30D;
-        double sternZ = -cos * 3.45D;
+        double bowX = -sin * bowLen;
+        double bowY = galleon ? 1.75D : (cargo ? 1.38D : (brig ? 1.48D : (trade ? 1.38D : 1.32D)));
+        double bowZ =  cos * bowLen;
+
+        double sternX =  sin * sternLen;
+        double sternY = galleon ? 2.15D : (cargo ? 1.50D : (brig || trade ? 1.38D : 1.32D));
+        double sternZ = -cos * sternLen;
 
         double endX = (bollardPos.getX() + 0.5D) - ex;
         double endY = (bollardPos.getY() + 0.54D) - ey;
@@ -277,23 +366,33 @@ public class SloopRenderer extends EntityRenderer<Boat> {
 
     @Override
     protected boolean shouldShowName(Boat entity) {
-        // Never render floating nameplate above the ship
         return false;
     }
 
     @Override
     public ResourceLocation getTextureLocation(Boat entity) {
+        if (entity instanceof GalleonEntity) {
+            return GALLEON_TEXTURE;
+        }
+        if (entity instanceof BrigEntity) {
+            return BRIG_TEXTURE;
+        }
         if (entity instanceof CargoBoatEntity) {
             return CARGO_TEXTURE;
         }
         if (entity instanceof TradeBoatEntity trade) {
             if (trade.isVoyageShip()) {
-                return SLOOP_TEXTURE;
+                return switch (trade.getVoyageShipClass()) {
+                    case 1 -> BRIG_TEXTURE;
+                    case 2 -> GALLEON_TEXTURE;
+                    default -> SLOOP_TEXTURE;
+                };
             }
             return TRADE_TEXTURE;
         }
-        if (entity instanceof SloopEntity sloop && sloop.isMerchantShip()) {
-            return TRADE_TEXTURE;
+        if (entity instanceof SloopEntity sloop) {
+            if (sloop.isMerchantShip()) return TRADE_TEXTURE;
+            if (sloop.isCorsairShip()) return CORSAIR_TEXTURE;
         }
         return SLOOP_TEXTURE;
     }

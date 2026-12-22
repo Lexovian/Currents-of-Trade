@@ -188,6 +188,8 @@ public enum MaritimeTradeRegion {
                     || item == CurrentsofTrade.DAMASCUS_STEEL.get()
                     || item == CurrentsofTrade.INDIGO_DYE_CAKE.get()
                     || item == CurrentsofTrade.MYRRH_RESIN.get()
+                    || item == CurrentsofTrade.LAPIS_SCARAB.get()
+                    || item == CurrentsofTrade.TURQUOISE_AMULET.get()
                     || item == Items.GLASS || item == Items.TERRACOTTA || item == Items.SUGAR;
 
             case COLD -> item == CurrentsofTrade.AMBER_VIAL.get()
@@ -195,6 +197,8 @@ public enum MaritimeTradeRegion {
                     || item == CurrentsofTrade.NARWHAL_IVORY.get()
                     || item == CurrentsofTrade.ERMINE_PELT.get()
                     || item == CurrentsofTrade.SCRIMSHAW_CARVING.get()
+                    || item == CurrentsofTrade.AMBERGRIS_CHUNK.get()
+                    || item == CurrentsofTrade.MALACHITE_BOX.get()
                     || item == CurrentsofTrade.FISH_CRATE.get()
                     || item == Items.COD || item == Items.SALMON
                     || item == Items.PACKED_ICE || item == Items.SPRUCE_LOG || item == Items.IRON_INGOT;
@@ -206,6 +210,8 @@ public enum MaritimeTradeRegion {
                     || item == CurrentsofTrade.DRAGONS_BLOOD_RESIN.get()
                     || item == CurrentsofTrade.CINNAMON_QUILLS.get()
                     || item == CurrentsofTrade.CLOVE_JAR.get()
+                    || item == CurrentsofTrade.EBONY_CARVING.get()
+                    || item == CurrentsofTrade.RED_CORAL_BRANCH.get()
                     || item == CurrentsofTrade.COCOA_CRATE.get()
                     || item == CurrentsofTrade.SUGAR_CRATE.get()
                     || item == Items.COCOA_BEANS || item == Items.JUNGLE_LOG || item == Items.HONEY_BOTTLE;
@@ -217,6 +223,7 @@ public enum MaritimeTradeRegion {
                     || item == CurrentsofTrade.DAMASCUS_STEEL.get()
                     || item == CurrentsofTrade.VELVET_BOLT.get()
                     || item == CurrentsofTrade.VENETIAN_GLASS.get()
+                    || item == CurrentsofTrade.SILVER_GOBLET.get()
                     || item == CurrentsofTrade.WOOL_BALE.get()
                     || item == Items.OAK_LOG || item == Items.WHITE_WOOL || item == Items.PAPER || item == Items.BOOK || item == Items.LEATHER || item == Items.COPPER_INGOT;
         };
@@ -237,6 +244,10 @@ public enum MaritimeTradeRegion {
                     || item == CurrentsofTrade.VELVET_BOLT.get()
                     || item == CurrentsofTrade.SCRIMSHAW_CARVING.get()
                     || item == CurrentsofTrade.VENETIAN_GLASS.get()
+                    || item == CurrentsofTrade.AMBERGRIS_CHUNK.get()
+                    || item == CurrentsofTrade.SILVER_GOBLET.get()
+                    || item == CurrentsofTrade.RED_CORAL_BRANCH.get()
+                    || item == CurrentsofTrade.MALACHITE_BOX.get()
                     || item == CurrentsofTrade.FISH_CRATE.get()
                     || item == CurrentsofTrade.WOOL_BALE.get()
                     || item == Items.COD || item == Items.SALMON
@@ -259,6 +270,10 @@ public enum MaritimeTradeRegion {
                     || item == CurrentsofTrade.CINNAMON_QUILLS.get()
                     || item == CurrentsofTrade.MYRRH_RESIN.get()
                     || item == CurrentsofTrade.CLOVE_JAR.get()
+                    || item == CurrentsofTrade.LAPIS_SCARAB.get()
+                    || item == CurrentsofTrade.EBONY_CARVING.get()
+                    || item == CurrentsofTrade.RED_CORAL_BRANCH.get()
+                    || item == CurrentsofTrade.TURQUOISE_AMULET.get()
                     || item == Items.COCOA_BEANS || item == Items.HONEY_BOTTLE || item == Items.SUGAR || item == Items.TERRACOTTA;
 
             case TROPICAL -> item == CurrentsofTrade.FINE_PORCELAIN.get()
@@ -271,6 +286,9 @@ public enum MaritimeTradeRegion {
                     || item == CurrentsofTrade.VELVET_BOLT.get()
                     || item == CurrentsofTrade.SCRIMSHAW_CARVING.get()
                     || item == CurrentsofTrade.VENETIAN_GLASS.get()
+                    || item == CurrentsofTrade.AMBERGRIS_CHUNK.get()
+                    || item == CurrentsofTrade.SILVER_GOBLET.get()
+                    || item == CurrentsofTrade.MALACHITE_BOX.get()
                     || item == CurrentsofTrade.WOOL_BALE.get()
                     || item == CurrentsofTrade.SALT_CRATE.get()
                     || item == Items.IRON_INGOT || item == Items.GLASS || item == Items.WHITE_WOOL || item == Items.BOOK;
@@ -290,6 +308,9 @@ public enum MaritimeTradeRegion {
                     || item == CurrentsofTrade.CINNAMON_QUILLS.get()
                     || item == CurrentsofTrade.MYRRH_RESIN.get()
                     || item == CurrentsofTrade.CLOVE_JAR.get()
+                    || item == CurrentsofTrade.LAPIS_SCARAB.get()
+                    || item == CurrentsofTrade.EBONY_CARVING.get()
+                    || item == CurrentsofTrade.TURQUOISE_AMULET.get()
                     || item == Items.COCOA_BEANS || item == Items.JUNGLE_LOG || item == Items.LAPIS_LAZULI || item == Items.PRISMARINE_CRYSTALS;
         };
     }
@@ -335,6 +356,8 @@ public enum MaritimeTradeRegion {
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get(), 1)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1)));
                 }
                 if (level >= 4) {
                     // Lv 4: Amber, Cacao, Tyrian Purple, Dragon's Blood, Ermine Pelt & Velvet imports + Damascus Steel export
@@ -346,6 +369,10 @@ public enum MaritimeTradeRegion {
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 9)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.MALACHITE_BOX.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1)));
                 }
                 if (level >= 5) {
@@ -382,6 +409,8 @@ public enum MaritimeTradeRegion {
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get(), 1)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.MALACHITE_BOX.get(), 1)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8)));
                 }
                 if (level >= 4) {
@@ -389,6 +418,10 @@ public enum MaritimeTradeRegion {
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.EBONY_CARVING.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1)));
                 }
@@ -421,6 +454,8 @@ public enum MaritimeTradeRegion {
                     // Lv 3: Sandalwood & Dragon's Blood Resin exports + Porcelain import
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 2)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.EBONY_CARVING.get(), 1)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12)));
                 }
                 if (level >= 4) {
@@ -431,6 +466,9 @@ public enum MaritimeTradeRegion {
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.MALACHITE_BOX.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1)));
                 }
                 if (level >= 5) {
@@ -463,6 +501,7 @@ public enum MaritimeTradeRegion {
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8)));
@@ -475,6 +514,9 @@ public enum MaritimeTradeRegion {
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.EBONY_CARVING.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11)));
+                    offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 11)));
                     offers.add(new HarborTradeOffer(new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1)));
                 }
                 if (level >= 5) {
@@ -503,9 +545,9 @@ public enum MaritimeTradeRegion {
     public HarborTradeOffer getUrgentBountyOffer(Level level, BlockPos pos, int variantOffset) {
         long day = (level != null) ? (level.getDayTime() / 24000L) : 0L;
         long posHash = (pos != null) ? (pos.getX() * 3129871L ^ pos.getZ() * 116129781L) : 0L;
-        int variant = (int) Math.floorMod(day + posHash + variantOffset, 8L);
+        int variant = (int) Math.floorMod(day + posHash + variantOffset, 11L);
 
-        if (variant == 7) {
+        if (variant == 10) {
             ItemStack cagedAnimal = com.lexovian.currentsoftrade.item.AnimalCageItem.createDeterministicCage(
                     day * 31L + posHash + this.ordinal() * 13L + variantOffset);
             return new HarborTradeOffer(cagedAnimal, ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 22), true);
@@ -519,7 +561,10 @@ public enum MaritimeTradeRegion {
                 case 3 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 20), true);
                 case 4 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 24), true);
                 case 5 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 20), true);
-                default -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 22), true);
+                case 6 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 22), true);
+                case 7 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 24), true);
+                case 8 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 20), true);
+                default -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.MALACHITE_BOX.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 24), true);
             };
             case COLD -> switch (variant) {
                 case 0 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 12), true);
@@ -528,7 +573,10 @@ public enum MaritimeTradeRegion {
                 case 3 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 16), true);
                 case 4 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 24), true);
                 case 5 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 16), true);
-                default -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 16), true);
+                case 6 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 16), true);
+                case 7 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 22), true);
+                case 8 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.EBONY_CARVING.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 22), true);
+                default -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 22), true);
             };
             case TROPICAL -> switch (variant) {
                 case 0 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 20), true);
@@ -537,7 +585,10 @@ public enum MaritimeTradeRegion {
                 case 3 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 24), true);
                 case 4 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 24), true);
                 case 5 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 20), true);
-                default -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 22), true);
+                case 6 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 22), true);
+                case 7 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 24), true);
+                case 8 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 24), true);
+                default -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.MALACHITE_BOX.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 24), true);
             };
             case TEMPERATE -> switch (variant) {
                 case 0 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 16), true);
@@ -546,7 +597,10 @@ public enum MaritimeTradeRegion {
                 case 3 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 16), true);
                 case 4 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 24), true);
                 case 5 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 18), true);
-                default -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 20), true);
+                case 6 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 20), true);
+                case 7 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 22), true);
+                case 8 -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.EBONY_CARVING.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 22), true);
+                default -> new HarborTradeOffer(new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 22), true);
             };
         };
     }

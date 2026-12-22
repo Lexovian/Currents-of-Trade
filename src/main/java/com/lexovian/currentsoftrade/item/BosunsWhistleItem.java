@@ -82,8 +82,8 @@ public class BosunsWhistleItem extends Item {
                     } else {
                         if (targetShip instanceof SloopEntity sloop) {
                             sloop.summonToward(waterSpot);
-                        } else if (targetShip instanceof CargoBoatEntity cargo) {
-                            cargo.summonToward(waterSpot);
+                        } else if (targetShip instanceof TradeBoatEntity trade) {
+                            trade.summonToward(waterSpot);
                         }
                         playBosunCall(level, player, 1.65F, 1.95F);
                         serverLevel.sendParticles(ParticleTypes.SPLASH,
@@ -126,7 +126,7 @@ public class BosunsWhistleItem extends Item {
         double bestDistSq = Double.MAX_VALUE;
 
         List<SloopEntity> sloops = level.getEntitiesOfClass(SloopEntity.class, box,
-                s -> s.isAlive() && !s.isMerchantShip() && !s.isVehicle());
+                s -> s.isAlive() && !s.isMerchantShip() && !s.isCorsairShip() && !s.isVehicle());
         for (SloopEntity s : sloops) {
             double d = s.distanceToSqr(player);
             if (d < bestDistSq) {
@@ -135,9 +135,9 @@ public class BosunsWhistleItem extends Item {
             }
         }
 
-        List<CargoBoatEntity> cargos = level.getEntitiesOfClass(CargoBoatEntity.class, box,
+        List<TradeBoatEntity> tradeBoats = level.getEntitiesOfClass(TradeBoatEntity.class, box,
                 c -> c.isAlive() && c.isPlayerControlled() && !c.isVehicle());
-        for (CargoBoatEntity c : cargos) {
+        for (TradeBoatEntity c : tradeBoats) {
             double d = c.distanceToSqr(player);
             if (d < bestDistSq) {
                 bestDistSq = d;

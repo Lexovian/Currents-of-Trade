@@ -14,8 +14,6 @@ public class AmmoniteFossilItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ammonite_fossil.desc"));
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ammonite_fossil.lore"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.commodity.ammonite_fossil.market"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }

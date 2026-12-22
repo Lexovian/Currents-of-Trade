@@ -44,7 +44,6 @@ public class DamascusSteelItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.damascus_steel_desc"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.damascus_steel_hint"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.commodity.damascus_steel.market"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);

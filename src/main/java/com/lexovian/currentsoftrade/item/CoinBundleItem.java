@@ -104,7 +104,9 @@ public class CoinBundleItem extends Item {
 
     @Override
     public boolean overrideOtherStackedOnMe(ItemStack bundle, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess access) {
-        if (action != ClickAction.SECONDARY || bundle.getCount() != 1 || !slot.allowModification(player)) {
+        if (action != ClickAction.SECONDARY || bundle.getCount() != 1 || !slot.allowModification(player)
+                || slot instanceof net.minecraft.world.inventory.ResultSlot
+                || slot instanceof net.minecraft.world.inventory.MerchantResultSlot) {
             return false;
         }
         int stored = getStoredCoins(bundle);

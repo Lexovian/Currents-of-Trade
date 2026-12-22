@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GCG",
+    "PBP",
+    "PDP"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:cyan_wool"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "B": {
+      "item": "minecraft:barrel"
+    },
+    "D": {
+      "item": "currents_of_trade:doubloon"
+    }
+  },
+  "result": {
+    "id": "currents_of_trade:relic_stall",
+    "count": 1
+  }
+}

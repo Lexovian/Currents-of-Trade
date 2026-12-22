@@ -1,0 +1,68 @@
+{
+  "display": {
+    "icon": {
+      "id": "currents_of_trade:harbor_customs_house"
+    },
+    "title": {
+      "translate": "advancement.currents_of_trade.harbor_customs.title"
+    },
+    "description": {
+      "translate": "advancement.currents_of_trade.harbor_customs.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "currents_of_trade:first_chart",
+  "criteria": {
+    "has_customs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "currents_of_trade:harbor_customs_house"
+          }
+        ]
+      }
+    },
+    "has_spice": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "currents_of_trade:spice_stall"
+          }
+        ]
+      }
+    },
+    "has_luxury": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "currents_of_trade:luxury_stall"
+          }
+        ]
+      }
+    },
+    "has_relic": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "currents_of_trade:relic_stall"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_customs",
+      "has_spice",
+      "has_luxury",
+      "has_relic"
+    ]
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "currents_of_trade:block/luxury_stall_side",
+    "north": "currents_of_trade:block/luxury_stall_front",
+    "south": "currents_of_trade:block/luxury_stall_side",
+    "east": "currents_of_trade:block/luxury_stall_side",
+    "west": "currents_of_trade:block/luxury_stall_side",
+    "up": "currents_of_trade:block/luxury_stall_top",
+    "down": "currents_of_trade:block/luxury_stall_bottom"
+  }
+}

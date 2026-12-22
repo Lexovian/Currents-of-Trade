@@ -93,8 +93,10 @@ public class TradeBoatItem extends Item {
 
             TradeBoatEntity tradeBoat = new TradeBoatEntity(level, spawnX, clickLoc.y + 0.1, spawnZ);
             tradeBoat.setYRot(player.getYRot());
+            tradeBoat.setPlayerControlled(true);
             tradeBoat.setCustomName(Component.translatable("entity.currents_of_trade.trade_boat"));
             tradeBoat.setCustomNameVisible(true);
+            tradeBoat.loadUpgradesFromStack(itemstack);
 
             level.addFreshEntity(tradeBoat);
             level.gameEvent(player, GameEvent.ENTITY_PLACE, new Vec3(spawnX, clickLoc.y, spawnZ));
@@ -114,6 +116,38 @@ public class TradeBoatItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context,
                                 List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.add(Component.translatable("item.currents_of_trade.trade_boat.desc"));
+        net.minecraft.world.item.component.CustomData customData =
+                stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        if (customData != null) {
+            net.minecraft.nbt.CompoundTag tag = customData.copyTag();
+            if (tag.contains("SailColor") && tag.getInt("SailColor") >= 0) {
+                net.minecraft.world.item.DyeColor color = net.minecraft.world.item.DyeColor.byId(tag.getInt("SailColor"));
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_sail_color",
+                        Component.translatable("color.minecraft." + color.getName())));
+            }
+            if (tag.contains("BannerItem")) {
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_banner"));
+            }
+            if (tag.contains("BowLanternType") && tag.getInt("BowLanternType") > 0) {
+                int lType = tag.getInt("BowLanternType");
+                Component lName = Component.translatable(lType == 2 ? "block.minecraft.soul_lantern" : "block.minecraft.lantern");
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_lantern", lName));
+            }
+            if (tag.getBoolean("CopperHull")) {
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_copper_hull"));
+            }
+            if (tag.getBoolean("SwivelHarpoon")) {
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ship_swivel_harpoon"));
+            }
+            if (tag.getBoolean("TrawlNet")) {
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ship_trawl_net"));
+            }
+            int fig = tag.getInt("FigureheadType");
+            if (fig > 0) {
+                tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ship_figurehead_" + fig));
+            }
+        }
+        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.sloop_customize_hint"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
 }

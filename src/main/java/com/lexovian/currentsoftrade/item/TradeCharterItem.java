@@ -96,7 +96,7 @@ public class TradeCharterItem extends Item {
             }
         }
         MaritimeTradeRegion targetRegion = candidates.get(rng.nextInt(candidates.size()));
-        int variant = rng.nextInt(7);
+        int variant = rng.nextInt(10);
 
         Item reqItem;
         int reqCount;
@@ -112,7 +112,10 @@ public class TradeCharterItem extends Item {
                     case 3 -> { reqItem = CurrentsofTrade.TYRIAN_PURPLE.get(); reqCount = 2; rewardDoubloons = 28; }
                     case 4 -> { reqItem = CurrentsofTrade.NARWHAL_IVORY.get(); reqCount = 2; rewardDoubloons = 32; }
                     case 5 -> { reqItem = CurrentsofTrade.ERMINE_PELT.get(); reqCount = 2; rewardDoubloons = 28; }
-                    default -> { reqItem = CurrentsofTrade.SCRIMSHAW_CARVING.get(); reqCount = 2; rewardDoubloons = 30; }
+                    case 6 -> { reqItem = CurrentsofTrade.SCRIMSHAW_CARVING.get(); reqCount = 2; rewardDoubloons = 30; }
+                    case 7 -> { reqItem = CurrentsofTrade.AMBERGRIS_CHUNK.get(); reqCount = 2; rewardDoubloons = 32; }
+                    case 8 -> { reqItem = CurrentsofTrade.RED_CORAL_BRANCH.get(); reqCount = 2; rewardDoubloons = 28; }
+                    default -> { reqItem = CurrentsofTrade.MALACHITE_BOX.get(); reqCount = 2; rewardDoubloons = 32; }
                 }
             }
             case COLD -> {
@@ -123,7 +126,10 @@ public class TradeCharterItem extends Item {
                     case 3 -> { reqItem = CurrentsofTrade.FRANKINCENSE_TEARS.get(); reqCount = 4; rewardDoubloons = 26; }
                     case 4 -> { reqItem = CurrentsofTrade.DAMASCUS_STEEL.get(); reqCount = 2; rewardDoubloons = 32; }
                     case 5 -> { reqItem = CurrentsofTrade.CINNAMON_QUILLS.get(); reqCount = 4; rewardDoubloons = 26; }
-                    default -> { reqItem = CurrentsofTrade.CLOVE_JAR.get(); reqCount = 4; rewardDoubloons = 26; }
+                    case 6 -> { reqItem = CurrentsofTrade.CLOVE_JAR.get(); reqCount = 4; rewardDoubloons = 26; }
+                    case 7 -> { reqItem = CurrentsofTrade.LAPIS_SCARAB.get(); reqCount = 2; rewardDoubloons = 30; }
+                    case 8 -> { reqItem = CurrentsofTrade.EBONY_CARVING.get(); reqCount = 2; rewardDoubloons = 30; }
+                    default -> { reqItem = CurrentsofTrade.TURQUOISE_AMULET.get(); reqCount = 2; rewardDoubloons = 30; }
                 }
             }
             case TROPICAL -> {
@@ -134,7 +140,10 @@ public class TradeCharterItem extends Item {
                     case 3 -> { reqItem = CurrentsofTrade.DAMASCUS_STEEL.get(); reqCount = 2; rewardDoubloons = 32; }
                     case 4 -> { reqItem = CurrentsofTrade.NARWHAL_IVORY.get(); reqCount = 2; rewardDoubloons = 32; }
                     case 5 -> { reqItem = CurrentsofTrade.VELVET_BOLT.get(); reqCount = 2; rewardDoubloons = 28; }
-                    default -> { reqItem = CurrentsofTrade.VENETIAN_GLASS.get(); reqCount = 2; rewardDoubloons = 30; }
+                    case 6 -> { reqItem = CurrentsofTrade.VENETIAN_GLASS.get(); reqCount = 2; rewardDoubloons = 30; }
+                    case 7 -> { reqItem = CurrentsofTrade.SILVER_GOBLET.get(); reqCount = 2; rewardDoubloons = 32; }
+                    case 8 -> { reqItem = CurrentsofTrade.AMBERGRIS_CHUNK.get(); reqCount = 2; rewardDoubloons = 32; }
+                    default -> { reqItem = CurrentsofTrade.MALACHITE_BOX.get(); reqCount = 2; rewardDoubloons = 32; }
                 }
             }
             default -> {
@@ -145,7 +154,10 @@ public class TradeCharterItem extends Item {
                     case 3 -> { reqItem = CurrentsofTrade.FRANKINCENSE_TEARS.get(); reqCount = 4; rewardDoubloons = 26; }
                     case 4 -> { reqItem = CurrentsofTrade.JADE_FIGURINE.get(); reqCount = 2; rewardDoubloons = 32; }
                     case 5 -> { reqItem = CurrentsofTrade.INDIGO_DYE_CAKE.get(); reqCount = 4; rewardDoubloons = 26; }
-                    default -> { reqItem = CurrentsofTrade.MYRRH_RESIN.get(); reqCount = 4; rewardDoubloons = 28; }
+                    case 6 -> { reqItem = CurrentsofTrade.MYRRH_RESIN.get(); reqCount = 4; rewardDoubloons = 28; }
+                    case 7 -> { reqItem = CurrentsofTrade.LAPIS_SCARAB.get(); reqCount = 2; rewardDoubloons = 30; }
+                    case 8 -> { reqItem = CurrentsofTrade.EBONY_CARVING.get(); reqCount = 2; rewardDoubloons = 30; }
+                    default -> { reqItem = CurrentsofTrade.TURQUOISE_AMULET.get(); reqCount = 2; rewardDoubloons = 30; }
                 }
             }
         }

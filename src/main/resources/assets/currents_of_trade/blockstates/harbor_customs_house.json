@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "currents_of_trade:block/harbor_customs_house" },
+    "facing=east":  { "model": "currents_of_trade:block/harbor_customs_house", "y": 90 },
+    "facing=south": { "model": "currents_of_trade:block/harbor_customs_house", "y": 180 },
+    "facing=west":  { "model": "currents_of_trade:block/harbor_customs_house", "y": 270 }
+  }
+}

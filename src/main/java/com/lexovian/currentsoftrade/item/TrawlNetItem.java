@@ -110,9 +110,13 @@ public class TrawlNetItem extends Item {
         }
 
         float yawRad = ship.getYRot() * Mth.DEG_TO_RAD;
-        double sternX = ship.getX() + Mth.sin(yawRad) * 3.4D;
+        double sternDist = (ship instanceof com.lexovian.currentsoftrade.entity.GalleonEntity) ? 4.25D
+                : (ship instanceof com.lexovian.currentsoftrade.entity.CargoBoatEntity) ? 3.95D
+                : (ship instanceof com.lexovian.currentsoftrade.entity.BrigEntity || ship instanceof com.lexovian.currentsoftrade.entity.TradeBoatEntity) ? 3.65D
+                : 3.00D;
+        double sternX = ship.getX() + Mth.sin(yawRad) * sternDist;
         double sternY = ship.getY() + 0.35D;
-        double sternZ = ship.getZ() - Mth.cos(yawRad) * 3.4D;
+        double sternZ = ship.getZ() - Mth.cos(yawRad) * sternDist;
 
         serverLevel.playSound(null, sternX, sternY, sternZ, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.PLAYERS, 0.75F, 1.05F);
         serverLevel.sendParticles(ParticleTypes.SPLASH, sternX, sternY, sternZ, 12, 0.5, 0.15, 0.5, 0.05);
@@ -179,7 +183,6 @@ public class TrawlNetItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag flag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.trawl_net.desc"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.trawl_net.mount"));
         super.appendHoverText(stack, context, tooltipComponents, flag);
     }

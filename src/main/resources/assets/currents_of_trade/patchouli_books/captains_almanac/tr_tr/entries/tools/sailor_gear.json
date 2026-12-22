@@ -1,0 +1,26 @@
+{
+  "name": "Denizcilik Ekipmanları",
+  "icon": "currents_of_trade:captains_spyglass",
+  "category": "currents_of_trade:tools",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(item)Kaptan Şapkası:$() Takılıyken +%20 gemi hızı.$(br)$(li)$(item)Kaptan Dürbünü:$() Gemi canı, yükü, yükseltmeleri ve liman ödüllerini gösterir.$(br)$(li)$(item)Lostromo Düdüğü:$() Sağ tıkla boş gemiyi çağırır; Eğil+Sağ Tık konvoyları geri çağırır.$(br)$(li)$(item)Fırtına Camı:$() Hava durumunu gösterir.$(br)$(li)$(item)Enkaz Taraması:$() Okyanus tabanından ganimet çıkarır."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:captains_tricorne",
+      "recipe2": "currents_of_trade:captains_spyglass"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:bosuns_whistle",
+      "recipe2": "currents_of_trade:storm_glass"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:salvage_dredge"
+    }
+  ]
+}

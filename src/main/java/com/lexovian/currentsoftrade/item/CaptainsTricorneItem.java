@@ -49,7 +49,6 @@ public class CaptainsTricorneItem extends Item implements Equipable {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.captains_tricorne.desc"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.captains_tricorne.speed_bonus"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.captains_tricorne.discount_bonus"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);

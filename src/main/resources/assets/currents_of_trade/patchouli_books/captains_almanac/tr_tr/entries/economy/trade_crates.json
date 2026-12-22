@@ -1,0 +1,27 @@
+{
+  "name": "Ticaret Kasaları ve Yün Balyası",
+  "icon": "currents_of_trade:fish_crate",
+  "category": "currents_of_trade:economy",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "9 adet ürünü tek kasada paketleyerek ambarda yer açabilirsiniz. Herhangi bir kasayı çalışma masasına koyduğunuzda tekrar 9 eşyaya ayrılır."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:pack_fish_crate",
+      "recipe2": "currents_of_trade:pack_salt_crate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:pack_spice_crate",
+      "recipe2": "currents_of_trade:pack_cocoa_crate"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:pack_sugar_crate",
+      "recipe2": "currents_of_trade:pack_wool_bale"
+    }
+  ]
+}

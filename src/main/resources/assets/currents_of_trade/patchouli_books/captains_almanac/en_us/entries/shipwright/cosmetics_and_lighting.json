@@ -1,0 +1,12 @@
+{
+  "name": "Sails, Banners & Hull",
+  "icon": "currents_of_trade:tyrian_purple",
+  "category": "currents_of_trade:shipwright",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "All 5 ships support these upgrades by right-clicking the ship:$(br)$(li)$(thing)Dyes / Tyrian Purple / Dragon's Blood:$() Colors all sails (wash with Water Bucket or Sponge).$(br)$(li)$(thing)Banner:$() Mounts on stern and tints pennants (remove with Shears).$(br)$(li)$(thing)Lantern / Soul Lantern:$() Night Vision for riders; Soul Lantern adds night/storm speed (remove with Shears).$(br)$(li)$(thing)Copper Block:$() +15% speed, -50% hull damage."
+    }
+  ]
+}

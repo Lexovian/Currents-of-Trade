@@ -16,6 +16,32 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 public class ModServerEvents {
 
     @SubscribeEvent
+    public static void onPlayerLoggedIn(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)) return;
+        if (!net.neoforged.fml.ModList.get().isLoaded("patchouli")) return;
+        net.minecraft.nbt.CompoundTag pdata = player.getPersistentData();
+        String flagKey = "currents_of_trade_almanac_given";
+        if (pdata.getBoolean(flagKey)) return;
+        try {
+            Class<?> apiClass = Class.forName("vazkii.patchouli.api.PatchouliAPI");
+            Object apiInstance = apiClass.getMethod("get").invoke(null);
+            net.minecraft.resources.ResourceLocation bookId =
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(CurrentsofTrade.MODID, "captains_almanac");
+            Object result = apiInstance.getClass()
+                    .getMethod("getBookStack", net.minecraft.resources.ResourceLocation.class)
+                    .invoke(apiInstance, bookId);
+            if (result instanceof net.minecraft.world.item.ItemStack bookStack && !bookStack.isEmpty()) {
+                pdata.putBoolean(flagKey, true);
+                if (!player.getInventory().add(bookStack)) {
+                    player.drop(bookStack, false);
+                }
+            }
+        } catch (Throwable t) {
+            CurrentsofTrade.LOGGER.warn("Could not grant Patchouli Captain's Almanac: {}", t.toString());
+        }
+    }
+
+    @SubscribeEvent
     public static void onItemCrafted(net.neoforged.neoforge.event.entity.player.PlayerEvent.ItemCraftedEvent event) {
         if (event.getEntity().level() instanceof ServerLevel serverLevel) {
             com.lexovian.currentsoftrade.recipe.TreasureMapCraftingRecipe.resolvePendingTreasureMap(
@@ -122,6 +148,49 @@ public class ModServerEvents {
                             }
                             return 1;
                         }))
+                        .then(net.minecraft.commands.Commands.literal("corsair")
+                                .requires(src -> src.hasPermission(2))
+                                .then(net.minecraft.commands.Commands.literal("sloop").executes(ctx ->
+                                        spawnCorsairCommand(ctx.getSource(), com.lexovian.currentsoftrade.world.spawner.CorsairRaiderSpawner.CorsairTier.SLOOP)))
+                                .then(net.minecraft.commands.Commands.literal("brig").executes(ctx ->
+                                        spawnCorsairCommand(ctx.getSource(), com.lexovian.currentsoftrade.world.spawner.CorsairRaiderSpawner.CorsairTier.BRIG)))
+                                .then(net.minecraft.commands.Commands.literal("galleon").executes(ctx ->
+                                        spawnCorsairCommand(ctx.getSource(), com.lexovian.currentsoftrade.world.spawner.CorsairRaiderSpawner.CorsairTier.GALLEON))))
         );
+    }
+
+    private static int spawnCorsairCommand(net.minecraft.commands.CommandSourceStack src,
+                                           com.lexovian.currentsoftrade.world.spawner.CorsairRaiderSpawner.CorsairTier tier)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        net.minecraft.server.level.ServerPlayer player = src.getPlayerOrException();
+        if (!(player.level() instanceof ServerLevel sl)) return 0;
+
+        net.minecraft.world.phys.Vec3 look = player.getLookAngle();
+        double baseAngle = Math.atan2(look.z, look.x);
+        double[] dists = { 28.0D, 36.0D, 20.0D, 44.0D };
+        double[] angleOffsets = { 0.0D, 0.45D, -0.45D, 1.0D, -1.0D, Math.PI };
+
+        for (double dist : dists) {
+            for (double aOff : angleOffsets) {
+                int x = (int) Math.floor(player.getX() + Math.cos(baseAngle + aOff) * dist);
+                int z = (int) Math.floor(player.getZ() + Math.sin(baseAngle + aOff) * dist);
+                int surfaceY = sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(x, surfaceY, z);
+                net.minecraft.core.BlockPos waterPos = pos.below();
+                if (sl.getBlockState(pos).isAir()
+                        && sl.getFluidState(waterPos).is(net.minecraft.tags.FluidTags.WATER)
+                        && sl.getFluidState(waterPos.below()).is(net.minecraft.tags.FluidTags.WATER)) {
+                    float yaw = (float) (Math.atan2(player.getZ() - z, player.getX() - x) * (180.0D / Math.PI)) - 90.0F;
+                    var ship = com.lexovian.currentsoftrade.world.spawner.CorsairRaiderSpawner.spawnCorsairShip(sl, waterPos, yaw, tier, player);
+                    if (ship != null) {
+                        src.sendSuccess(() -> net.minecraft.network.chat.Component.translatable(
+                                "message.currents_of_trade.cot_corsair_spawned", ship.getDisplayName()), false);
+                        return 1;
+                    }
+                }
+            }
+        }
+        src.sendFailure(net.minecraft.network.chat.Component.translatable("message.currents_of_trade.cot_corsair_no_water"));
+        return 0;
     }
 }

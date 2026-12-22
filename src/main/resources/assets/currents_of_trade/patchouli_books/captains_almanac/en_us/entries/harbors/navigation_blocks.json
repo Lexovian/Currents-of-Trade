@@ -1,0 +1,22 @@
+{
+  "name": "Charts & Chart Table",
+  "icon": "currents_of_trade:chart_table",
+  "category": "currents_of_trade:harbors",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Right-click Anchor Points with a $(item)Route Journal$() to save them. Right-clicking the journal in the air cycles your active port.$(br2)Right-click a $(item)Chart Table$() to open the 4-tab atlas (Harbors, Regions, Guide, Upgrades) and edit saved ports."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:chart_table",
+      "recipe2": "currents_of_trade:route_journal"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:nautical_chart",
+      "text": "$(item)Nautical Charts$() save custom river waypoints and run ship autopilot."
+    }
+  ]
+}

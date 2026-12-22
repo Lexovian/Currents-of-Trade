@@ -78,12 +78,16 @@ public class ShipRepairKitItem extends Item {
         if (!(boat.level() instanceof ServerLevel sl)) {
             return true;
         }
-        if (!boat.healShipHull(100.0F)) {
+        boolean healed = boat.healShipHull(100.0F);
+        boolean needsDamagePatch = boat.getDamage() > 0.01F;
+        boolean needsCaulk = boat.getCaulkedTicks() < 1200;
+        if (!healed && !needsDamagePatch && !needsCaulk) {
             player.displayClientMessage(Component.translatable("message.currents_of_trade.ship_already_repaired"), true);
             return true;
         }
         boat.setDamage(0.0F);
         boat.setHurtTime(0);
+        boat.applyHullCaulking(CAULK_DURATION_TICKS);
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
         }
@@ -97,7 +101,6 @@ public class ShipRepairKitItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ship_repair_kit.desc"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.ship_repair_kit.use"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }

@@ -42,6 +42,23 @@ import java.util.Optional;
 @EventBusSubscriber(modid = CurrentsofTrade.MODID, value = Dist.CLIENT)
 public class ModClientEvents {
 
+    private static boolean wasJumpKeyDown = false;
+
+    @SubscribeEvent
+    public static void onClientTickPost(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean jumpDown = mc.options != null && mc.options.keyJump.isDown();
+        if (jumpDown && !wasJumpKeyDown && mc.screen == null && mc.player != null) {
+            if (mc.player.getVehicle() instanceof TradeBoatEntity boat
+                    && boat.isVoyageShip()
+                    && boat.isAwaitingDeparture()) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                        new com.lexovian.currentsoftrade.network.ModPayloads.StartVoyageDeparturePayload(boat.getId()));
+            }
+        }
+        wasJumpKeyDown = jumpDown;
+    }
+
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
@@ -154,10 +171,12 @@ public class ModClientEvents {
         if (bestTarget != null && bestTarget != mc.player.getVehicle()) {
             int meters = Math.max(1, (int) Math.round(eye.distanceTo(bestTarget.position())));
             if (bestTarget instanceof SloopEntity sloop) {
-                accent = 0xFFD54F;
-                lines.add(Component.literal("⛵ ").append(sloop.getDisplayName()).append(Component.literal(" §7(" + meters + "m)")));
-                int maxHp = 40;
-                int curHp = Math.max(1, Math.round(maxHp - sloop.getDamage()));
+                boolean hostileCorsair = sloop.isCorsairShip();
+                accent = hostileCorsair ? 0xE53935 : 0xFFD54F;
+                String prefix = hostileCorsair ? "☠ " : "⛵ ";
+                lines.add(Component.literal(prefix).append(sloop.getDisplayName()).append(Component.literal(" §7(" + meters + "m)")));
+                int maxHp = sloop.getShipMaxHealth();
+                int curHp = Math.max(1, Math.round(maxHp * (1.0F - Math.min(1.0F, sloop.getDamage() / 40.0F))));
                 lines.add(Component.translatable("hud.currents_of_trade.recon.ship_status",
                         curHp, maxHp, sloop.getSyncedCargoStacks(), sloop.getContainerSize()));
                 String upgrades = buildSloopUpgrades(sloop);
@@ -167,9 +186,12 @@ public class ModClientEvents {
             } else if (bestTarget instanceof CargoBoatEntity cargo) {
                 accent = 0xFFB74D;
                 lines.add(Component.literal("⛵ ").append(cargo.getDisplayName()).append(Component.literal(" §7(" + meters + "m)")));
-                int hp = Math.max(1, Math.round(cargo.getSyncedShipHealth()));
+                int maxHp = cargo.isPlayerControlled() ? cargo.getShipMaxHealth() : (int) TradeBoatEntity.MAX_SHIP_HEALTH;
+                int hp = cargo.isPlayerControlled()
+                        ? Math.max(1, Math.round(maxHp * (1.0F - Math.min(1.0F, cargo.getDamage() / 40.0F))))
+                        : Math.max(1, Math.round(cargo.getSyncedShipHealth()));
                 lines.add(Component.translatable("hud.currents_of_trade.recon.ship_status",
-                        hp, (int) TradeBoatEntity.MAX_SHIP_HEALTH, cargo.getSyncedCargoStacks(), cargo.getContainerSize()));
+                        hp, maxHp, cargo.getSyncedCargoStacks(), cargo.getContainerSize()));
                 String dest = cargo.getSyncedDestHarbor();
                 if (!dest.isEmpty()) {
                     lines.add(Component.translatable("hud.currents_of_trade.recon.route", dest));
@@ -181,9 +203,12 @@ public class ModClientEvents {
             } else if (bestTarget instanceof TradeBoatEntity trade) {
                 accent = 0xFFD54F;
                 lines.add(Component.literal("⛵ ").append(trade.getDisplayName()).append(Component.literal(" §7(" + meters + "m)")));
-                int hp = Math.max(1, Math.round(trade.getSyncedShipHealth()));
+                int maxHp = trade.getShipMaxHealth();
+                int hp = trade.isPlayerControlled()
+                        ? Math.max(1, Math.round(maxHp * (1.0F - Math.min(1.0F, trade.getDamage() / 40.0F))))
+                        : Math.max(1, Math.round(trade.getSyncedShipHealth()));
                 lines.add(Component.translatable("hud.currents_of_trade.recon.ship_status",
-                        hp, (int) TradeBoatEntity.MAX_SHIP_HEALTH, trade.getSyncedCargoStacks(), trade.getContainerSize()));
+                        hp, maxHp, trade.getSyncedCargoStacks(), trade.getContainerSize()));
                 String dest = trade.getSyncedDestHarbor();
                 if (!dest.isEmpty()) {
                     lines.add(Component.translatable("hud.currents_of_trade.recon.route", dest));
@@ -274,13 +299,40 @@ public class ModClientEvents {
         if (sloop.hasSwivelHarpoon()) tags.add(Component.translatable("hud.currents_of_trade.upgrade.harpoon").getString());
         if (sloop.getBowLanternType() == 2) tags.add(Component.translatable("hud.currents_of_trade.upgrade.soul_lantern").getString());
         else if (sloop.getBowLanternType() == 1) tags.add(Component.translatable("hud.currents_of_trade.upgrade.lantern").getString());
+        if (sloop.hasTrawlNet()) tags.add(Component.translatable("item.currents_of_trade.trawl_net").getString());
+        if (sloop.getFigureheadType() > 0) {
+            tags.add(Component.translatable("tooltip.currents_of_trade.ship_figurehead_" + sloop.getFigureheadType()).getString());
+        }
         return String.join(" · ", tags);
     }
 
     private static String buildTradeShipUpgrades(TradeBoatEntity boat) {
         List<String> tags = new ArrayList<>();
         if (boat.isSyncedDrydockReinforced()) tags.add(Component.translatable("hud.currents_of_trade.upgrade.drydock").getString());
+        if (boat.hasCopperHull()) tags.add(Component.translatable("hud.currents_of_trade.upgrade.copper").getString());
         if (boat.hasSwivelHarpoon()) tags.add(Component.translatable("hud.currents_of_trade.upgrade.harpoon").getString());
+        if (boat.getBowLanternType() == 2) tags.add(Component.translatable("hud.currents_of_trade.upgrade.soul_lantern").getString());
+        else if (boat.getBowLanternType() == 1) tags.add(Component.translatable("hud.currents_of_trade.upgrade.lantern").getString());
+        if (boat.hasTrawlNet()) tags.add(Component.translatable("item.currents_of_trade.trawl_net").getString());
+        if (boat.getFigureheadType() > 0) {
+            tags.add(Component.translatable("tooltip.currents_of_trade.ship_figurehead_" + boat.getFigureheadType()).getString());
+        }
         return String.join(" · ", tags);
+    }
+
+    /**
+     * Wraps long mod item tooltips cleanly to 165px so Minecraft keeps tooltips to the right of the cursor
+     * instead of flipping them left underneath Patchouli's fixed (mouseX - 34) Ctrl-lookup book badge.
+     */
+    @SubscribeEvent
+    public static void onGatherTooltipComponents(net.neoforged.neoforge.client.event.RenderTooltipEvent.GatherComponents event) {
+        if (event.getItemStack().isEmpty()) return;
+        var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
+        if (key != null && CurrentsofTrade.MODID.equals(key.getNamespace())) {
+            int currentMax = event.getMaxWidth();
+            if (currentMax <= 0 || currentMax > 165) {
+                event.setMaxWidth(165);
+            }
+        }
     }
 }

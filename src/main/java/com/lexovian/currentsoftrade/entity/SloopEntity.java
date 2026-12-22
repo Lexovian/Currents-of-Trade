@@ -68,7 +68,7 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
     private final ShipPart<?>[] subEntities;
 
     // --- Captain's Hold Inventory ---
-    private NonNullList<ItemStack> itemStacks = NonNullList.withSize(SLOOP_CARGO_SLOTS, ItemStack.EMPTY);
+    private NonNullList<ItemStack> itemStacks;
     @Nullable
     private ResourceKey<LootTable> lootTable;
     private long lootTableSeed;
@@ -76,15 +76,21 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
     @SuppressWarnings("unchecked")
     public SloopEntity(EntityType<? extends Boat> entityType, Level level) {
         super(entityType, level);
+        this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         ShipPart<SloopEntity>[] parts = ShipPart.createShipDeckParts(this);
         this.sternPart = parts[0];
         this.prowPart = parts[3];
         this.subEntities = parts;
     }
 
-    @SuppressWarnings("unchecked")
     public SloopEntity(Level level, double x, double y, double z) {
-        super(CurrentsofTrade.SLOOP.get(), level);
+        this(CurrentsofTrade.SLOOP.get(), level, x, y, z);
+    }
+
+    @SuppressWarnings("unchecked")
+    protected SloopEntity(EntityType<? extends Boat> entityType, Level level, double x, double y, double z) {
+        super(entityType, level);
+        this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         this.setPos(x, y, z);
         this.xo = x;
         this.yo = y;
@@ -423,6 +429,11 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
             return InteractionResult.PASS;
         }
 
+        // Allow firing broadside cannons smoothly when clicking the deck/hull with a Cannonball (Sloop, Brig & Galleon)
+        if (player.getItemInHand(hand).getItem() instanceof com.lexovian.currentsoftrade.item.CannonballItem) {
+            return InteractionResult.PASS;
+        }
+
         // Check ship customization items FIRST (works whether normal-clicking or Shift+Right-Clicking!)
         InteractionResult customResult = this.tryApplyCustomization(player, hand);
         if (customResult.consumesAction()) {
@@ -476,27 +487,29 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
         if (rootVehicle instanceof CargoBoatEntity cargo && cargo.isPlayerControlled()) {
             return cargo.tryApplyCustomization(player, hand).consumesAction();
         }
+        if (rootVehicle instanceof TradeBoatEntity tradeBoat && !tradeBoat.isWanderingTraderShip() && !tradeBoat.isVoyageShip()) {
+            return tradeBoat.tryApplyCustomization(player, hand).consumesAction();
+        }
 
         Vec3 eye = player.getEyePosition();
-        Vec3 reachEnd = eye.add(player.getViewVector(1.0F).scale(7.5));
-        AABB searchArea = player.getBoundingBox().inflate(9.0, 18.0, 9.0);
+        Vec3 reachEnd = eye.add(player.getViewVector(1.0F).scale(9.0));
+        AABB searchArea = player.getBoundingBox().inflate(11.0, 22.0, 11.0);
 
         java.util.List<Entity> candidates = player.level().getEntities(player, searchArea,
                 e -> (e instanceof SloopEntity s && !s.isMerchantShip() && !s.isCorsairShip())
                         || (e instanceof CargoBoatEntity c && c.isPlayerControlled())
-                        || (e instanceof TradeBoatEntity tb && !tb.isWanderingTraderShip() && !tb.isVoyageShip()
-                                && (held.is(CurrentsofTrade.SWIVEL_HARPOON.get()) || held.is(CurrentsofTrade.SHIP_REPAIR_KIT.get()) || (held.is(Items.SHEARS) && tb.hasSwivelHarpoon()))));
+                        || (e instanceof TradeBoatEntity tb && !tb.isWanderingTraderShip() && !tb.isVoyageShip()));
 
         Entity bestShip = null;
         double bestDistSq = Double.MAX_VALUE;
         for (Entity candidate : candidates) {
-            // Full 3D volume covering hull + 16m mast & sails
+            // Full 3D volume covering hull + towering masts & sails (including Brig, Cargo & Galleon)
             AABB sailAndHullBox = new AABB(
-                    candidate.getX() - 3.0, candidate.getY() - 0.5, candidate.getZ() - 3.0,
-                    candidate.getX() + 3.0, candidate.getY() + 17.5, candidate.getZ() + 3.0
+                    candidate.getX() - 4.8, candidate.getY() - 0.5, candidate.getZ() - 4.8,
+                    candidate.getX() + 4.8, candidate.getY() + 22.0, candidate.getZ() + 4.8
             );
             boolean hitRay = sailAndHullBox.clip(eye, reachEnd).isPresent() || sailAndHullBox.contains(eye);
-            boolean standingOnDeck = candidate.getBoundingBox().inflate(3.8, 2.2, 3.8).contains(player.position());
+            boolean standingOnDeck = candidate.getBoundingBox().inflate(4.4, 2.6, 4.4).contains(player.position());
             if (hitRay || standingOnDeck) {
                 double dSq = candidate.distanceToSqr(player);
                 if (dSq < bestDistSq) {
@@ -513,10 +526,7 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
             return cargo.tryApplyCustomization(player, hand).consumesAction();
         }
         if (bestShip instanceof TradeBoatEntity tradeBoat) {
-            if (held.is(CurrentsofTrade.SHIP_REPAIR_KIT.get())) {
-                return com.lexovian.currentsoftrade.item.ShipRepairKitItem.tryRepairTradeBoat(player, tradeBoat, held);
-            }
-            return tradeBoat.tryApplyHarpoonCustomization(player, hand).consumesAction();
+            return tradeBoat.tryApplyCustomization(player, hand).consumesAction();
         }
         return false;
     }
@@ -758,7 +768,130 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
         if (this.lootTable != null && player.isSpectator()) return null;
         this.unpackChestVehicleLootTable(playerInventory.player);
+        int size = this.getContainerSize();
+        if (size >= 54) {
+            return new ChestMenu(MenuType.GENERIC_9x6, containerId, playerInventory, this, 6);
+        } else if (size >= 27) {
+            return new ChestMenu(MenuType.GENERIC_9x3, containerId, playerInventory, this, 3);
+        }
         return new ChestMenu(MenuType.GENERIC_9x2, containerId, playerInventory, this, 2);
+    }
+
+    public int getShipMaxHealth() {
+        return 120;
+    }
+
+    protected float getBaseDamageMultiplier() {
+        return 1.0F;
+    }
+
+    protected double getBaseSpeedBoost() {
+        return 1.0D;
+    }
+
+    /** Steering responsiveness multiplier applied to vanilla Boat turn delta (higher = tighter/faster turns). */
+    protected float getTurnDamping() {
+        return 0.24F; // Nimble coastal cutter
+    }
+
+    /** Base unboosted cruising top speed in blocks/tick on water. */
+    protected double getBaseMaxSpeed() {
+        return 0.34D; // ~6.8 blocks/s
+    }
+
+    /** Forward acceleration thrust multiplier (higher = snappier launch from standstill). */
+    protected double getAccelerationScale() {
+        return 1.20D;
+    }
+
+    /** Per-tick water momentum retention (higher = heavier hull that glides longer when coasting). */
+    protected double getWaterInertia() {
+        return 0.88D;
+    }
+
+    /**
+     * Unified player-sailing physics for all 5 vessel classes:
+     * distinct rudder turn speed, sail acceleration, hull inertia/coasting, keel tracking, and speed cap.
+     */
+    public static void applyShipSailingPhysics(
+            Boat ship,
+            float prevYaw,
+            Vec3 prevMotion,
+            float turnDamping,
+            double baseMaxSpeed,
+            double accelScale,
+            double waterInertia,
+            double speedMult
+    ) {
+        // 1. Vessel-specific rudder turn rate (A/D keys)
+        float rawTurnDelta = Mth.wrapDegrees(ship.getYRot() - prevYaw);
+        if (Math.abs(rawTurnDelta) > 0.001F) {
+            float dampedTurn = rawTurnDelta * turnDamping;
+            ship.setYRot(prevYaw + dampedTurn);
+            ship.yRotO = prevYaw;
+        }
+
+        // 2. Water acceleration, hull inertia & cruising speed cap (client-authoritative rider tick)
+        if (!ship.isControlledByLocalInstance() || ship.horizontalCollision) {
+            return;
+        }
+        boolean onWater = ship.isInWater()
+                || ship.level().getFluidState(ship.blockPosition()).is(FluidTags.WATER)
+                || ship.level().getFluidState(ship.blockPosition().below()).is(FluidTags.WATER);
+        if (!onWater) {
+            return;
+        }
+
+        Vec3 afterMotion = ship.getDeltaMovement();
+        // Extract vanilla thrust added inside super.tick() (vanilla water drag is 0.90)
+        double thrustX = afterMotion.x - prevMotion.x * 0.90D;
+        double thrustZ = afterMotion.z - prevMotion.z * 0.90D;
+        double thrustMag = Math.hypot(thrustX, thrustZ);
+
+        double yawRad = Math.toRadians(ship.getYRot());
+        double fwdX = -Math.sin(yawRad);
+        double fwdZ =  Math.cos(yawRad);
+        double thrustDotFwd = thrustX * fwdX + thrustZ * fwdZ;
+
+        // Keep braking/reversing (S key) responsive even on heavy Cargo/Galleon hulls
+        double effectiveAccel = (thrustDotFwd < -0.0005D)
+                ? Math.max(accelScale, 0.90D)
+                : (accelScale * speedMult);
+
+        double newVx = prevMotion.x * waterInertia + thrustX * effectiveAccel;
+        double newVz = prevMotion.z * waterInertia + thrustZ * effectiveAccel;
+
+        // Gentle keel tracking under sail so heavy hulls carve clean nautical arcs instead of sliding sideways
+        double newSpd = Math.hypot(newVx, newVz);
+        if (newSpd > 0.01D && thrustDotFwd > 0.001D) {
+            double keelAlign = 0.22D;
+            newVx = newVx * (1.0D - keelAlign) + (fwdX * newSpd) * keelAlign;
+            newVz = newVz * (1.0D - keelAlign) + (fwdZ * newSpd) * keelAlign;
+            newSpd = Math.hypot(newVx, newVz);
+        }
+
+        double maxSpeed = baseMaxSpeed * speedMult;
+        if (newSpd > maxSpeed && newSpd > 1.0E-6D) {
+            double scale = maxSpeed / newSpd;
+            newVx *= scale;
+            newVz *= scale;
+            newSpd = maxSpeed;
+        }
+
+        if (newSpd < 0.0025D && thrustMag < 0.001D) {
+            newVx = 0.0D;
+            newVz = 0.0D;
+        }
+
+        ship.setDeltaMovement(newVx, afterMotion.y, newVz);
+    }
+
+    protected double getBowLanternForwardOffset() {
+        return 4.96D;
+    }
+
+    protected double getBowLanternYOffset() {
+        return 1.56D;
     }
 
     @Override
@@ -776,16 +909,50 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (this.hasCopperHull() && !(source.getEntity() instanceof Player p && p.getAbilities().instabuild)) {
-            amount *= 0.5F;
+        if (this.isInvulnerableTo(source)) {
+            return false;
         }
-        if (this.getFigureheadType() == 2 && !(source.getEntity() instanceof Player p && p.getAbilities().instabuild)) {
-            amount *= 0.75F;
+        if (this.isCorsairShip() && source.getEntity() instanceof net.minecraft.world.entity.monster.Enemy) {
+            return false;
         }
-        if (this.caulkedTicks > 0 && !(source.getEntity() instanceof Player p && p.getAbilities().instabuild)) {
-            amount *= 0.6F;
+        if (this.level().isClientSide || this.isRemoved()) {
+            return true;
         }
-        return super.hurt(source, amount);
+        this.setHurtDir(-this.getHurtDir());
+        this.setHurtTime(10);
+        this.markHurt();
+        this.gameEvent(net.minecraft.world.level.gameevent.GameEvent.ENTITY_DAMAGE, source.getEntity());
+
+        boolean instantBreak = source.getEntity() instanceof Player p && p.getAbilities().instabuild;
+        int maxHp = this.getShipMaxHealth();
+        float effectiveAmount = amount;
+        if (!instantBreak) {
+            if (!this.isCorsairShip() && !this.isMerchantShip()
+                    && source.getEntity() instanceof Player p && p.isSecondaryUseActive()) {
+                // Sneak + Left-Click lets survival captains pack up their own ship in 2 hits
+                effectiveAmount = maxHp * 0.55F;
+            } else {
+                effectiveAmount *= this.getBaseDamageMultiplier();
+                if (this.hasCopperHull()) {
+                    effectiveAmount *= 0.5F;
+                }
+                if (this.getFigureheadType() == 2) {
+                    effectiveAmount *= 0.75F;
+                }
+                if (this.caulkedTicks > 0) {
+                    effectiveAmount *= 0.6F;
+                }
+            }
+        }
+
+        float scaledDamage = (effectiveAmount / (float) maxHp) * 40.0F;
+        this.setDamage(this.getDamage() + scaledDamage);
+        this.lastHullHurtTick = this.tickCount;
+
+        if (instantBreak || this.getDamage() >= 40.0F) {
+            this.destroy(source);
+        }
+        return true;
     }
 
     @Override
@@ -804,6 +971,17 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
             this.ejectPassengers();
             this.discard();
             return;
+        }
+        // Trigger Voyage Cargo Insurance payout if a hostile Corsair/mob sinks a player's ship
+        if (!this.isMerchantShip() && this.level() instanceof ServerLevel sl
+                && com.lexovian.currentsoftrade.world.market.HarborEconomyData.isHostileCorsairLoss(source)) {
+            com.lexovian.currentsoftrade.world.market.HarborEconomyData econ =
+                    com.lexovian.currentsoftrade.world.market.HarborEconomyData.get(sl);
+            ServerPlayer insured = econ.findInsuredPlayer(sl, this);
+            if (insured != null) {
+                int lostCargoVal = com.lexovian.currentsoftrade.world.market.PortExchangeCatalog.estimateContainerValue(this);
+                econ.claimCorsairLossInsurance(sl, insured, lostCargoVal);
+            }
         }
         this.destroy(this.getDropItem());
     }
@@ -846,15 +1024,52 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
         double prevShipY = this.getY();
         double prevShipZ = this.getZ();
         float prevYaw = this.getYRot();
+        Vec3 prevMotion = this.getDeltaMovement();
+        float prevHullDmg = this.getDamage();
         super.tick();
+        if (!this.level().isClientSide) {
+            // Override vanilla Boat's rapid 1.0/tick damage decay so naval battles have persistent hull HP
+            if (this.isCorsairShip()) {
+                this.setDamage(prevHullDmg);
+            } else if (prevHullDmg > 0.0F) {
+                if (this.tickCount - this.lastHullHurtTick > 300) {
+                    this.setDamage(Math.max(0.0F, prevHullDmg - 0.025F));
+                } else {
+                    this.setDamage(prevHullDmg);
+                }
+            }
+        }
 
-        // 1. Significantly reduce steering rotation speed (A, D keys):
-        // Replaces quick dinghy snap-turning with a majestic, heavy sailing ship feel (~86% damping).
-        float rawTurnDelta = Mth.wrapDegrees(this.getYRot() - prevYaw);
-        if (Math.abs(rawTurnDelta) > 0.001F) {
-            float dampedTurn = rawTurnDelta * 0.14F;
-            this.setYRot(prevYaw + dampedTurn);
-            this.yRotO = prevYaw;
+        // 1. Vessel-specific sailing feel (steering, acceleration, hull inertia, speed boosts & cap):
+        boolean hasTricorne = false;
+        LivingEntity captain = this.getControllingPassenger();
+        if (captain instanceof Player player) {
+            hasTricorne = player.getItemBySlot(EquipmentSlot.HEAD).is(CurrentsofTrade.CAPTAINS_TRICORNE.get());
+        }
+        int lanternType = this.getBowLanternType();
+        boolean isNightOrStorm = !this.level().isDay() || this.level().isRaining();
+        boolean hasCopper = this.hasCopperHull();
+        boolean hasSoulLanternBoost = (lanternType == 2 && isNightOrStorm);
+        int figurehead = this.getFigureheadType();
+        boolean hasTradeWind = com.lexovian.currentsoftrade.world.market.TradeWinds.hasFavorableTradeWind(this.level(), this.getYRot());
+
+        if (!this.isCorsairShip() && !this.isMerchantShip() && captain instanceof Player) {
+            double speedMult = (this.tailwindTicks > 0 ? 1.20D : 1.0D)
+                    * (hasTricorne ? 1.12D : 1.0D)
+                    * (hasCopper ? 1.15D : 1.0D)
+                    * (hasSoulLanternBoost ? 1.10D : 1.0D)
+                    * (hasTradeWind ? 1.15D : 1.0D)
+                    * (figurehead == 2 ? 1.10D : 1.0D);
+            applyShipSailingPhysics(
+                    this,
+                    prevYaw,
+                    prevMotion,
+                    this.getTurnDamping(),
+                    this.getBaseMaxSpeed(),
+                    this.getAccelerationScale(),
+                    this.getWaterInertia(),
+                    speedMult
+            );
         }
 
         // 2. Forward vector for bow effects:
@@ -912,15 +1127,14 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
             }
         }
 
-        int lanternType = this.getBowLanternType();
-        boolean isNightOrStorm = !this.level().isDay() || this.level().isRaining();
         if (lanternType > 0) {
             if (this.level().isClientSide && this.random.nextFloat() < 0.25F) {
-                double lanternX = this.getX() - 4.25 * sin + (this.random.nextDouble() - 0.5) * 0.15;
-                double lanternZ = this.getZ() + 4.25 * cos + (this.random.nextDouble() - 0.5) * 0.15;
+                double lanternFwd = this.getBowLanternForwardOffset();
+                double lanternX = this.getX() - lanternFwd * sin + (this.random.nextDouble() - 0.5) * 0.15;
+                double lanternZ = this.getZ() + lanternFwd * cos + (this.random.nextDouble() - 0.5) * 0.15;
                 this.level().addParticle(
                         lanternType == 2 ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
-                        lanternX, this.getY() + 1.85, lanternZ, 0.0, 0.01, 0.0
+                        lanternX, this.getY() + this.getBowLanternYOffset(), lanternZ, 0.0, 0.01, 0.0
                 );
             }
             if (!this.level().isClientSide && isNightOrStorm && this.tickCount % 20 == 0) {
@@ -932,13 +1146,7 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
             }
         }
 
-        // 5. Tailwind, Captain's Tricorne, Copper Hull & Soul Lantern sailing boosts:
-        boolean hasTricorne = false;
-        LivingEntity captain = this.getControllingPassenger();
-        if (captain instanceof Player player) {
-            hasTricorne = player.getItemBySlot(EquipmentSlot.HEAD).is(CurrentsofTrade.CAPTAINS_TRICORNE.get());
-        }
-
+        // 5. Tailwind/caulked timers & sailing boost trail particles:
         if (this.tailwindTicks > 0) {
             this.tailwindTicks--;
         }
@@ -946,29 +1154,15 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
             this.caulkedTicks--;
         }
 
-        boolean hasCopper = this.hasCopperHull();
-        boolean hasSoulLanternBoost = (lanternType == 2 && isNightOrStorm);
-        int figurehead = this.getFigureheadType();
-        boolean hasTradeWind = com.lexovian.currentsoftrade.world.market.TradeWinds.hasFavorableTradeWind(this.level(), this.getYRot());
-
-        if ((this.tailwindTicks > 0 || hasTricorne || hasCopper || hasSoulLanternBoost || hasTradeWind || figurehead == 2)
-                && this.getDeltaMovement().horizontalDistanceSqr() > 0.002) {
-            Vec3 motion = this.getDeltaMovement();
-            double boost = (this.tailwindTicks > 0 ? 1.028 : 1.0)
-                    * (hasTricorne ? 1.02 : 1.0)
-                    * (hasCopper ? 1.015 : 1.0)
-                    * (hasSoulLanternBoost ? 1.01 : 1.0)
-                    * (hasTradeWind ? 1.016 : 1.0)
-                    * (figurehead == 2 ? 1.010 : 1.0);
-            this.setDeltaMovement(motion.x * boost, motion.y, motion.z * boost);
-
-            if (this.level().isClientSide && (this.tailwindTicks > 0 || hasSoulLanternBoost || hasTradeWind) && this.random.nextFloat() < 0.35F) {
-                this.level().addParticle(hasSoulLanternBoost ? ParticleTypes.SOUL_FIRE_FLAME : (hasTradeWind ? ParticleTypes.CLOUD : ParticleTypes.GLOW),
-                        this.getX() + (this.random.nextDouble() - 0.5) * 2.0,
-                        this.getY() + 0.65,
-                        this.getZ() + (this.random.nextDouble() - 0.5) * 2.0,
-                        0.0, 0.03, 0.0);
-            }
+        if (this.level().isClientSide
+                && (this.tailwindTicks > 0 || hasSoulLanternBoost || hasTradeWind)
+                && this.getDeltaMovement().horizontalDistanceSqr() > 0.002
+                && this.random.nextFloat() < 0.35F) {
+            this.level().addParticle(hasSoulLanternBoost ? ParticleTypes.SOUL_FIRE_FLAME : (hasTradeWind ? ParticleTypes.CLOUD : ParticleTypes.GLOW),
+                    this.getX() + (this.random.nextDouble() - 0.5) * 2.0,
+                    this.getY() + 0.65,
+                    this.getZ() + (this.random.nextDouble() - 0.5) * 2.0,
+                    0.0, 0.03, 0.0);
         }
 
         if (!this.level().isClientSide && figurehead == 1 && this.tickCount % 40 == 0) {
@@ -1053,6 +1247,14 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
 
     private int corsairAgeTicks = 0;
     private boolean corsairSpoilsDropped = false;
+    private int corsairBroadsideCooldown = 60;
+    private int corsairArrowCooldown = 45;
+    private int corsairWindupTicks = 0;
+    private boolean corsairWindupStarboard = true;
+    private int corsairOrbitSign = 1;
+    private int corsairOrbitSwitchTicks = 240;
+    private int corsairBoardCooldown = 100;
+    private int lastHullHurtTick = -1000;
     private int caulkedTicks = 0;
 
     public int getCaulkedTicks() {
@@ -1107,46 +1309,351 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
     private void tickCorsairAI() {
         if (!this.isCorsairShip() || !(this.level() instanceof ServerLevel sl)) return;
         this.corsairAgeTicks++;
-        if (sl.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL || this.corsairAgeTicks > 12000) {
+        if (sl.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL || this.corsairAgeTicks > 14400) {
             for (Entity p : new java.util.ArrayList<>(this.getPassengers())) {
                 if (!(p instanceof Player)) p.discard();
             }
             this.discard();
             return;
         }
-        // If all hostile crew are defeated, award spoils and sink the corsair ship!
-        boolean hasCrew = false;
+        // Check active hostile crew aboard
+        LivingEntity gunner = null;
+        net.minecraft.world.entity.monster.Vindicator meleeBoarder = null;
         for (Entity p : this.getPassengers()) {
-            if (p.isAlive() && !(p instanceof Player)) {
-                hasCrew = true;
-                break;
-            }
-        }
-        if (!hasCrew && this.corsairAgeTicks > 40) {
-            if (!this.corsairSpoilsDropped) { this.corsairSpoilsDropped = true; com.lexovian.currentsoftrade.world.spawner.CorsairRaiderSpawner.dropCorsairSpoils(sl, this, null); }
-            this.discard();
-            return;
-        }
-        // Gently sail toward nearest survival player within 56 blocks
-        Player target = sl.getNearestPlayer(this, 56.0D);
-        if (target != null && !target.isCreative() && !target.isSpectator()) {
-            double dx = target.getX() - this.getX();
-            double dz = target.getZ() - this.getZ();
-            double dist = Math.hypot(dx, dz);
-            if (dist > 14.0D) {
-                double nx = dx / dist;
-                double nz = dz / dist;
-                BlockPos ahead = BlockPos.containing(this.getX() + nx * 2.2D, this.getY(), this.getZ() + nz * 2.2D);
-                if (sl.getFluidState(ahead).is(FluidTags.WATER) || sl.getFluidState(ahead.below()).is(FluidTags.WATER)) {
-                    float desiredYaw = (float) (Mth.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
-                    float diff = Mth.wrapDegrees(desiredYaw - this.getYRot());
-                    this.setYRot(this.getYRot() + Mth.clamp(diff, -4.5F, 4.5F));
-                    Vec3 cur = this.getDeltaMovement();
-                    this.setDeltaMovement(nx * 0.14D, cur.y, nz * 0.14D);
-                    this.hasImpulse = true;
+            if (p.isAlive() && p instanceof LivingEntity living && !(p instanceof Player)) {
+                if (gunner == null) gunner = living;
+                if (living instanceof net.minecraft.world.entity.monster.Vindicator v && meleeBoarder == null) {
+                    meleeBoarder = v;
                 }
             }
         }
+        if (gunner == null && this.corsairAgeTicks > 40) {
+            if (!this.corsairSpoilsDropped) {
+                this.corsairSpoilsDropped = true;
+                com.lexovian.currentsoftrade.world.spawner.CorsairRaiderSpawner.dropCorsairSpoils(sl, this, null);
+            }
+            this.discard();
+            return;
+        }
+
+        boolean isGalleon = this instanceof GalleonEntity;
+        boolean isBrig = this instanceof BrigEntity;
+        boolean hasHeavyCannons = isBrig || isGalleon;
+
+        // Visual battle-damage cues: smoke below 50% hull, fire + crippled speed below 25% hull
+        float dmgRatio = this.getDamage() / 40.0F;
+        if (dmgRatio >= 0.50F && this.tickCount % 6 == 0) {
+            sl.sendParticles(ParticleTypes.LARGE_SMOKE,
+                    this.getX() + (sl.getRandom().nextDouble() - 0.5D) * 2.2D,
+                    this.getY() + 1.4D,
+                    this.getZ() + (sl.getRandom().nextDouble() - 0.5D) * 2.2D,
+                    2, 0.25, 0.3, 0.25, 0.02);
+        }
+        if (dmgRatio >= 0.75F && this.tickCount % 5 == 0) {
+            sl.sendParticles(ParticleTypes.FLAME,
+                    this.getX() + (sl.getRandom().nextDouble() - 0.5D) * 2.0D,
+                    this.getY() + 1.2D,
+                    this.getZ() + (sl.getRandom().nextDouble() - 0.5D) * 2.0D,
+                    3, 0.25, 0.25, 0.25, 0.03);
+        }
+
+        // Initialize deterministic initial orbit direction per ship
+        if (this.corsairAgeTicks == 1) {
+            this.corsairOrbitSign = (this.getId() % 2 == 0) ? 1 : -1;
+            this.corsairBroadsideCooldown = isGalleon ? 50 : 65;
+        }
+
+        if (this.corsairBroadsideCooldown > 0) this.corsairBroadsideCooldown--;
+        if (this.corsairArrowCooldown > 0) this.corsairArrowCooldown--;
+        if (this.corsairBoardCooldown > 0) this.corsairBoardCooldown--;
+        if (--this.corsairOrbitSwitchTicks <= 0) {
+            this.corsairOrbitSwitchTicks = 240 + sl.getRandom().nextInt(160);
+            if (sl.getRandom().nextFloat() < 0.35F) {
+                this.corsairOrbitSign = -this.corsairOrbitSign;
+            }
+        }
+
+        // Acquire nearest survival player within 72 blocks
+        Player target = null;
+        double bestDistSq = 72.0D * 72.0D;
+        for (ServerPlayer sp : sl.players()) {
+            if (sp.isCreative() || sp.isSpectator() || !sp.isAlive()) continue;
+            double dSq = sp.distanceToSqr(this);
+            if (dSq < bestDistSq) {
+                bestDistSq = dSq;
+                target = sp;
+            }
+        }
+
+        double baseSpeed = isGalleon ? 0.148D : (isBrig ? 0.175D : 0.185D);
+        if (dmgRatio >= 0.75F) {
+            baseSpeed *= 0.75D; // Crippled hull slows down
+        }
+        float maxTurn = isGalleon ? 3.0F : (isBrig ? 4.2F : 5.4F);
+
+        if (target == null) {
+            // Open-ocean patrol cruise when no survival target is in sight
+            this.corsairWindupTicks = 0;
+            float patrolYaw = this.getYRot() + 0.35F * this.corsairOrbitSign;
+            float safeYaw = this.findClearWaterYaw(sl, patrolYaw, isGalleon ? 7.5D : 5.5D);
+            if (!Float.isNaN(safeYaw)) {
+                float diff = Mth.wrapDegrees(safeYaw - this.getYRot());
+                this.setYRot(this.getYRot() + Mth.clamp(diff, -maxTurn, maxTurn));
+                double rad = Math.toRadians(this.getYRot());
+                Vec3 cur = this.getDeltaMovement();
+                this.setDeltaMovement(-Math.sin(rad) * (baseSpeed * 0.55D), cur.y, Math.cos(rad) * (baseSpeed * 0.55D));
+                this.hasImpulse = true;
+            }
+            return;
+        }
+
+        double dx = target.getX() - this.getX();
+        double dz = target.getZ() - this.getZ();
+        double dist = Math.hypot(dx, dz);
+        float angleToTarget = (float) (Mth.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+
+        // Tactical Naval State Machine:
+        // - Pursuit when far (> idealMax)
+        // - Broadside Orbit at combat range (idealMin..idealMax) to align gunports!
+        // - Disengage slightly if too close (< idealMin) while keeping broadside angle
+        double idealMin = isGalleon ? 19.0D : (isBrig ? 16.0D : 11.0D);
+        double idealMax = isGalleon ? 31.0D : (isBrig ? 27.0D : 18.0D);
+
+        float desiredYaw;
+        double throttle;
+        if (dist > idealMax) {
+            // Pursuit: bow straight toward target
+            desiredYaw = angleToTarget;
+            throttle = 1.0D;
+        } else if (dist < idealMin) {
+            // Too close: peel away at 118° to open broadside room
+            desiredYaw = Mth.wrapDegrees(angleToTarget + 118.0F * this.corsairOrbitSign);
+            throttle = 0.85D;
+        } else {
+            // Broadside Orbit: sail roughly perpendicular (~82°–95°) so gunports point right at the target!
+            double rangeNorm = (dist - idealMin) / Math.max(1.0D, idealMax - idealMin);
+            float orbitOffset = (float) (96.0D - rangeNorm * 22.0D);
+            desiredYaw = Mth.wrapDegrees(angleToTarget + orbitOffset * this.corsairOrbitSign);
+            throttle = 0.88D;
+        }
+
+        double probeDist = isGalleon ? 7.5D : (isBrig ? 6.0D : 4.5D);
+        float safeYaw = this.findClearWaterYaw(sl, desiredYaw, probeDist);
+        if (!Float.isNaN(safeYaw)) {
+            if (Math.abs(Mth.wrapDegrees(safeYaw - desiredYaw)) > 35.0F) {
+                this.corsairOrbitSign = -this.corsairOrbitSign;
+            }
+            float diff = Mth.wrapDegrees(safeYaw - this.getYRot());
+            this.setYRot(this.getYRot() + Mth.clamp(diff, -maxTurn, maxTurn));
+            double rad = Math.toRadians(this.getYRot());
+            Vec3 cur = this.getDeltaMovement();
+            this.setDeltaMovement(-Math.sin(rad) * (baseSpeed * throttle), cur.y, Math.cos(rad) * (baseSpeed * throttle));
+            this.hasImpulse = true;
+        } else {
+            // Completely boxed in by land: pivot in place to escape
+            this.setYRot(this.getYRot() + maxTurn * 1.4F * this.corsairOrbitSign);
+            this.corsairOrbitSign = -this.corsairOrbitSign;
+        }
+
+        // Close-quarters Boarding Leap: if player pulls right alongside a Brig or Galleon (< 8.5m), Vindicator leaps over!
+        if (hasHeavyCannons && meleeBoarder != null && dist < 8.5D && this.corsairBoardCooldown <= 0 && this.getPassengers().size() >= 2) {
+            this.corsairBoardCooldown = 180;
+            meleeBoarder.stopRiding();
+            Vec3 leap = new Vec3(dx, 0.0D, dz).normalize().scale(0.68D);
+            meleeBoarder.setDeltaMovement(leap.x, 0.48D, leap.z);
+            meleeBoarder.hasImpulse = true;
+            meleeBoarder.setTarget(target);
+            sl.playSound(null, meleeBoarder.blockPosition(), SoundEvents.VINDICATOR_CELEBRATE, SoundSource.HOSTILE, 1.2F, 0.9F);
+        }
+
+        // Telegraphed Broadside Cannon Fire for Corsair Sloop (1 cannon), Brig (2 cannons) & Dreadnought Galleon (3 cannons)
+        if (gunner != null) {
+            double yawRad = Math.toRadians(this.getYRot());
+            double sin = Math.sin(yawRad);
+            double cos = Math.cos(yawRad);
+            Vec3 stbdVec = new Vec3(-cos, 0.0D, -sin);
+            double invDist = dist > 0.001D ? 1.0D / dist : 0.0D;
+            double sideDot = (dx * stbdVec.x + dz * stbdVec.z) * invDist;
+
+            if (this.corsairWindupTicks > 0) {
+                this.corsairWindupTicks--;
+                // Fuse sparks & smoke telegraph along the firing side's gunports
+                Vec3 sideDir = this.corsairWindupStarboard ? stbdVec : stbdVec.scale(-1.0D);
+                double beamHalf = isGalleon ? 1.90D : (isBrig ? 1.60D : 1.20D);
+                if (this.corsairWindupTicks % 4 == 0) {
+                    double mx = this.getX() + sideDir.x * beamHalf;
+                    double my = this.getY() + (isGalleon ? 1.15D : (isBrig ? 1.00D : 0.90D));
+                    double mz = this.getZ() + sideDir.z * beamHalf;
+                    sl.sendParticles(ParticleTypes.FLAME, mx, my, mz, 3, 0.55, 0.15, 0.55, 0.02);
+                    sl.sendParticles(ParticleTypes.SMOKE, mx, my + 0.15, mz, 4, 0.55, 0.2, 0.55, 0.02);
+                }
+                if (this.corsairWindupTicks == 0) {
+                    this.fireCorsairBroadside(sl, gunner, target, this.corsairWindupStarboard, isGalleon, isBrig);
+                    this.corsairBroadsideCooldown = isGalleon ? 85 : (isBrig ? 105 : 125);
+                    // Loose a synchronized flaming arrow volley right alongside the cannon broadside!
+                    if (this.corsairArrowCooldown <= 24) {
+                        if (this.fireCorsairFlamingArrows(sl, target, isGalleon, isBrig)) {
+                            this.corsairArrowCooldown = isGalleon ? 58 : (isBrig ? 68 : 78);
+                        }
+                    }
+                }
+            } else if (this.corsairBroadsideCooldown <= 0 && dist >= 11.0D && dist <= (hasHeavyCannons ? 44.0D : 34.0D) && Math.abs(sideDot) >= 0.52D) {
+                this.corsairWindupStarboard = sideDot > 0.0D;
+                this.corsairWindupTicks = 18;
+                sl.playSound(null, this.getX(), this.getY() + 1.0D, this.getZ(),
+                        SoundEvents.TNT_PRIMED, SoundSource.HOSTILE, 1.1F, isGalleon ? 0.72F : (isBrig ? 0.85F : 0.98F));
+            }
+
+            // Independent flaming arrow skirmish volleys from Pillager deckhands/gunners between cannon reloads
+            if (this.corsairArrowCooldown <= 0 && dist >= 8.0D && dist <= 38.0D) {
+                if (this.fireCorsairFlamingArrows(sl, target, isGalleon, isBrig)) {
+                    this.corsairArrowCooldown = isGalleon ? 58 : (isBrig ? 68 : 78);
+                } else {
+                    this.corsairArrowCooldown = 40;
+                }
+            }
+        }
+    }
+
+    /** Fires a dramatic rain of blazing flaming arrows from living Pillager archers aboard this Corsair ship. */
+    private boolean fireCorsairFlamingArrows(ServerLevel sl, Player target, boolean isGalleon, boolean isBrig) {
+        int maxArchers = isGalleon ? 5 : (isBrig ? 4 : 3);
+        int arrowsPerArcher = (isGalleon || isBrig) ? 3 : 2; // Sloop: up to 6, Brig: up to 12, Galleon: up to 15!
+        int firedArchers = 0;
+        Entity targetRoot = target.getRootVehicle();
+        Vec3 targetVel = targetRoot.getDeltaMovement();
+        float arrowSpeed = isGalleon ? 1.88F : (isBrig ? 1.80F : 1.72F);
+
+        for (Entity p : this.getPassengers()) {
+            if (firedArchers >= maxArchers) break;
+            if (!(p instanceof net.minecraft.world.entity.monster.Pillager archer) || !archer.isAlive()) continue;
+
+            double sx = archer.getX();
+            double sy = archer.getEyeY() - 0.10D;
+            double sz = archer.getZ();
+
+            double rawDist = Math.hypot(target.getX() - sx, target.getZ() - sz);
+            double flightTicks = Mth.clamp(rawDist / Math.max(0.5D, arrowSpeed), 3.0D, 28.0D);
+            double aimX = target.getX() + targetVel.x * flightTicks * 0.55D;
+            double aimY = target.getY(0.45D);
+            double aimZ = target.getZ() + targetVel.z * flightTicks * 0.55D;
+
+            double dx = aimX - sx;
+            double dz = aimZ - sz;
+            double horiz = Math.max(1.0D, Math.hypot(dx, dz));
+            // Offset launch slightly outward toward target so arrows cleanly clear own mast/railing
+            double launchX = sx + (dx / horiz) * 0.75D;
+            double launchZ = sz + (dz / horiz) * 0.75D;
+            // Arc compensation for AbstractArrow gravity (~0.05/tick^2)
+            double t = horiz / arrowSpeed;
+            double baseDy = (aimY - sy) + 0.5D * 0.05D * t * t;
+
+            for (int shot = 0; shot < arrowsPerArcher; shot++) {
+                float speedJitter = arrowSpeed + (sl.getRandom().nextFloat() - 0.5F) * 0.18F;
+                double dy = baseDy + (sl.getRandom().nextDouble() - 0.35D) * 0.55D;
+                net.minecraft.world.entity.projectile.Arrow arrow =
+                        new net.minecraft.world.entity.projectile.Arrow(sl, archer, new ItemStack(Items.ARROW), null);
+                arrow.setPos(launchX, sy + (shot * 0.06D), launchZ);
+                arrow.setBaseDamage(2.0D);
+                arrow.igniteForSeconds(100);
+                arrow.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.CREATIVE_ONLY;
+                arrow.shoot(dx, dy, dz, speedJitter, isGalleon ? 8.5F : (isBrig ? 7.8F : 6.8F));
+                sl.addFreshEntity(arrow);
+            }
+
+            sl.sendParticles(ParticleTypes.FLAME, launchX, sy, launchZ, 5, 0.16, 0.12, 0.16, 0.025);
+            firedArchers++;
+        }
+
+        if (firedArchers > 0) {
+            sl.playSound(null, this.getX(), this.getY() + 1.4D, this.getZ(),
+                    SoundEvents.CROSSBOW_SHOOT, SoundSource.HOSTILE, 1.25F, 0.88F + sl.getRandom().nextFloat() * 0.18F);
+            sl.playSound(null, this.getX(), this.getY() + 1.4D, this.getZ(),
+                    SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 0.70F, 1.18F);
+            return true;
+        }
+        return false;
+    }
+
+    private float findClearWaterYaw(ServerLevel sl, float preferredYaw, double probeDist) {
+        float[] offsets = { 0.0F, 35.0F, -35.0F, 70.0F, -70.0F, 110.0F, -110.0F };
+        for (float off : offsets) {
+            float candidate = Mth.wrapDegrees(preferredYaw + off * this.corsairOrbitSign);
+            if (this.isOpenWaterHeading(sl, candidate, probeDist)) {
+                return candidate;
+            }
+        }
+        return Float.NaN;
+    }
+
+    private boolean isOpenWaterHeading(ServerLevel sl, float yawDeg, double probeDist) {
+        double rad = Math.toRadians(yawDeg);
+        double fx = -Math.sin(rad);
+        double fz = Math.cos(rad);
+        for (double mult : new double[]{ 0.55D, 1.0D }) {
+            double px = this.getX() + fx * probeDist * mult;
+            double pz = this.getZ() + fz * probeDist * mult;
+            BlockPos surface = BlockPos.containing(px, this.getY(), pz);
+            boolean hasWater = sl.getFluidState(surface).is(FluidTags.WATER) || sl.getFluidState(surface.below()).is(FluidTags.WATER);
+            boolean headClear = sl.getBlockState(surface.above()).getCollisionShape(sl, surface.above()).isEmpty();
+            if (!hasWater || !headClear) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void fireCorsairBroadside(ServerLevel sl, LivingEntity gunner, Player target, boolean starboard, boolean isGalleon, boolean isBrig) {
+        double yawRad = Math.toRadians(this.getYRot());
+        double sin = Math.sin(yawRad);
+        double cos = Math.cos(yawRad);
+        Vec3 stbdVec = new Vec3(-cos, 0.0D, -sin);
+        Vec3 dir = starboard ? stbdVec : stbdVec.scale(-1.0D);
+
+        double beamHalf = isGalleon ? 1.98D : (isBrig ? 1.65D : 1.56D);
+        double[] forwardOffsets = isGalleon
+                ? new double[]{ 2.72D, 1.67D, 0.62D, -0.44D }
+                : (isBrig ? new double[]{ 2.10D, 0.96D, -0.18D } : new double[]{ 0.39D });
+        float dmg = isGalleon ? 11.5F : (isBrig ? 9.5F : 8.0F);
+        float velocity = isGalleon ? 2.05F : (isBrig ? 1.90F : 1.75F);
+
+        // Predict target position slightly based on target vehicle velocity
+        Entity targetRoot = target.getRootVehicle();
+        Vec3 targetVel = targetRoot.getDeltaMovement();
+        double rawDist = Math.hypot(target.getX() - this.getX(), target.getZ() - this.getZ());
+        double flightTicks = Mth.clamp(rawDist / Math.max(0.5D, velocity), 4.0D, 26.0D);
+        double aimX = target.getX() + targetVel.x * flightTicks * 0.65D;
+        double aimY = target.getY() + 0.65D;
+        double aimZ = target.getZ() + targetVel.z * flightTicks * 0.65D;
+
+        for (double fwd : forwardOffsets) {
+            double mx = this.getX() - fwd * sin + dir.x * beamHalf;
+            double my = this.getY() + (isGalleon ? 1.18D : (isBrig ? 1.04D : 1.12D));
+            double mz = this.getZ() + fwd * cos + dir.z * beamHalf;
+
+            double tx = aimX - mx;
+            double tz = aimZ - mz;
+            double horiz = Math.max(1.0D, Math.hypot(tx, tz));
+            // Parabolic lift compensation for CannonballEntity gravity (0.042D)
+            double t = horiz / velocity;
+            double ty = (aimY - my) + 0.5D * 0.042D * t * t;
+            Vec3 aimVec = new Vec3(tx, ty, tz).normalize();
+
+            CannonballEntity ball = new CannonballEntity(sl, gunner, this.getId(), dmg, true);
+            ball.setPos(mx, my, mz);
+            double spreadX = (sl.getRandom().nextDouble() - 0.5D) * 0.11D;
+            double spreadZ = (sl.getRandom().nextDouble() - 0.5D) * 0.11D;
+            ball.shoot(aimVec.x + spreadX, Mth.clamp(aimVec.y, 0.04D, 0.52D), aimVec.z + spreadZ, velocity, 4.5F);
+            sl.addFreshEntity(ball);
+
+            sl.sendParticles(ParticleTypes.FLAME, mx, my, mz, 5, 0.18, 0.15, 0.18, 0.06);
+            sl.sendParticles(ParticleTypes.LARGE_SMOKE, mx, my + 0.1, mz, 7, 0.25, 0.2, 0.25, 0.05);
+        }
+
+        sl.playSound(null, this.getX(), this.getY() + 1.0D, this.getZ(),
+                SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.5F, isGalleon ? 0.58F : 0.70F);
+        sl.playSound(null, this.getX(), this.getY() + 1.0D, this.getZ(),
+                SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.HOSTILE, 1.1F, 0.65F);
     }
 
     public void applyTailwind(int ticks) {
@@ -1196,6 +1703,10 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
         if (this.isMerchantShip()) {
             return passenger instanceof WanderingSailorEntity && this.getPassengers().isEmpty();
         }
+        // If this is a hostile Corsair Ship, players can never sit in it — only its hostile crew!
+        if (this.isCorsairShip()) {
+            return !(passenger instanceof Player) && this.getPassengers().size() < this.getMaxPassengers();
+        }
 
         if (this.getPassengers().size() >= this.getMaxPassengers() || this.canBoatInFluid(this.getEyeInFluidType())) {
             return false;
@@ -1212,7 +1723,7 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
                     nonPlayerCount++;
                 }
             }
-            if (nonPlayerCount >= 2) {
+            if (nonPlayerCount >= Math.max(1, this.getMaxPassengers() - 1)) {
                 return false;
             }
         }
@@ -1231,45 +1742,53 @@ public class SloopEntity extends Boat implements HasCustomInventoryScreen, Conta
         return null;
     }
 
+    /** Returns {sideOffset, verticalOffset, forwardOffset} for non-captain passenger index (0-based). */
+    protected float[] getCrewSeatOffset(int nonCaptainIndex) {
+        if (nonCaptainIndex == 0) {
+            return new float[]{ -0.81F, 0.72F, 0.93F };
+        }
+        return new float[]{  0.81F, 0.72F, 0.93F };
+    }
+
+    /** Returns {verticalOffset, forwardOffset} for the captain helm station (cleanly behind wheel under pergola canopy). */
+    protected float[] getCaptainSeatOffset() {
+        return new float[]{ 1.04F, -1.88F };
+    }
+
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
         if (!this.hasPassenger(passenger)) return;
 
+        float sideOffset = 0.0F;
         float forwardOffset;
         float verticalOffset;
 
-        boolean isCaptain = (passenger instanceof Player || passenger instanceof WanderingSailorEntity) && this.getPassengers().indexOf(passenger) == 0;
+        boolean isCaptain = (this.isCorsairShip() || passenger instanceof Player || passenger instanceof WanderingSailorEntity)
+                && this.getPassengers().indexOf(passenger) == 0;
         if (isCaptain) {
-            // Station 1: Captain at the helm on elevated quarterdeck (players or Wandering Sailor)
-            forwardOffset = -2.00F;
-            verticalOffset = 0.98F;
+            float[] cap = this.getCaptainSeatOffset();
+            verticalOffset = cap[0];
+            forwardOffset = cap[1];
         } else {
-            // Station 2 & 3: Middle (waist) and Bow (foredeck) seats for other players or animals/mobs
             int nonCaptainIndex = 0;
             for (Entity p : this.getPassengers()) {
                 if (p == passenger) break;
-                if (!((p instanceof Player || p instanceof WanderingSailorEntity) && this.getPassengers().indexOf(p) == 0)) {
+                if (!((this.isCorsairShip() || p instanceof Player || p instanceof WanderingSailorEntity) && this.getPassengers().indexOf(p) == 0)) {
                     nonCaptainIndex++;
                 }
             }
-
-            if (nonCaptainIndex == 0) {
-                // Station 2: Middle waist bench (between sail/mast and quarterdeck)
-                forwardOffset = 0.65F;
-                verticalOffset = 0.70F;
-            } else {
-                // Station 3: Foredeck bow bench (between bow and sail)
-                forwardOffset = 2.20F;
-                verticalOffset = 0.72F;
-            }
+            float[] seat = this.getCrewSeatOffset(nonCaptainIndex);
+            sideOffset = seat[0];
+            verticalOffset = seat[1];
+            forwardOffset = seat[2];
         }
 
         float yawRad = (float) Math.toRadians(this.getYRot());
         double sin = Math.sin(yawRad);
         double cos = Math.cos(yawRad);
 
-        double worldX = -forwardOffset * sin;
-        double worldZ =  forwardOffset * cos;
+        double worldX = -forwardOffset * sin + sideOffset * cos;
+        double worldZ =  forwardOffset * cos + sideOffset * sin;
 
         callback.accept(passenger, this.getX() + worldX, this.getY() + verticalOffset, this.getZ() + worldZ);
         this.clampRotation(passenger);

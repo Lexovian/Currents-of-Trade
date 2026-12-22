@@ -2,6 +2,7 @@ package com.lexovian.currentsoftrade.block;
 
 import com.lexovian.currentsoftrade.entity.CargoBoatEntity;
 import com.lexovian.currentsoftrade.entity.SloopEntity;
+import com.lexovian.currentsoftrade.entity.TradeBoatEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -78,11 +79,11 @@ public class MooringBollardBlock extends Block {
                 return;
             }
         }
-        List<CargoBoatEntity> cargos = level.getEntitiesOfClass(CargoBoatEntity.class, search,
-                c -> c.isAlive() && c.isPlayerControlled());
-        for (CargoBoatEntity c : cargos) {
-            if (pos.equals(c.getMooredPos())) {
-                c.setMooredPos(null);
+        List<TradeBoatEntity> tradeBoats = level.getEntitiesOfClass(TradeBoatEntity.class, search,
+                t -> t.isAlive() && (t.isPlayerControlled() || t.isPlayerPlacedIdle()));
+        for (TradeBoatEntity t : tradeBoats) {
+            if (pos.equals(t.getMooredPos())) {
+                t.setMooredPos(null);
                 level.playSound(null, pos, SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
                 level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, 6, 0.2, 0.15, 0.2, 0.02);
                 if (player instanceof ServerPlayer sp) {
@@ -102,17 +103,17 @@ public class MooringBollardBlock extends Block {
                 nearestSloop = s;
             }
         }
-        CargoBoatEntity nearestCargo = null;
-        double bestCargoDist = Double.MAX_VALUE;
-        for (CargoBoatEntity c : cargos) {
-            double d = c.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
-            if (d < bestCargoDist) {
-                bestCargoDist = d;
-                nearestCargo = c;
+        TradeBoatEntity nearestTrade = null;
+        double bestTradeDist = Double.MAX_VALUE;
+        for (TradeBoatEntity t : tradeBoats) {
+            double d = t.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+            if (d < bestTradeDist) {
+                bestTradeDist = d;
+                nearestTrade = t;
             }
         }
 
-        if (nearestSloop != null && bestDist <= bestCargoDist) {
+        if (nearestSloop != null && bestDist <= bestTradeDist) {
             nearestSloop.setMooredPos(pos.immutable());
             level.playSound(null, pos, SoundEvents.LEASH_KNOT_PLACE, SoundSource.BLOCKS, 1.0F, 1.05F);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, 6, 0.25, 0.15, 0.25, 0.02);
@@ -121,8 +122,8 @@ public class MooringBollardBlock extends Block {
             }
             return;
         }
-        if (nearestCargo != null) {
-            nearestCargo.setMooredPos(pos.immutable());
+        if (nearestTrade != null) {
+            nearestTrade.setMooredPos(pos.immutable());
             level.playSound(null, pos, SoundEvents.LEASH_KNOT_PLACE, SoundSource.BLOCKS, 1.0F, 1.05F);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, 6, 0.25, 0.15, 0.25, 0.02);
             if (player instanceof ServerPlayer sp) {

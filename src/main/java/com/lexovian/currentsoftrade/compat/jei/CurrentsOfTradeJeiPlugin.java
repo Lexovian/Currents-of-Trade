@@ -58,11 +58,18 @@ public class CurrentsOfTradeJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.ANCHOR_POINT_ITEM.get()), HARBOR_TRADE_TYPE, HARBOR_UPGRADE_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.PORT_EXCHANGE_ITEM.get()), HARBOR_TRADE_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.SPICE_STALL_ITEM.get()), HARBOR_TRADE_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.LUXURY_STALL_ITEM.get()), HARBOR_TRADE_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.RELIC_STALL_ITEM.get()), HARBOR_TRADE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.NAUTICAL_CHART.get()), HARBOR_TRADE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.ROUTE_JOURNAL.get()), HARBOR_TRADE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.CHART_TABLE_ITEM.get()), HARBOR_TRADE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.SLOOP_ITEM.get()), HARBOR_UPGRADE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.CARGO_BOAT_ITEM.get()), HARBOR_UPGRADE_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.BRIG_ITEM.get()), HARBOR_UPGRADE_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.GALLEON_ITEM.get()), HARBOR_UPGRADE_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(CurrentsofTrade.TRADE_BOAT_ITEM.get()), HARBOR_UPGRADE_TYPE);
     }
 
     @Override
@@ -77,10 +84,26 @@ public class CurrentsOfTradeJeiPlugin implements IModPlugin {
                 Component.translatable("jei.currents_of_trade.info.route_journal"));
         registration.addIngredientInfo(new ItemStack(CurrentsofTrade.NAUTICAL_CHART.get()), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.currents_of_trade.info.nautical_chart"));
+        registration.addIngredientInfo(new ItemStack(CurrentsofTrade.PORT_EXCHANGE_ITEM.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.currents_of_trade.info.harbor_customs_house"));
+        registration.addIngredientInfo(new ItemStack(CurrentsofTrade.SPICE_STALL_ITEM.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.currents_of_trade.info.spice_stall"));
+        registration.addIngredientInfo(new ItemStack(CurrentsofTrade.LUXURY_STALL_ITEM.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.currents_of_trade.info.luxury_stall"));
+        registration.addIngredientInfo(new ItemStack(CurrentsofTrade.RELIC_STALL_ITEM.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.currents_of_trade.info.relic_stall"));
         registration.addIngredientInfo(new ItemStack(CurrentsofTrade.SLOOP_ITEM.get()), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.currents_of_trade.info.sloop"));
         registration.addIngredientInfo(new ItemStack(CurrentsofTrade.CARGO_BOAT_ITEM.get()), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.currents_of_trade.info.cargo_boat"));
+        registration.addIngredientInfo(new ItemStack(CurrentsofTrade.BRIG_ITEM.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.currents_of_trade.info.brig"));
+        registration.addIngredientInfo(new ItemStack(CurrentsofTrade.GALLEON_ITEM.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.currents_of_trade.info.galleon"));
+        registration.addIngredientInfo(new ItemStack(CurrentsofTrade.TRADE_BOAT_ITEM.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.currents_of_trade.info.trade_boat"));
+        registration.addIngredientInfo(new ItemStack(CurrentsofTrade.CANNONBALL_ITEM.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.currents_of_trade.info.cannonball"));
         registration.addIngredientInfo(new ItemStack(CurrentsofTrade.LIGHTHOUSE_ITEM.get()), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.currents_of_trade.info.lighthouse"));
         registration.addIngredientInfo(new ItemStack(CurrentsofTrade.SALVAGE_DREDGE.get()), VanillaTypes.ITEM_STACK,
@@ -171,7 +194,7 @@ public class CurrentsOfTradeJeiPlugin implements IModPlugin {
             }
 
             // Daily Urgent 2x Bounties for each region
-            for (int v = 0; v < 8; v++) {
+            for (int v = 0; v < 11; v++) {
                 HarborTradeOffer bounty = region.getUrgentBountyOffer(null, null, v);
                 list.add(new HarborTradeJeiRecipe(
                         bounty.getCostA(),
@@ -185,32 +208,93 @@ public class CurrentsOfTradeJeiPlugin implements IModPlugin {
             }
         }
 
-        // 2. Visiting Maritime Trade League & Wandering Sailor Specialty Contracts
+        // 2. Visiting Maritime Trade League & Wandering Sailor Specialty Contracts (synced with WanderingSailorEntity)
         Object[][] leagueTrades = {
-                { 0, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2), 0xFF9800 },
+                // League 0 — Golden Levant Company
+                { 0, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2), 0xFF9800 },
                 { 0, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1), 0xFF9800 },
-                { 0, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), 0xFF9800 },
-                { 0, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2), 0xFF9800 },
-                { 1, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1), 0x4FC3F7 },
-                { 1, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1), 0x4FC3F7 },
-                { 1, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1), 0x4FC3F7 },
-                { 2, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 1), 0x66BB6A },
-                { 2, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CACAO_ELIXIR.get(), 1), 0x66BB6A },
-                { 2, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), 0x66BB6A },
-                { 2, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), 0x66BB6A },
-                { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), 0xEF5350 },
-                { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1), 0xEF5350 },
-                { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1), 0xEF5350 },
-                { 0, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), 0xFF9800 },
-                { 1, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), 0x4FC3F7 },
-                { 2, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), 0x66BB6A },
-                { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), 0xEF5350 },
-                { 4, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1), 0xE53935 },
+                { 0, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.FRANKINCENSE_TEARS.get(), 2), 0xFF9800 },
+                { 0, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.MYRRH_RESIN.get(), 2), 0xFF9800 },
+                { 0, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get(), 1), 0xFF9800 },
+                { 0, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1), 0xFF9800 },
+                // League 1 — Boreal Amber Hanse
+                { 1, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.AMBER_VIAL.get(), 1), 0x4FC3F7 },
+                { 1, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1), 0x4FC3F7 },
+                { 1, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.ERMINE_PELT.get(), 1), 0x4FC3F7 },
+                { 1, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), 0x4FC3F7 },
+                { 1, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get(), 1), 0x4FC3F7 },
+                { 1, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.MALACHITE_BOX.get(), 1), 0x4FC3F7 },
+                // League 2 — Emerald Archipelago Guild
+                { 2, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 2), 0x66BB6A },
+                { 2, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CACAO_ELIXIR.get(), 1), 0x66BB6A },
+                { 2, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), 0x66BB6A },
+                { 2, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), 0x66BB6A },
+                { 2, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), 0x66BB6A },
+                { 2, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.EBONY_CARVING.get(), 1), 0x66BB6A },
+                // League 3 — Imperial Jade Flotilla
+                { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.FINE_PORCELAIN.get(), 1), 0xEF5350 },
+                { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.JADE_FIGURINE.get(), 1), 0xEF5350 },
+                { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1), 0xEF5350 },
+                { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), 0xEF5350 },
+                { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1), 0xEF5350 },
+                { 3, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 2), 0xEF5350 },
+                // League 4 — Crimson Privateer Syndicate
+                { 4, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DAMASCUS_STEEL.get(), 1), 0xE53935 },
                 { 4, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get(), 1), 0xE53935 },
-                { 5, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.BRASS_ASTROLABE.get(), 1), 0x42A5F5 },
+                { 4, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CANNONBALL_ITEM.get(), 6), 0xE53935 },
+                { 4, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SHIP_REPAIR_KIT.get(), 2), 0xE53935 },
+                { 4, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CAPTAINS_PIPE.get(), 1), 0xE53935 },
+                { 4, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SALVAGE_DREDGE.get(), 1), 0xE53935 },
+                // League 5 — Azure Thalassocracy
+                { 5, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.BRASS_ASTROLABE.get(), 1), 0x42A5F5 },
                 { 5, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.STORM_GLASS.get(), 1), 0x42A5F5 },
-                { 5, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1), 0x42A5F5 },
-                { 5, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 10), new ItemStack(Items.EMERALD, 4), new ItemStack(CurrentsofTrade.LUMINOUS_PEARL.get(), 1), 0x42A5F5 },
+                { 5, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1), 0x42A5F5 },
+                { 5, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1), 0x42A5F5 },
+                { 5, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.LUMINOUS_PEARL.get(), 1), 0x42A5F5 },
+                { 5, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1), 0x42A5F5 },
+                // League 6 — Tyrian Merchant Republic
+                { 6, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.TYRIAN_PURPLE.get(), 1), 0xAB47BC },
+                { 6, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1), 0xAB47BC },
+                { 6, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.VELVET_BOLT.get(), 1), 0xAB47BC },
+                { 6, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1), 0xAB47BC },
+                { 6, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.INDIGO_DYE_CAKE.get(), 2), 0xAB47BC },
+                { 6, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SILK_BALE.get(), 1), 0xAB47BC },
+                // League 7 — Ivory Coast Chartered Fleet
+                { 7, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.EBONY_CARVING.get(), 1), 0xFFEE58 },
+                { 7, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.COIN_BUNDLE.get(), 1), 0xFFEE58 },
+                { 7, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.COCOA_CRATE.get(), 1), 0xFFEE58 },
+                { 7, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.VANILLA_BUNDLE.get(), 3), 0xFFEE58 },
+                { 7, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SAFFRON_BUNDLE.get(), 2), 0xFFEE58 },
+                { 7, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1), 0xFFEE58 },
+                // League 8 — Sunda Spice Armada
+                { 8, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SPICE_CRATE.get(), 1), 0x2E7D32 },
+                { 8, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 2), 0x2E7D32 },
+                { 8, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CINNAMON_QUILLS.get(), 2), 0x2E7D32 },
+                { 8, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SANDALWOOD.get(), 2), 0x2E7D32 },
+                { 8, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DRAGONS_BLOOD_RESIN.get(), 1), 0x2E7D32 },
+                { 8, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 2), 0x2E7D32 },
+                // League 9 — Sunstone Reef Syndicate
+                { 9, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1), 0xF06292 },
+                { 9, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.LUMINOUS_PEARL.get(), 1), 0xF06292 },
+                { 9, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1), 0xF06292 },
+                { 9, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(Items.SEA_LANTERN, 6), 0xF06292 },
+                { 9, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(Items.SPONGE, 2), 0xF06292 },
+                { 9, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CACAO_ELIXIR.get(), 1), 0xF06292 },
+                // League 10 — Ironfjord Whalers' Union
+                { 10, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.FISH_CRATE.get(), 1), 0x90A4AE },
+                { 10, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get(), 1), 0x90A4AE },
+                { 10, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1), 0x90A4AE },
+                { 10, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.NARWHAL_IVORY.get(), 1), 0x90A4AE },
+                { 10, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 8), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.SWIVEL_HARPOON.get(), 1), 0x90A4AE },
+                { 10, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 6), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.TRAWL_NET.get(), 1), 0x90A4AE },
+                // League 11 — Alabaster Cartographic Society
+                { 11, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.NAUTICAL_CHART.get(), 1), 0xECEFF1 },
+                { 11, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.ROUTE_JOURNAL.get(), 1), 0xECEFF1 },
+                { 11, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 7), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.CAPTAINS_SPYGLASS.get(), 1), 0xECEFF1 },
+                { 11, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 5), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.BRASS_ASTROLABE.get(), 1), 0xECEFF1 },
+                { 11, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.STORM_GLASS.get(), 1), 0xECEFF1 },
+                { 11, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 4), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.MESSAGE_IN_A_BOTTLE.get(), 2), 0xECEFF1 },
+                // Currency Exchange
                 { 0, new ItemStack(Items.EMERALD, 2), ItemStack.EMPTY, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), 0xFFD700 },
                 { 0, new ItemStack(CurrentsofTrade.DOUBLOON.get(), 1), ItemStack.EMPTY, new ItemStack(Items.EMERALD, 2), 0xFFD700 }
         };
@@ -267,10 +351,13 @@ public class CurrentsOfTradeJeiPlugin implements IModPlugin {
                 0xFFD700
         ));
 
-        // 2. Shipwright Customizations (Sloop & Cargo Ship)
+        // 2. Shipwright Customizations (ALL 5 Ships: Sloop, Cargo Ship, Brig, Galleon & Trade Ship)
         List<ItemStack> ships = List.of(
                 new ItemStack(CurrentsofTrade.SLOOP_ITEM.get()),
-                new ItemStack(CurrentsofTrade.CARGO_BOAT_ITEM.get())
+                new ItemStack(CurrentsofTrade.CARGO_BOAT_ITEM.get()),
+                new ItemStack(CurrentsofTrade.BRIG_ITEM.get()),
+                new ItemStack(CurrentsofTrade.GALLEON_ITEM.get()),
+                new ItemStack(CurrentsofTrade.TRADE_BOAT_ITEM.get())
         );
         List<ItemStack> dyes = List.of(
                 new ItemStack(Items.RED_DYE), new ItemStack(Items.BLUE_DYE), new ItemStack(Items.YELLOW_DYE),
@@ -304,7 +391,7 @@ public class CurrentsOfTradeJeiPlugin implements IModPlugin {
                 Component.translatable("jei.currents_of_trade.shipwright.bow_lantern"),
                 Component.translatable("jei.currents_of_trade.shipwright.bow_lantern.desc"),
                 List.of(
-                        List.of(new ItemStack(CurrentsofTrade.SLOOP_ITEM.get())),
+                        ships,
                         List.of(new ItemStack(Items.LANTERN), new ItemStack(Items.SOUL_LANTERN))
                 ),
                 new ItemStack(CurrentsofTrade.SLOOP_ITEM.get()),
@@ -315,7 +402,7 @@ public class CurrentsOfTradeJeiPlugin implements IModPlugin {
                 Component.translatable("jei.currents_of_trade.shipwright.copper_hull"),
                 Component.translatable("jei.currents_of_trade.shipwright.copper_hull.desc"),
                 List.of(
-                        List.of(new ItemStack(CurrentsofTrade.SLOOP_ITEM.get())),
+                        ships,
                         List.of(new ItemStack(Items.COPPER_BLOCK), new ItemStack(Items.WAXED_COPPER_BLOCK))
                 ),
                 new ItemStack(CurrentsofTrade.SLOOP_ITEM.get()),

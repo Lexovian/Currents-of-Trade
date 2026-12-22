@@ -78,6 +78,14 @@ public class AnchorPointBlock extends Block implements EntityBlock {
                     if (savedName != null) harborName = savedName;
                 }
                 com.lexovian.currentsoftrade.world.harbor.HarborSavedData.get(serverLevel).removeHarbor(pos);
+                // Refund any Doubloons stored in this Harbor's Customs Treasury so moving/breaking the Anchor Point never strands coins!
+                int treasuryCoins = com.lexovian.currentsoftrade.world.market.HarborEconomyData.get(serverLevel).drainTreasury(pos);
+                while (treasuryCoins > 0) {
+                    int drop = Math.min(64, treasuryCoins);
+                    net.minecraft.world.Containers.dropItemStack(serverLevel, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                            new ItemStack(CurrentsofTrade.DOUBLOON.get(), drop));
+                    treasuryCoins -= drop;
+                }
 
                 if (serverLevel.getServer() != null) {
                     for (ServerPlayer player : serverLevel.getServer().getPlayerList().getPlayers()) {

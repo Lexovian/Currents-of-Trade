@@ -1,0 +1,27 @@
+{
+  "name": "Lüks Zanaat Malları",
+  "icon": "currents_of_trade:silk_bale",
+  "category": "currents_of_trade:economy",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Uzak liman ticareti için üretilebilen değerli kumaşlar, boyalar, porselen ve çelik."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:artisan_silk_bale",
+      "recipe2": "currents_of_trade:artisan_velvet_bolt"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:artisan_indigo_dye_cake",
+      "recipe2": "currents_of_trade:artisan_tyrian_purple"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:artisan_fine_porcelain",
+      "recipe2": "currents_of_trade:artisan_damascus_steel"
+    }
+  ]
+}

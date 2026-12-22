@@ -21,6 +21,10 @@ public class TravelScreen extends AbstractContainerScreen<TravelMenu> {
 
     private Button travelButton;
     private Button backButton;
+    private Button sloopBtn;
+    private Button brigBtn;
+    private Button galleonBtn;
+    private int selectedShipClass = 0; // 0=Sloop (3), 1=Brig (5), 2=Galleon (7)
 
     public TravelScreen(TravelMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -41,29 +45,59 @@ public class TravelScreen extends AbstractContainerScreen<TravelMenu> {
             PacketDistributor.sendToServer(new ModPayloads.OpenAnchorPointPayload(this.menu.getCurrentPos()));
         }).bounds(this.leftPos + 7, this.topPos + 6, 36, 15).build();
 
-        int travelBtnWidth = 120;
-        int travelBtnHeight = 20;
+        // Vessel selector tabs: Sloop (3 seats), Brig (5 seats, fastest), Galleon (7 seats)
+        int tabY = this.topPos + 77;
+        this.sloopBtn = Button.builder(
+                Component.translatable("entity.currents_of_trade.sloop").append(Component.literal(" (3)")),
+                b -> selectShip(0)
+        ).bounds(this.leftPos + 11, tabY, 56, 15).build();
+        this.brigBtn = Button.builder(
+                Component.translatable("entity.currents_of_trade.brig").append(Component.literal(" (5)")),
+                b -> selectShip(1)
+        ).bounds(this.leftPos + 70, tabY, 56, 15).build();
+        this.galleonBtn = Button.builder(
+                Component.translatable("entity.currents_of_trade.galleon").append(Component.literal(" (7)")),
+                b -> selectShip(2)
+        ).bounds(this.leftPos + 129, tabY, 56, 15).build();
+
+        int travelBtnWidth = 128;
+        int travelBtnHeight = 15;
         int travelBtnX = this.leftPos + (this.imageWidth - travelBtnWidth) / 2;
 
         this.travelButton = Button.builder(Component.translatable("gui.currents_of_trade.travel_btn"), b -> {
-            PacketDistributor.sendToServer(new ModPayloads.ExecuteTravelPayload(this.menu.getCurrentPos()));
-        }).bounds(travelBtnX, this.topPos + 84, travelBtnWidth, travelBtnHeight).build();
+            PacketDistributor.sendToServer(new ModPayloads.ExecuteTravelPayload(this.menu.getCurrentPos(), this.selectedShipClass));
+        }).bounds(travelBtnX, this.topPos + 94, travelBtnWidth, travelBtnHeight).build();
 
         this.addRenderableWidget(this.backButton);
+        this.addRenderableWidget(this.sloopBtn);
+        this.addRenderableWidget(this.brigBtn);
+        this.addRenderableWidget(this.galleonBtn);
         this.addRenderableWidget(this.travelButton);
+        updateShipTabs();
+    }
+
+    private void selectShip(int cls) {
+        this.selectedShipClass = cls;
+        updateShipTabs();
+    }
+
+    private void updateShipTabs() {
+        if (this.sloopBtn != null) this.sloopBtn.active = (this.selectedShipClass != 0);
+        if (this.brigBtn != null) this.brigBtn.active = (this.selectedShipClass != 1);
+        if (this.galleonBtn != null) this.galleonBtn.active = (this.selectedShipClass != 2);
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
         if (this.travelButton != null) {
-            this.travelButton.active = this.menu.canTravel();
+            this.travelButton.active = this.menu.canTravel(this.selectedShipClass);
             AnchorPointBlockEntity.HarborStatus status = this.menu.getHarborStatus();
             if (status != AnchorPointBlockEntity.HarborStatus.VALID) {
                 this.travelButton.setMessage(Component.translatable("gui.currents_of_trade.btn_invalid_harbor"));
             } else if (this.menu.getCooldownSeconds() > 0) {
                 this.travelButton.setMessage(Component.translatable("gui.currents_of_trade.btn_cooldown", this.menu.getCooldownSeconds()));
-            } else if (this.menu.isTooExpensive()) {
+            } else if (this.menu.isTooExpensive(this.selectedShipClass)) {
                 this.travelButton.setMessage(Component.translatable("gui.currents_of_trade.btn_too_expensive"));
             } else {
                 this.travelButton.setMessage(Component.translatable("gui.currents_of_trade.travel_btn"));
@@ -120,40 +154,40 @@ public class TravelScreen extends AbstractContainerScreen<TravelMenu> {
             }
             int warnX = (this.imageWidth - this.font.width(warnText)) / 2;
             int subX = (this.imageWidth - this.font.width(warnSub)) / 2;
-            guiGraphics.drawString(this.font, warnText, warnX, 58, 0xC0392B, false);
-            guiGraphics.drawString(this.font, warnSub, subX, 70, 0x777777, false);
+            guiGraphics.drawString(this.font, warnText, warnX, 55, 0xC0392B, false);
+            guiGraphics.drawString(this.font, warnSub, subX, 66, 0x777777, false);
         } else if (this.menu.getCooldownSeconds() > 0) {
             Component cdText = Component.translatable("gui.currents_of_trade.cooldown_active", this.menu.getCooldownSeconds());
             Component cdSub = Component.translatable("gui.currents_of_trade.cooldown_sub");
             int cdX = (this.imageWidth - this.font.width(cdText)) / 2;
             int subX = (this.imageWidth - this.font.width(cdSub)) / 2;
-            guiGraphics.drawString(this.font, cdText, cdX, 58, 0xD97706, false);
-            guiGraphics.drawString(this.font, cdSub, subX, 70, 0x777777, false);
+            guiGraphics.drawString(this.font, cdText, cdX, 55, 0xD97706, false);
+            guiGraphics.drawString(this.font, cdSub, subX, 66, 0x777777, false);
         } else {
             ItemStack chart = this.menu.getChartStack();
             String harborName = NauticalChartItem.getHarborName(chart);
 
             if (harborName != null) {
                 int distance = this.menu.getDistance();
-                int req = this.menu.getRequiredDoubloons();
+                int req = this.menu.getRequiredDoubloons(this.selectedShipClass);
 
                 Component destText = Component.translatable("gui.currents_of_trade.dest_label", harborName);
                 int destX = (this.imageWidth - this.font.width(destText)) / 2;
-                guiGraphics.drawString(this.font, destText, destX, 57, 0x1B4D3E, false);
+                guiGraphics.drawString(this.font, destText, destX, 55, 0x1B4D3E, false);
 
-                if (this.menu.isTooExpensive()) {
+                if (this.menu.isTooExpensive(this.selectedShipClass)) {
                     Component expensiveText = Component.translatable("gui.currents_of_trade.too_expensive_full", distance, TravelMenu.getMaxDoubloons());
                     int expX = (this.imageWidth - this.font.width(expensiveText)) / 2;
-                    guiGraphics.drawString(this.font, expensiveText, expX, 70, 0xC0392B, false);
+                    guiGraphics.drawString(this.font, expensiveText, expX, 66, 0xC0392B, false);
                 } else {
                     Component feeText = Component.translatable("gui.currents_of_trade.fee_label", distance, req);
                     int feeX = (this.imageWidth - this.font.width(feeText)) / 2;
-                    guiGraphics.drawString(this.font, feeText, feeX, 70, 0x8B5A00, false);
+                    guiGraphics.drawString(this.font, feeText, feeX, 66, 0x8B5A00, false);
                 }
             } else {
                 Component promptText = Component.translatable("gui.currents_of_trade.insert_chart");
                 int promptX = (this.imageWidth - this.font.width(promptText)) / 2;
-                guiGraphics.drawString(this.font, promptText, promptX, 64, 0x777777, false);
+                guiGraphics.drawString(this.font, promptText, promptX, 60, 0x777777, false);
             }
         }
     }

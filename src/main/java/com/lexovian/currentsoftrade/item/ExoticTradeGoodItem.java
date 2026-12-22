@@ -21,8 +21,6 @@ public class ExoticTradeGoodItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade." + this.id + ".desc"));
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade." + this.id + ".lore"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.commodity." + this.id + ".market"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }

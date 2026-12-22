@@ -75,7 +75,6 @@ public class CaptainsSpyglassItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.captains_spyglass.desc"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.captains_spyglass.hud"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }

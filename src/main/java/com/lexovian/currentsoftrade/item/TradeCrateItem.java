@@ -28,7 +28,6 @@ public class TradeCrateItem extends BlockItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade." + this.id + ".desc"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.trade_crate.unpack_hint"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.commodity." + this.id + ".market"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);

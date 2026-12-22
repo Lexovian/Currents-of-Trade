@@ -1,0 +1,17 @@
+{
+  "name": "Anchor Point",
+  "icon": "currents_of_trade:anchor_point",
+  "category": "currents_of_trade:harbors",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Açık su kenarına $(item)Anchor Point$() koyarak liman kurabilirsiniz. Yakındaki işsiz köylüler $(thing)Harbormaster$() mesleğini alır.$(br2)Bloğun hemen yanına sandık veya varil koyun; gelen gemiler ve $(thing)Boşalt$() butonu eşyaları doğrudan bu depolara aktarır.$(br2)$(thing)Hızlı Seyahat:$() Sloop (3 koltuk), Brig (5 koltuk, en hızlı) veya Kalyon (7 koltuk) seçebilirsiniz. Gemi iskelede bekler, arkadaşlarınız bindikten sonra $(thing)SPACE$() ile yola çıkın!"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:anchor_point",
+      "text": "Menüden limanı Sv.1'den Sv.5'e yükselterek 54 slotluk sevkiyatı ve Sv.2+ uzmanlıklarını açabilirsiniz."
+    }
+  ]
+}

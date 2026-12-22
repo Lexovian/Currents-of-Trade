@@ -722,29 +722,145 @@ public class AnchorPointBlockEntity extends BlockEntity {
         }
     }
 
-    // --- Harbor Naming ---
+    // --- Harbor Naming (Procedural 2-3 Word Maritime Generator) ---
+
+    private static final String[] ARID_FIRST = {
+            "Saffron", "Sunstone", "Amber", "Gilded", "Ochre", "Mirage", "Copper", "Dune",
+            "Crimson", "Cinder", "Oasis", "Sandstone", "Gold", "Palm", "Dustwind", "Red",
+            "Sunburnt", "Terracotta", "Brass", "Sirocco", "Scorpion", "Myrrh", "Alabaster", "Drywind",
+            "Mesa", "Suncrest", "Brimstone", "Vulture", "Canyon", "Scarab", "Kohl", "Caravan",
+            "Desert", "Savanna", "Solstice", "Turquoise", "Citrine", "Lapis", "Saltflat", "Acacia"
+    };
+    private static final String[] ARID_MID = {
+            "Spire", "Crescent", "Caravan", "Salt", "Sun", "Canyon", "Arch", "Crown",
+            "Lantern", "Star", "Reed", "Bazaar", "Gate", "Well", "Dune", "Bluff",
+            "Ridge", "Mirage", "Beacon", "Pillar", "Breeze", "Sands", "Vault", "Crossing",
+            "Watch", "Oasis", "Horn", "Terrace"
+    };
+    private static final String[] ARID_END = {
+            "Cove", "Haven", "Quay", "Wharf", "Bay", "Landing", "Reach", "Point",
+            "Anchorage", "Harbor", "Pier", "Port", "Inlet", "Jetty", "Basin", "Berth",
+            "Shore", "Crossing"
+    };
+
+    private static final String[] COLD_FIRST = {
+            "Frostpine", "Boreal", "Rimecliff", "Northwind", "Glacier", "Ironhorn", "Silver", "Storm",
+            "Driftwood", "Coldwater", "Whitecap", "Snowcrest", "Bitter", "Whalebone", "Tusk", "Hearth",
+            "Spruce", "Icebound", "Frostbite", "Greywolf", "Winter", "Hailstone", "Hoarfrost", "Sleet",
+            "Coldharbor", "Blackice", "Tundra", "Birchwood", "Aurora", "Narwhal", "Polar", "Crag",
+            "Timber", "Ashen", "Deepfrost", "Misty", "Wolf", "Runestone", "Fir", "Snowdrift"
+    };
+    private static final String[] COLD_MID = {
+            "Bell", "Pine", "Ice", "Watch", "Frost", "Wolf", "Crown", "Beacon",
+            "Horn", "Mist", "Stone", "Seal", "Crag", "Fang", "Tusk", "Flint",
+            "Timber", "Hearth", "Gale", "Snow", "Drift", "Iron", "Cairn", "Cliff",
+            "Lantern", "Rime", "Skerry", "Tide"
+    };
+    private static final String[] COLD_END = {
+            "Sound", "Haven", "Fjord", "Wharf", "Cove", "Anchorage", "Point", "Landing",
+            "Quay", "Harbor", "Bay", "Reach", "Pier", "Inlet", "Bight", "Headland",
+            "Port", "Narrows"
+    };
+
+    private static final String[] TROPICAL_FIRST = {
+            "Emerald", "Coral", "Jade", "Monsoon", "Orchid", "Sunburst", "Bamboo", "Mangrove",
+            "Lagoon", "Spiced", "Turquoise", "Cacao", "Sandal", "Scarlet", "Golden", "Tide",
+            "Macaw", "Cinnamon", "Clove", "Vanilla", "Hibiscus", "Ebony", "Parrot", "Rainforest",
+            "Palmshade", "Azure", "Seafoam", "Pearl", "Shell", "Banyan", "Lush", "Tropic",
+            "Fern", "Ambergris", "Clearwater", "Sunlit", "Tradewind", "Warmwater", "Coconut", "Drift"
+    };
+    private static final String[] TROPICAL_MID = {
+            "Canopy", "Reef", "Palm", "Shell", "Pearl", "Isle", "Creek", "Wave",
+            "Breeze", "Bloom", "Atoll", "Drift", "Shoal", "Spice", "Grove", "Plume",
+            "Tide", "Lagoon", "Star", "Crown", "Orchid", "Sands", "Lantern", "Cove",
+            "Arch", "Coral", "Spray", "Channel"
+    };
+    private static final String[] TROPICAL_END = {
+            "Bay", "Wharf", "Haven", "Landing", "Quay", "Cove", "Atoll", "Keys",
+            "Point", "Harbor", "Lagoon", "Pier", "Port", "Inlet", "Strand", "Anchorage",
+            "Shoals", "Bight"
+    };
+
+    private static final String[] TEMPERATE_FIRST = {
+            "Saltwind", "Oakhaven", "Silver", "Stormwatch", "Highwater", "Redcliff", "Old", "Seabird",
+            "Alder", "Drift", "Green", "Bright", "Grey", "Iron", "Briar", "West",
+            "East", "South", "North", "Meadow", "Willow", "Hazel", "Copper", "Blackwater",
+            "Fairwind", "Foggy", "Gullwing", "Breakwater", "Moor", "Stonebridge", "Linden", "Brine",
+            "Windward", "Leeward", "Harborview", "Cobble", "Tidewater", "Seawatch", "Bramble", "Starboard"
+    };
+    private static final String[] TEMPERATE_MID = {
+            "Gull", "Lantern", "Oak", "Cliff", "Tide", "Cross", "Anchor", "Watch",
+            "Mill", "Bridge", "Crown", "Bell", "Beacon", "Moor", "Creek", "Reed",
+            "Stone", "Sails", "Harbor", "Mast", "Wave", "Bar", "Helm", "Brook",
+            "Pebble", "Marsh", "Bluff", "Keel"
+    };
+    private static final String[] TEMPERATE_END = {
+            "Harbor", "Quay", "Bay", "Cove", "Landing", "Wharf", "Point", "Haven",
+            "Reach", "Sound", "Pier", "Port", "Inlet", "Anchorage", "Jetty", "Crossing",
+            "Head", "Berth"
+    };
 
     public static String generateDynamicHarborName(Level level, BlockPos pos) {
-        if (level == null) {
-            return "Port " + pos.getX() + ", " + pos.getZ();
+        if (level == null || pos == null) {
+            return "Saltwind Harbor";
         }
-        try {
-            var biomeHolder = level.getBiome(pos);
-            String biomePath = biomeHolder.unwrapKey()
-                    .map(k -> k.location().getPath())
-                    .orElse("ocean");
-            String[] parts = biomePath.split("_");
-            StringBuilder sb = new StringBuilder();
-            for (String part : parts) {
-                if (!part.isEmpty()) {
-                    if (sb.length() > 0) sb.append(" ");
-                    sb.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+        MaritimeTradeRegion region = MaritimeTradeRegion.fromLevelAndPos(level, pos);
+        String[] firstPool = switch (region) {
+            case ARID -> ARID_FIRST;
+            case COLD -> COLD_FIRST;
+            case TROPICAL -> TROPICAL_FIRST;
+            default -> TEMPERATE_FIRST;
+        };
+        String[] midPool = switch (region) {
+            case ARID -> ARID_MID;
+            case COLD -> COLD_MID;
+            case TROPICAL -> TROPICAL_MID;
+            default -> TEMPERATE_MID;
+        };
+        String[] endPool = switch (region) {
+            case ARID -> ARID_END;
+            case COLD -> COLD_END;
+            case TROPICAL -> TROPICAL_END;
+            default -> TEMPERATE_END;
+        };
+
+        long baseSeed = (pos.asLong() * 6364136223846793005L) ^ 0x9E3779B97F4A7C15L;
+        if (level instanceof ServerLevel sl) {
+            baseSeed ^= sl.getSeed();
+        }
+        java.util.Set<String> existingNames = new java.util.HashSet<>();
+        if (level instanceof ServerLevel sl) {
+            HarborSavedData saved = HarborSavedData.get(sl);
+            for (BlockPos p : saved.getAllHarborPositions()) {
+                if (!p.equals(pos)) {
+                    String n = saved.getHarborName(p);
+                    if (n != null && !n.isEmpty()) existingNames.add(n);
                 }
             }
-            return "Port " + sb;
-        } catch (Exception e) {
-            return "Port " + pos.getX() + ", " + pos.getZ();
         }
+
+        java.util.Random rng = new java.util.Random(baseSeed);
+        for (int attempt = 0; attempt < 24; attempt++) {
+            String first = firstPool[rng.nextInt(firstPool.length)];
+            String end = endPool[rng.nextInt(endPool.length)];
+            boolean threeWord = rng.nextInt(100) < 55;
+            String candidate;
+            if (threeWord) {
+                String mid = midPool[rng.nextInt(midPool.length)];
+                if (first.equalsIgnoreCase(mid) || mid.equalsIgnoreCase(end) || first.equalsIgnoreCase(end)) {
+                    continue;
+                }
+                candidate = first + " " + mid + " " + end;
+            } else {
+                if (first.equalsIgnoreCase(end)) continue;
+                candidate = first + " " + end;
+            }
+            if (!existingNames.contains(candidate)) {
+                return candidate;
+            }
+        }
+        return firstPool[Math.floorMod(pos.getX(), firstPool.length)] + " "
+                + endPool[Math.floorMod(pos.getZ(), endPool.length)];
     }
 
     // --- Trade Offer Management ---
@@ -1317,6 +1433,14 @@ public class AnchorPointBlockEntity extends BlockEntity {
     public void triggerTravelCooldown() {
         if (this.level != null) {
             this.lastTravelTime = this.level.getGameTime();
+            setChanged();
+            this.level.updateNeighbourForOutputSignal(this.worldPosition, getBlockState().getBlock());
+        }
+    }
+
+    public void clearTravelCooldown() {
+        if (this.level != null) {
+            this.lastTravelTime = 0L;
             setChanged();
             this.level.updateNeighbourForOutputSignal(this.worldPosition, getBlockState().getBlock());
         }

@@ -83,16 +83,16 @@ public class Config {
                 .defineInRange("wanderingSailorSpawnChance", 0.35, 0.0, 1.0);
 
         VILLAGE_DOCK_SPAWN_WEIGHT = BUILDER
-                .comment("Structure pool weight for coastal village harbor dock generation (default: 5, yielding ~70-80% spawn chance in coastal villages)")
-                .defineInRange("villageDockSpawnWeight", 5, 0, 1000);
+                .comment("Structure pool weight for coastal village harbor dock generation (default: 10)")
+                .defineInRange("villageDockSpawnWeight", 10, 0, 1000);
 
         ENABLE_CORSAIR_RAIDS = BUILDER
                 .comment("Enable hostile Corsair Raider Sloops spawning in open oceans (disabled automatically on Peaceful difficulty, default: true)")
                 .define("enableCorsairRaids", true);
 
         CORSAIR_SPAWN_INTERVAL = BUILDER
-                .comment("Interval in game ticks between open-ocean Corsair Raider checks (default: 14400 ticks / 12 minutes)")
-                .defineInRange("corsairSpawnInterval", 14400, 1200, 72000);
+                .comment("Cooldown in game ticks between open-ocean Corsair Raider spawns (default: 6000 ticks / 5 minutes)")
+                .defineInRange("corsairSpawnInterval", 6000, 1200, 72000);
 
         ENABLE_AUTO_CONVOYS = BUILDER
                 .comment("Enable scheduled automatic trade ship dispatches on Lv.4+ Anchor Points (default: true)")

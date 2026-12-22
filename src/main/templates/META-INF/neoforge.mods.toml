@@ -15,7 +15,7 @@ loaderVersion="${loader_version_range}" #mandatory
 license="${mod_license}"
 
 # A URL to refer people to when problems occur with this mod
-#issueTrackerURL="https://github.com/Lexovian/currents-of-trade/issues" #optional
+issueTrackerURL="https://github.com/Lexovian/Currents-of-Trade/issues" #optional
 
 # A list of mods - how many allowed here is determined by the individual mod loader
 [[mods]] #mandatory
@@ -43,16 +43,14 @@ authors="Lexovian"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Expand your horizons with oceanic commerce! Currents of Trade introduces seafaring trade routes, harbor economics, and maritime ventures to Minecraft.
+Expand your horizons with oceanic commerce! Currents of Trade introduces coastal harbors, dynamic maritime trading, five customizable sailing vessels, and Corsair naval combat to Minecraft.
 
 Features:
-• Anchor Points & Harbors: Establish coastal trading ports and link distant harbors across the world.
-• Autonomous Cargo & Trade Ships: Send resources or dispatch trade orders across oceans with smart island circumnavigation.
-• Sloop Sailing: Pilot your own multi-part vessel with realistic buoyancy and dynamic seafaring physics.
-• Harbormaster Profession & Village Docks: Discover naturally generating coastal docks and trade with skilled Harbormasters.
-• Maritime Commodities & Currencies: Trade Doubloons, Silk, Fine Porcelain, Tea, Amber Vials, Spices, and more!
-• Harbor Specializations & Naval Gear: Specialize ports into Free Ports, Naval Drydocks, or Guild Depots, mount Brass Swivel Harpoons, blow the Bosun's Whistle, scout with the Captain's Spyglass, and browse all routes in JEI!
-• Wandering Sailors & Sunken Relics: Uncover messages in bottles, treasure charts, guild charters, and rare nautical curiosities.
+• 5 Sculpted Sailing Ships: Pilot the agile Sloop, Trade Ship, Cargo Ship, escort Brig, and 3-masted Flagship Galleon with distinct sailing physics, 18 sail colors, Copper Hull Plating, Bow Lanterns, Banners, Figureheads, Trawl Nets, and Swivel Harpoons.
+• Naval Combat & Corsair Raiders: Battle full-crew Corsair Sloops, Brigs, and Dreadnought Galleons firing broadsides and flaming arrow volleys; return fire with wide-arc Naval Cannons.
+• Harbor Economy, Market Stalls & Customs House: Build biome-adaptive Coastal Village Wharves, trade 33+ regional goods across 3 specialized Market Stalls with Supply/Demand shifts and Long-Haul bonuses, manage your Harbor Treasury, collect Daily Port Tariffs, and purchase Voyage Cargo Insurance.
+• Multiplayer Harbor Fast Travel & Convoys: Charter Sloops, Brigs, or Galleons with Space-to-depart group boarding, automate Trade/Cargo convoys via the Nautical Atlas, and trade with Harbormasters and 12 Wandering Sailor Trade Leagues.
+• Full JEI & Patchouli Support (Captain's Almanac) in 10 languages.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
@@ -98,6 +96,13 @@ Features:
     versionRange="[19.0.0,)"
     ordering="NONE"
     side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="patchouli"
+    type="optional"
+    versionRange="[1.21-87,)"
+    ordering="NONE"
+    side="BOTH"
 
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't

@@ -15,7 +15,6 @@ public class NavigationBuoyItem extends PlaceOnWaterBlockItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag flag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.navigation_buoy.desc"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.navigation_buoy.hint"));
         super.appendHoverText(stack, context, tooltipComponents, flag);
     }

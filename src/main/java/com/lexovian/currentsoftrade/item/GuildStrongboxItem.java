@@ -102,7 +102,14 @@ public class GuildStrongboxItem extends Item {
                 CurrentsofTrade.MYRRH_RESIN.get(),
                 CurrentsofTrade.SCRIMSHAW_CARVING.get(),
                 CurrentsofTrade.CLOVE_JAR.get(),
-                CurrentsofTrade.VENETIAN_GLASS.get()
+                CurrentsofTrade.VENETIAN_GLASS.get(),
+                CurrentsofTrade.LAPIS_SCARAB.get(),
+                CurrentsofTrade.AMBERGRIS_CHUNK.get(),
+                CurrentsofTrade.EBONY_CARVING.get(),
+                CurrentsofTrade.SILVER_GOBLET.get(),
+                CurrentsofTrade.RED_CORAL_BRANCH.get(),
+                CurrentsofTrade.TURQUOISE_AMULET.get(),
+                CurrentsofTrade.MALACHITE_BOX.get()
         };
         Item luxury = luxuryPool[rng.nextInt(luxuryPool.length)];
         int luxuryCount = 1 + rng.nextInt(2);
@@ -129,7 +136,6 @@ public class GuildStrongboxItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.guild_strongbox.desc"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.guild_strongbox.use"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }

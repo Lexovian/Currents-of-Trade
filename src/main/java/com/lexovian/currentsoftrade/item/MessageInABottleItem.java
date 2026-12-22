@@ -97,7 +97,7 @@ public class MessageInABottleItem extends Item {
                     default -> new ItemStack(CurrentsofTrade.AMMONITE_FOSSIL.get(), 1);
                 };
                 level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.7F, 1.2F);
-                player.displayClientMessage(Component.translatable("message.currents_of_trade.bottle_found_relic", discovery.getHoverName().getString()), true);
+                player.displayClientMessage(Component.translatable("message.currents_of_trade.bottle_found_relic", discovery.getHoverName()), true);
             }
 
             if (!discovery.isEmpty()) {
@@ -122,17 +122,22 @@ public class MessageInABottleItem extends Item {
     }
 
     private ItemStack createTreasureMap(ServerLevel serverLevel, BlockPos origin) {
+        if (serverLevel.dimension() != Level.OVERWORLD) {
+            return new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3);
+        }
         BlockPos treasurePos = serverLevel.findNearestMapStructure(
                 StructureTags.ON_TREASURE_MAPS,
                 origin,
-                250,
+                100,
                 false
         );
+        if (treasurePos == null) {
+            return new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3);
+        }
 
-        BlockPos target = treasurePos != null ? treasurePos : origin;
-        ItemStack mapStack = MapItem.create(serverLevel, target.getX(), target.getZ(), (byte) 1, true, true);
+        ItemStack mapStack = MapItem.create(serverLevel, treasurePos.getX(), treasurePos.getZ(), (byte) 1, true, true);
         MapItem.renderBiomePreviewMap(serverLevel, mapStack);
-        MapItemSavedData.addTargetDecoration(mapStack, target, "+", MapDecorationTypes.RED_X);
+        MapItemSavedData.addTargetDecoration(mapStack, treasurePos, "+", MapDecorationTypes.RED_X);
         mapStack.set(DataComponents.ITEM_NAME, Component.translatable("filled_map.buried_treasure"));
         return mapStack;
     }
@@ -177,8 +182,6 @@ public class MessageInABottleItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.message_in_a_bottle.desc"));
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.message_in_a_bottle.lore"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.message_in_a_bottle.use_hint"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.message_in_a_bottle.treasure_hint"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);

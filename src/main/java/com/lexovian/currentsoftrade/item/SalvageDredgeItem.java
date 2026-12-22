@@ -72,8 +72,9 @@ public class SalvageDredgeItem extends Item {
             }
 
             int lootCount = loot.getCount();
-            String lootBaseName = loot.getHoverName().getString();
-            String lootDisplay = lootCount > 1 ? (lootCount + "x " + lootBaseName) : lootBaseName;
+            Component lootDisplay = lootCount > 1
+                    ? Component.literal(lootCount + "x ").append(loot.getHoverName())
+                    : loot.getHoverName();
 
             // Award item to player
             if (!player.getInventory().add(loot)) {
@@ -85,9 +86,9 @@ public class SalvageDredgeItem extends Item {
                     true
             );
 
-            // Cooldown & durability damage
+            // Cooldown & durability damage (respects both mainhand and offhand!)
             player.getCooldowns().addCooldown(this, 50); // 2.5s
-            stack.hurtAndBreak(1, player, player.getEquipmentSlotForItem(stack));
+            stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
         }
 
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
@@ -131,7 +132,7 @@ public class SalvageDredgeItem extends Item {
 
         // 30% Trade Commodities
         if (roll < 0.70F) {
-            int sub = rng.nextInt(17);
+            int sub = rng.nextInt(24);
             return switch (sub) {
                 case 0 -> new ItemStack(CurrentsofTrade.SALT_POUCH.get(), 1 + rng.nextInt(2));
                 case 1 -> new ItemStack(CurrentsofTrade.SPICE_SACK.get(), 1);
@@ -149,6 +150,13 @@ public class SalvageDredgeItem extends Item {
                 case 13 -> new ItemStack(CurrentsofTrade.SCRIMSHAW_CARVING.get(), 1);
                 case 14 -> new ItemStack(CurrentsofTrade.CLOVE_JAR.get(), 1);
                 case 15 -> new ItemStack(CurrentsofTrade.VENETIAN_GLASS.get(), 1);
+                case 16 -> new ItemStack(CurrentsofTrade.LAPIS_SCARAB.get(), 1);
+                case 17 -> new ItemStack(CurrentsofTrade.AMBERGRIS_CHUNK.get(), 1);
+                case 18 -> new ItemStack(CurrentsofTrade.EBONY_CARVING.get(), 1);
+                case 19 -> new ItemStack(CurrentsofTrade.SILVER_GOBLET.get(), 1);
+                case 20 -> new ItemStack(CurrentsofTrade.RED_CORAL_BRANCH.get(), 1);
+                case 21 -> new ItemStack(CurrentsofTrade.TURQUOISE_AMULET.get(), 1);
+                case 22 -> new ItemStack(CurrentsofTrade.MALACHITE_BOX.get(), 1);
                 default -> new ItemStack(CurrentsofTrade.TEA_BRICK.get(), 1);
             };
         }
@@ -165,27 +173,27 @@ public class SalvageDredgeItem extends Item {
     }
 
     private ItemStack createSunkenMap(Level level, BlockPos origin) {
-        if (level instanceof ServerLevel serverLevel) {
+        if (level instanceof ServerLevel serverLevel && serverLevel.dimension() == Level.OVERWORLD) {
             BlockPos treasurePos = serverLevel.findNearestMapStructure(
                     net.minecraft.tags.StructureTags.ON_TREASURE_MAPS,
                     origin,
-                    200,
+                    100,
                     false
             );
-            BlockPos target = treasurePos != null ? treasurePos : origin;
-            ItemStack mapStack = MapItem.create(serverLevel, target.getX(), target.getZ(), (byte) 1, true, true);
-            MapItem.renderBiomePreviewMap(serverLevel, mapStack);
-            MapItemSavedData.addTargetDecoration(mapStack, target, "+", MapDecorationTypes.RED_X);
-            mapStack.set(net.minecraft.core.component.DataComponents.ITEM_NAME, Component.translatable("item.currents_of_trade.sunken_treasure_map"));
-            return mapStack;
+            if (treasurePos != null) {
+                ItemStack mapStack = MapItem.create(serverLevel, treasurePos.getX(), treasurePos.getZ(), (byte) 1, true, true);
+                MapItem.renderBiomePreviewMap(serverLevel, mapStack);
+                MapItemSavedData.addTargetDecoration(mapStack, treasurePos, "+", MapDecorationTypes.RED_X);
+                mapStack.set(net.minecraft.core.component.DataComponents.ITEM_NAME, Component.translatable("item.currents_of_trade.sunken_treasure_map"));
+                return mapStack;
+            }
         }
-        return new ItemStack(CurrentsofTrade.DOUBLOON.get(), 2);
+        return new ItemStack(CurrentsofTrade.DOUBLOON.get(), 3);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.salvage_dredge.desc"));
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.salvage_dredge.lore"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
 }

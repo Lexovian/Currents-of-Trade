@@ -43,9 +43,7 @@ public class LuminousPearlItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.luminous_pearl.desc"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.luminous_pearl.effect"));
-        tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.luminous_pearl.lore"));
         tooltipComponents.add(Component.translatable("tooltip.currents_of_trade.commodity.luminous_pearl.market"));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }

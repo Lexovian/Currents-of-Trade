@@ -1,0 +1,12 @@
+{
+  "name": "Korsanlar ve Deniz Ganimeti",
+  "icon": "currents_of_trade:message_in_a_bottle",
+  "category": "currents_of_trade:tools",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Barışçıl dışındaki zorluklarda okyanusta $(thing)Korsan Sloop$() (3 kişi), $(thing)Brig$() (5 kişi) ve $(thing)Kalyon$() (7 kişi) devriye gezer; top ve ateşli ok salvosu atarlar. Batırıldığında Dublon, egzotik mal, gülle ve Lonca İtibarı düşer.$(br2)$(thing)Sürüklenen Enkaz$() okyanusta bulunur; kırılabilir veya Trol Ağı ile toplanabilir.$(br2)$(item)Şişedeki Mesaj$() + Kağıt + Pusula ile hazine haritası çıkarabilirsiniz."
+    }
+  ]
+}

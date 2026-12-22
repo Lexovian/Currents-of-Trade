@@ -1,0 +1,16 @@
+{
+  "name": "Brig",
+  "icon": "currents_of_trade:brig",
+  "category": "currents_of_trade:fleet",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Hızlı iki direkli eskort savaş gemisi.$(br)$(li)Koltuk: 5 (1 kaptan + 4 mürettebat)$(li)Ambar: 27 slot$(li)Gövde Canı: 260 (-%50 gelen hasar)$(li)Borda: Her yanda 3 top$(li)Çift Döner Zıpkın desteği (2.7sn atış, 16m menzil)."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:brig"
+    }
+  ]
+}

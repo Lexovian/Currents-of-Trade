@@ -1,0 +1,22 @@
+{
+  "name": "Market Stalls & Customs",
+  "icon": "currents_of_trade:harbor_customs_house",
+  "category": "currents_of_trade:economy",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Place any of the 3 $(thing)Market Stalls$() within 16 blocks of an Anchor Point to trade regional goods with daily rotating pools, stock caps, Supply/Demand shifts, and Long-Haul distance bonuses.$(br2)Use the $(item)Harbor Customs House$() for your Harbor Treasury, daily passive tariffs, and 2-day Voyage Cargo Insurance."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:spice_stall",
+      "recipe2": "currents_of_trade:luxury_stall"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:relic_stall",
+      "recipe2": "currents_of_trade:harbor_customs_house"
+    }
+  ]
+}

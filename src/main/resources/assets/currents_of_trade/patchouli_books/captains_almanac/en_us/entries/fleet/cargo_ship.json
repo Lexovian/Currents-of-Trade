@@ -1,0 +1,16 @@
+{
+  "name": "Cargo Ship",
+  "icon": "currents_of_trade:cargo_boat",
+  "category": "currents_of_trade:fleet",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Three-masted fluyt freighter built for heavy shipping.$(br)$(li)Seats: 4 (1 captain + 3 passengers)$(li)Hold: 54 slots (Sneak + Right-click)$(li)Hull HP: 240$(li)Deck crates appear in 3 visual tiers as the hold fills.$(br2)Use the $(thing)Unload$() button inside the hold near an Anchor Point to transfer cargo to dock chests."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "currents_of_trade:cargo_boat"
+    }
+  ]
+}
